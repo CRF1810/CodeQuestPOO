@@ -21,28 +21,45 @@ import {
 import DashBoardHeader from "../../Components/Header/HeaderDashBoard";
 import loadingVideo from "../../Assets/Loading/loading.webm";
 
+// Mesma paleta da barra lateral do jogo: ouro e azul-acinzentado sobre
+// verde-escuro, com uma cor única de separador em todos os painéis.
 const GOLD = "#c4a878";
-const GOLD_BRIGHT = "#e9d3a4";
-const GOLD_BORDER = "rgba(196, 168, 120, 0.28)";
-const PANEL_BG = "linear-gradient(180deg, rgba(14, 28, 22, 0.92) 0%, rgba(6, 14, 11, 0.96) 100%)";
+const GOLD_BRIGHT = "#f8deb0";
+const GOLD_BORDER = "rgba(212, 175, 55, 0.18)";
+const PANEL_BG = "rgba(6, 16, 12, 0.72)";
+const PANEL_BG_SOLID = "rgba(6, 16, 12, 0.94)";
+const PANEL_BLUR = "blur(8px)";
+const AZUL = "#9db4c8";
+
+// Acentos dos marcos: versões atenuadas das cores da sidebar, próximas entre
+// si para os separadores não parecerem um arco-íris.
+const ACENTO = {
+    ouro: GOLD,
+    areia: "#c8b795",
+    azul: AZUL,
+    verde: "#a9bba7",
+    rosa: "#bfa9ad",
+    violeta: "#b2acbb",
+    terracota: "#c0a586",
+};
 
 // Cada conquista é um marco no mapa. x/y são percentagens do painel,
 // por isso o percurso acompanha qualquer largura de ecrã.
 const ACHIEVEMENTS_DATA = [
-    { id: 1, title: "Primeira Vitória", desc: "Conclui o teu primeiro desafio", icon: Trophy, xp: 100, done: 1, total: 1, color: "#e0b64a", x: 15, y: 20 },
-    { id: 2, title: "Início Dedicado", desc: "Conclui 10 desafios", icon: Target, xp: 400, done: 7, total: 10, color: "#a98bd4", x: 24, y: 12 },
-    { id: 3, title: "Lenda Viva", desc: "Conclui 10 desafios de nível lendário", icon: Crown, xp: 600, done: 5, total: 10, color: "#e0b64a", x: 38, y: 23 },
-    { id: 4, title: "Fora da Zona", desc: "Conclui 15 desafios", icon: Star, xp: 500, done: 3, total: 15, color: "#7ec8d8", x: 30, y: 38 },
-    { id: 5, title: "Mestre dos Desafios", desc: "Conclui 90 desafios no total", icon: Medal, xp: 200, done: 49, total: 90, color: "#7ec8d8", x: 16, y: 45 },
-    { id: 6, title: "Sequência de 3 dias", desc: "Pratica 3 dias seguidos", icon: Flame, xp: 150, done: 3, total: 3, color: "#e08a4a", x: 25, y: 59 },
-    { id: 7, title: "Perfeccionista", desc: "Conclui 10 desafios sem falhas", icon: ShieldCheck, xp: 300, done: 10, total: 10, color: "#dd82a8", x: 40, y: 51 },
-    { id: 8, title: "Código Impecável", desc: "Conclui 10 desafios sem erros de sintaxe", icon: Gem, xp: 250, done: 7, total: 10, color: "#a98bd4", x: 54, y: 38 },
-    { id: 9, title: "Sequência de 7 dias", desc: "Pratica 7 dias seguidos", icon: Flame, xp: 200, done: 3, total: 7, color: "#e08a4a", x: 68, y: 28 },
-    { id: 10, title: "Maratonista", desc: "Conclui 10 sessões de estudo", icon: Zap, xp: 300, done: 3, total: 10, color: "#8f9bd4", x: 82, y: 37 },
-    { id: 11, title: "Sequência de 30 dias", desc: "Pratica 30 dias seguidos", icon: Flame, xp: 500, done: 30, total: 30, color: "#e08a4a", x: 89, y: 52 },
-    { id: 12, title: "Programador Persistente", desc: "Conclui 50 desafios", icon: Code2, xp: 400, done: 34, total: 50, color: "#e0b64a", x: 76, y: 63 },
-    { id: 13, title: "Boss Hunter", desc: "Derrota 10 chefes do jogo", icon: Swords, xp: 450, done: 1, total: 10, color: "#d97070", x: 60, y: 75 },
-    { id: 14, title: "Mestre da Floresta", desc: "Conclui 70% do mapa Floresta dos Algoritmos", icon: Leaf, xp: 1000, done: 10, total: 10, color: "#8fc46a", x: 43, y: 84 },
+    { id: 1, title: "Primeira Vitória", desc: "Conclui o teu primeiro desafio", icon: Trophy, xp: 100, done: 1, total: 1, color: ACENTO.areia, x: 15, y: 20 },
+    { id: 2, title: "Início Dedicado", desc: "Conclui 10 desafios", icon: Target, xp: 400, done: 7, total: 10, color: ACENTO.violeta, x: 24, y: 12 },
+    { id: 3, title: "Lenda Viva", desc: "Conclui 10 desafios de nível lendário", icon: Crown, xp: 600, done: 5, total: 10, color: ACENTO.areia, x: 38, y: 23 },
+    { id: 4, title: "Fora da Zona", desc: "Conclui 15 desafios", icon: Star, xp: 500, done: 3, total: 15, color: ACENTO.azul, x: 30, y: 38 },
+    { id: 5, title: "Mestre dos Desafios", desc: "Conclui 90 desafios no total", icon: Medal, xp: 200, done: 49, total: 90, color: ACENTO.azul, x: 16, y: 45 },
+    { id: 6, title: "Sequência de 3 dias", desc: "Pratica 3 dias seguidos", icon: Flame, xp: 150, done: 3, total: 3, color: ACENTO.terracota, x: 25, y: 59 },
+    { id: 7, title: "Perfeccionista", desc: "Conclui 10 desafios sem falhas", icon: ShieldCheck, xp: 300, done: 10, total: 10, color: ACENTO.rosa, x: 40, y: 51 },
+    { id: 8, title: "Código Impecável", desc: "Conclui 10 desafios sem erros de sintaxe", icon: Gem, xp: 250, done: 7, total: 10, color: ACENTO.violeta, x: 54, y: 38 },
+    { id: 9, title: "Sequência de 7 dias", desc: "Pratica 7 dias seguidos", icon: Flame, xp: 200, done: 3, total: 7, color: ACENTO.terracota, x: 68, y: 28 },
+    { id: 10, title: "Maratonista", desc: "Conclui 10 sessões de estudo", icon: Zap, xp: 300, done: 3, total: 10, color: ACENTO.azul, x: 82, y: 37 },
+    { id: 11, title: "Sequência de 30 dias", desc: "Pratica 30 dias seguidos", icon: Flame, xp: 500, done: 30, total: 30, color: ACENTO.terracota, x: 89, y: 52 },
+    { id: 12, title: "Programador Persistente", desc: "Conclui 50 desafios", icon: Code2, xp: 400, done: 34, total: 50, color: ACENTO.ouro, x: 76, y: 63 },
+    { id: 13, title: "Boss Hunter", desc: "Derrota 10 chefes do jogo", icon: Swords, xp: 450, done: 1, total: 10, color: ACENTO.rosa, x: 60, y: 75 },
+    { id: 14, title: "Mestre da Floresta", desc: "Conclui 70% do mapa Floresta dos Algoritmos", icon: Leaf, xp: 1000, done: 10, total: 10, color: ACENTO.verde, x: 43, y: 84 },
 ];
 
 // Percentagem e estado derivados do progresso real (nunca 77% num 7/10).
@@ -73,7 +90,7 @@ const TRAIL = ACHIEVEMENTS.slice(0, -1).map((from, i) => {
 });
 
 function TrailNode({ a, onOpen }) {
-    const ring = `conic-gradient(${a.completed ? a.color : "rgba(196,168,120,0.45)"} ${a.pct}%, rgba(255,255,255,0.07) 0)`;
+    const ring = `conic-gradient(${a.completed ? a.color : "rgba(196,168,120,0.32)"} ${a.pct}%, rgba(255,255,255,0.06) 0)`;
 
     return (
         <div
@@ -152,8 +169,9 @@ function AchievementModal({ a, onClose }) {
                 onClick={(event) => event.stopPropagation()}
                 className="relative w-full max-w-sm overflow-hidden rounded-3xl p-7"
                 style={{
-                    background: PANEL_BG,
-                    border: `2px solid ${GOLD_BORDER}`,
+                    background: PANEL_BG_SOLID,
+                    border: `1px solid ${GOLD_BORDER}`,
+                    backdropFilter: PANEL_BLUR,
                     boxShadow: "0 24px 60px -20px rgba(0,0,0,0.9), inset 0 1px 0 rgba(255,255,255,0.06)",
                 }}
             >
@@ -191,7 +209,7 @@ function AchievementModal({ a, onClose }) {
                     <span
                         className="mt-2 rounded-full px-3 py-0.5 text-[10px] font-bold uppercase tracking-[0.18em]"
                         style={{
-                            background: "rgba(196, 168, 120, 0.12)",
+                            background: "rgba(212, 175, 55, 0.12)",
                             border: `1px solid ${GOLD_BORDER}`,
                             color: a.completed ? GOLD_BRIGHT : "rgba(196, 168, 120, 0.6)",
                         }}
@@ -316,7 +334,7 @@ export default function Trophies() {
                 <main className="ml-20 flex min-h-screen items-center justify-center bg-[#07100c] px-4 md:ml-64">
                     <div
                         className="w-full max-w-sm rounded-2xl p-6 text-center"
-                        style={{ background: PANEL_BG, border: `1px solid ${GOLD_BORDER}` }}
+                        style={{ background: PANEL_BG_SOLID, border: `1px solid ${GOLD_BORDER}` }}
                     >
                         <span className="mx-auto flex h-12 w-12 items-center justify-center rounded-full border border-[#d97070]/40 bg-[#d97070]/10 text-[#d97070]">
                             <Trophy size={22} strokeWidth={1.6} />
@@ -349,7 +367,7 @@ export default function Trophies() {
                     className="pointer-events-none absolute inset-0"
                     style={{
                         backgroundImage:
-                            "radial-gradient(circle at 20% 0%, rgba(196,168,120,0.10), transparent 45%), radial-gradient(circle at 80% 15%, rgba(143,196,106,0.07), transparent 40%)",
+                            "radial-gradient(circle at 20% 0%, rgba(196,168,120,0.10), transparent 45%), radial-gradient(circle at 80% 15%, rgba(157,180,200,0.07), transparent 40%)",
                     }}
                 />
 
@@ -359,8 +377,9 @@ export default function Trophies() {
                     <header
                         className="flex flex-wrap items-center justify-between gap-4 rounded-3xl px-5 py-4"
                         style={{
-                            background: "linear-gradient(160deg, rgba(24, 44, 33, 0.95) 0%, rgba(7, 16, 12, 0.98) 100%)",
+                            background: PANEL_BG,
                             border: `1px solid ${GOLD_BORDER}`,
+                            backdropFilter: PANEL_BLUR,
                             boxShadow: "inset 0 1px 0 rgba(255,255,255,0.06), 0 20px 40px -30px #000",
                         }}
                     >
@@ -407,7 +426,7 @@ export default function Trophies() {
                     <div
                         className="relative mt-5 h-[560px] overflow-hidden rounded-3xl md:h-[600px] xl:h-[640px]"
                         style={{
-                            background: "radial-gradient(circle at 50% 40%, rgba(22, 40, 30, 0.95) 0%, rgba(6, 14, 11, 0.98) 75%)",
+                            background: "radial-gradient(circle at 50% 40%, rgba(14, 28, 22, 0.95) 0%, rgba(6, 14, 11, 0.98) 75%)",
                             border: `1px solid ${GOLD_BORDER}`,
                             boxShadow: "inset 0 0 60px rgba(0,0,0,0.6)",
                         }}
@@ -417,7 +436,7 @@ export default function Trophies() {
                             className="pointer-events-none absolute inset-0"
                             style={{
                                 backgroundImage:
-                                    "radial-gradient(rgba(196,168,120,0.10) 1px, transparent 1px), radial-gradient(circle at 25% 70%, rgba(196,168,120,0.07), transparent 45%), radial-gradient(circle at 78% 30%, rgba(143,196,106,0.06), transparent 40%)",
+                                    "radial-gradient(rgba(196,168,120,0.10) 1px, transparent 1px), radial-gradient(circle at 25% 70%, rgba(196,168,120,0.07), transparent 45%), radial-gradient(circle at 78% 30%, rgba(157,180,200,0.06), transparent 40%)",
                                 backgroundSize: "24px 24px, auto, auto",
                             }}
                         />
@@ -467,7 +486,7 @@ export default function Trophies() {
                                     key={`line-${from.id}`}
                                     d={d}
                                     fill="none"
-                                    stroke={to.completed ? "rgba(196,168,120,0.75)" : "rgba(196,168,120,0.22)"}
+                                    stroke={to.completed ? "rgba(196,168,120,0.6)" : "rgba(196,168,120,0.18)"}
                                     strokeWidth={2.5}
                                     strokeLinecap="round"
                                     vectorEffect="non-scaling-stroke"
@@ -492,7 +511,7 @@ export default function Trophies() {
                             Em progresso
                         </span>
                         <span className="flex items-center gap-2">
-                            <span className="h-0.5 w-6" style={{ background: "rgba(196,168,120,0.22)" }} />
+                            <span className="h-0.5 w-6" style={{ background: "rgba(196,168,120,0.18)" }} />
                             Trilha por percorrer
                         </span>
                     </div>
