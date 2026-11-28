@@ -30,57 +30,83 @@ export default function Objectives({ items = [] }) {
   const goNext = () => setPage((p) => (p + 1) % totalPages);
 
   return (
-    <div className="w-full min-w-0 px-4 py-4 bg-gray-800 border-t border-gray-800 rounded-4xl border-4 shadow-lg shadow-black/40">
-      <div className="flex items-center justify-between border-b-2 border-white mb-2">
-        <p className="text-xs text-gray-500 font-mono uppercase tracking-wider">
+    <div className="flex h-full min-h-0 flex-col overflow-hidden rounded-2xl border border-gray-800 bg-gray-900 px-3.5 py-3 shadow-lg shadow-black/30">
+      <style>{`
+        @keyframes cqObjectiveFade {
+          from { opacity: 0; transform: translateY(2px); }
+          to   { opacity: 1; transform: none; }
+        }
+      `}</style>
+
+      <div className="flex shrink-0 items-center justify-between gap-2 border-b border-gray-800 pb-2">
+        <p className="truncate font-mono text-[10px] font-bold uppercase tracking-wider text-gray-400">
           Objetivos da fase
         </p>
 
         {totalPages > 1 && (
-          <div className="flex items-center gap-1 pb-1">
-            <button onClick={goPrev} className="text-gray-500 hover:text-gray-300 transition-colors" aria-label="Página anterior">
+          <div className="flex shrink-0 items-center gap-1">
+            <button
+              onClick={goPrev}
+              className="text-gray-500 transition-colors hover:text-gray-300"
+              aria-label="Página anterior"
+            >
               <FiChevronLeft size={12} />
             </button>
-            <span className="text-[10px] font-mono text-gray-500">
+            <span className="font-mono text-[10px] tabular-nums text-gray-500">
               {page + 1}/{totalPages}
             </span>
-            <button onClick={goNext} className="text-gray-500 hover:text-gray-300 transition-colors" aria-label="Próxima página">
+            <button
+              onClick={goNext}
+              className="text-gray-500 transition-colors hover:text-gray-300"
+              aria-label="Próxima página"
+            >
               <FiChevronRight size={12} />
             </button>
           </div>
         )}
       </div>
 
-      <div key={page} className="flex min-w-0 flex-col gap-2 mt-4">
+      <div
+        key={page}
+        className="mt-2 flex min-h-0 flex-1 flex-col gap-1.5 overflow-y-auto [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
+      >
         {currentItems.map((item, i) => (
           <div
             key={i}
-            className="flex min-w-0 items-center gap-2 opacity-0 animate-[fadeIn_0.4s_ease-out_forwards]"
-            style={{ animationDelay: `${i * 100}ms` }}
+            className="flex min-w-0 items-center gap-2 animate-[cqObjectiveFade_0.35s_ease-out_forwards]"
+            style={{ animationDelay: `${i * 80}ms` }}
           >
             <span
-              className={`w-4 h-4 rounded flex items-center justify-center text-[10px] border
-              ${item.done
-                  ? "bg-green-800/60 border-green-600 text-green-400 drop-shadow-[0_0_6px_rgba(34,197,94,0.5)]"
-                  : "bg-gray-800 border-gray-700 text-gray-600"
-                }`}
+              className={`flex h-4 w-4 shrink-0 items-center justify-center rounded border text-[10px] ${
+                item.done
+                  ? "border-green-600 bg-green-800/60 text-green-400"
+                  : "border-gray-700 bg-gray-800 text-gray-600"
+              }`}
             >
               {item.done ? "✓" : ""}
             </span>
-            <span className={`min-w-0 break-words text-xs font-mono ${item.done ? "text-gray-500 line-through" : "text-gray-300"}`}>
+            <span
+              className={`min-w-0 break-words text-[11px] leading-snug font-mono ${
+                item.done ? "text-gray-500 line-through" : "text-gray-300"
+              }`}
+            >
               {item.label}
             </span>
           </div>
         ))}
+
+        {currentItems.length === 0 && (
+          <p className="font-mono text-[11px] text-gray-600">Sem objetivos definidos.</p>
+        )}
       </div>
 
       {totalPages > 1 && (
-        <div className="flex justify-center gap-1.5 mt-4">
+        <div className="mt-2 flex shrink-0 justify-center gap-1.5">
           {Array.from({ length: totalPages }).map((_, i) => (
             <button
               key={i}
               onClick={() => setPage(i)}
-              className={`w-1.5 h-1.5 rounded-full transition-colors ${i === page ? "bg-gray-300" : "bg-gray-700"}`}
+              className={`h-1.5 w-1.5 rounded-full transition-colors ${i === page ? "bg-gray-300" : "bg-gray-700"}`}
               aria-label={`Ir para página ${i + 1}`}
             />
           ))}

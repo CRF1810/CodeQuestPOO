@@ -56,7 +56,7 @@ function renderInline(text, accent, keyPrefix) {
       return (
         <code
           key={key}
-          className="mx-0.5 rounded-md border border-white/10 bg-black/50 px-1.5 py-0.5 text-[11px] text-emerald-200"
+          className="mx-0.5 rounded border border-white/10 bg-black/50 px-1 py-0.5 text-[11px] text-emerald-200"
         >
           {part.slice(1, -1)}
         </code>
@@ -71,7 +71,7 @@ function FeedbackBody({ text, accent }) {
   const lines = text.split(/\r?\n/).map((line) => line.trim()).filter(Boolean)
 
   return (
-    <div className="flex flex-col gap-1.5">
+    <div className="flex flex-col gap-1">
       {lines.map((line, i) => {
         const heading = line.match(HEADING_RE)
 
@@ -79,7 +79,7 @@ function FeedbackBody({ text, accent }) {
           return (
             <p
               key={i}
-              className="pt-1 text-[9px] font-bold uppercase tracking-[0.18em] opacity-90"
+              className="pt-0.5 text-[9px] font-bold uppercase tracking-[0.18em] opacity-90"
               style={{ color: accent }}
             >
               {renderInline(heading[1], accent, `h-${i}`)}
@@ -93,10 +93,10 @@ function FeedbackBody({ text, accent }) {
           return (
             <div key={i} className="flex items-start gap-2">
               <span
-                className="mt-[7px] h-1 w-1 shrink-0 rounded-full"
+                className="mt-[6px] h-1 w-1 shrink-0 rounded-full"
                 style={{ background: accent }}
               />
-              <p className="min-w-0 break-words text-[12.5px] leading-relaxed text-slate-200">
+              <p className="min-w-0 break-words text-[12px] leading-snug text-slate-200">
                 {renderInline(bullet[1], accent, `b-${i}`)}
               </p>
             </div>
@@ -106,7 +106,7 @@ function FeedbackBody({ text, accent }) {
         return (
           <p
             key={i}
-            className="break-words text-[12.5px] leading-relaxed text-slate-200"
+            className="break-words text-[12px] leading-snug text-slate-200"
           >
             {renderInline(line, accent, `t-${i}`)}
           </p>
@@ -165,8 +165,8 @@ export default function MentorBox({ status = "idle", messages = {}, aiFeedback =
     <>
       <style>{`
         @keyframes mentorPop {
-          0%   { transform: scale(0.85); opacity: 0; }
-          70%  { transform: scale(1.04); }
+          0%   { transform: scale(0.95); opacity: 0; }
+          70%  { transform: scale(1.01); }
           100% { transform: scale(1);    opacity: 1; }
         }
         @keyframes mentorShake {
@@ -178,31 +178,21 @@ export default function MentorBox({ status = "idle", messages = {}, aiFeedback =
           0%,60%,100% { transform: translateY(0); }
           30%         { transform: translateY(-5px); }
         }
-        @keyframes mentorGlow {
-          0%,100% { opacity: 0.16; }
-          50%     { opacity: 0.28; }
-        }
-        .mentor-anim-pop   { animation: mentorPop   0.35s cubic-bezier(0.34,1.56,0.64,1) forwards; }
+        .mentor-anim-pop   { animation: mentorPop   0.3s cubic-bezier(0.34,1.56,0.64,1) forwards; }
         .mentor-anim-shake { animation: mentorShake 0.4s ease; }
         .mentor-dot { animation: mentorBounce 1.2s infinite; }
         .mentor-dot:nth-child(2) { animation-delay: 0.2s; }
         .mentor-dot:nth-child(3) { animation-delay: 0.4s; }
       `}</style>
 
-      <div className="relative mt-6 mb-1 w-full overflow-hidden rounded-4xl border-4 border-gray-800 bg-gray-900 p-5 shadow-xl shadow-black/30">
+      <div className="flex h-full min-h-0 w-full flex-col overflow-hidden rounded-2xl border border-gray-800 bg-gray-900 p-3.5 shadow-lg shadow-black/30">
 
-        <div
-          className="pointer-events-none absolute -top-20 -right-10 h-40 w-40 rounded-full blur-3xl"
-          style={{ background: cfg.accent, animation: "mentorGlow 4s ease-in-out infinite" }}
-        />
-
-        <div className="relative flex items-center gap-3">
+        <div className="flex shrink-0 items-center gap-3">
           <div
-            className="relative h-16 w-16 flex-shrink-0 overflow-hidden rounded-2xl border-2 transition-all duration-300"
+            className="h-11 w-11 shrink-0 overflow-hidden rounded-xl border-2 transition-colors duration-300"
             style={{
               borderColor: cfg.accent,
               background: "rgba(17, 24, 39, 0.8)",
-              boxShadow: `0 0 0 4px ${cfg.accent}18`,
             }}
           >
             {mentorLoading ? (
@@ -221,13 +211,10 @@ export default function MentorBox({ status = "idle", messages = {}, aiFeedback =
             )}
           </div>
 
-          <div className="min-w-0">
-            <p className="truncate text-sm font-bold text-white">{mentorNome}</p>
+          <div className="min-w-0 flex-1">
+            <p className="truncate text-sm font-bold leading-tight text-white">{mentorNome}</p>
 
-            <div
-              className="mt-1.5 inline-flex items-center gap-1.5 rounded-full px-2 py-0.5 transition-colors duration-300"
-              style={{ background: `${cfg.accent}1a`, border: `1px solid ${cfg.accent}4d` }}
-            >
+            <div className="mt-1 flex items-center gap-1.5">
               <span
                 className={`h-1.5 w-1.5 rounded-full ${status === "typing" ? "animate-pulse" : ""}`}
                 style={{ background: cfg.accent }}
@@ -244,24 +231,18 @@ export default function MentorBox({ status = "idle", messages = {}, aiFeedback =
 
         <div
           ref={bubbleRef}
-          className="relative mt-4 rounded-2xl border p-3.5"
+          className="relative mt-2.5 min-h-0 flex-1 overflow-y-auto rounded-xl border p-3 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
           style={{
-            borderColor: `${cfg.accent}45`,
+            borderColor: `${cfg.accent}40`,
             background: "linear-gradient(180deg, rgba(30,41,59,0.95) 0%, rgba(15,23,42,0.95) 100%)",
-            boxShadow: `inset 0 1px 0 rgba(255,255,255,0.04), 0 8px 24px -12px ${cfg.accent}66`,
           }}
         >
-          <span
-            className="absolute -top-px left-5 h-px w-16"
-            style={{ background: `linear-gradient(90deg, ${cfg.accent}, transparent)` }}
-          />
-
           {status === "typing" && !hasAiFeedback ? (
             <div className="flex h-5 items-center gap-1.5">
               {[0, 1, 2].map((i) => (
                 <span
                   key={i}
-                  className="mentor-dot block h-2 w-2 rounded-full"
+                  className="mentor-dot block h-1.5 w-1.5 rounded-full"
                   style={{ background: cfg.accent }}
                 />
               ))}

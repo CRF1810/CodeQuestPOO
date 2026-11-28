@@ -17,27 +17,33 @@ export default function CodeComponent({
   transitioning,
   onRequestHint,
 }) {
+  const hintButton = hints?.start ? (
+    <button
+      type="button"
+      onClick={onRequestHint}
+      className="rounded-full border border-blue-400/40 bg-blue-600/90 px-4 py-1.5 text-[11px] font-bold text-white transition-colors hover:bg-blue-500 focus:outline-none focus-visible:ring-2 focus-visible:ring-blue-300"
+    >
+      Pedir dica
+    </button>
+  ) : null
 
   return (
-
-    <div className="relative flex min-h-screen w-full flex-col items-center justify-center px-4 sm:px-8 py-24 lg:pr-[356px] xl:pr-[372px]">
+    <div className="relative flex w-full flex-col px-4 pb-5 pt-[84px] sm:px-6 md:h-[100dvh] md:overflow-hidden lg:pr-[356px] xl:pr-[372px]">
 
       {transitioning && (
-        <div className="absolute inset-0 z-20 flex items-center justify-center bg-black/60">
+        <div className="absolute inset-0 z-20 flex items-center justify-center bg-black/60 backdrop-blur-sm">
+          <div className="max-w-md text-center text-white">
+            <div className="mx-auto mb-4 h-12 w-12 animate-spin rounded-full border-4 border-yellow-500 border-t-transparent"></div>
 
-          <div className="text-center text-white">
-
-            <div className="w-12 h-12 border-4 border-yellow-500 border-t-transparent rounded-full animate-spin mx-auto mb-4"></div>
-
-            <p className="font-bold text-xl">
+            <p className="text-xl font-bold">
               {mentorStatus === "success"
                 ? "Resposta correta!"
                 : "Atingiste 3 tentativas sem acertar."}
             </p>
-            <p className="mt-2 max-w-md text-sm text-gray-300">
+            <p className="mt-2 text-sm text-gray-300">
               {mentorStatus === "success"
                 ? "Lê o feedback com atenção e clica em Continuar quando estiveres pronto."
-                : "Atingiste 3 tentativas sem acertar. Clica em Continuar para avançar."}
+                : "Clica em Continuar para avançar para o próximo desafio."}
             </p>
             <button
               type="button"
@@ -46,50 +52,36 @@ export default function CodeComponent({
             >
               Continuar
             </button>
-
           </div>
-
         </div>
       )}
 
       <div
-        className={`
-          w-full max-w-[41.25rem]
-          transition-all duration-300 ease-in-out
-          ${transitioning
-            ? "opacity-0 scale-95 pointer-events-none"
-            : "opacity-100 scale-100"
-          }
-        `}
+        className={`mx-auto flex w-full max-w-[46rem] flex-col gap-3 transition-all duration-300 ease-in-out md:h-full md:min-h-0 ${
+          transitioning ? "pointer-events-none scale-95 opacity-0" : "scale-100 opacity-100"
+        }`}
       >
 
-        <div className="flex flex-col gap-8">
+        <div className="shrink-0">
           <LevelInfoBar />
         </div>
 
-        <CodeBox
-          tituloDoDesafio={currentQuestion?.titulo}
-          initialCode={currentQuestion?.initialCode}
-          onRun={runCode}
-          loading={loading || transitioning}
-          addLog={addLog}
-        />
+        <div className="flex min-h-[280px] flex-col md:min-h-0 md:flex-1">
+          <CodeBox
+            key={currentQuestion?.id ?? currentQuestion?.titulo ?? "desafio"}
+            tituloDoDesafio={currentQuestion?.titulo}
+            initialCode={currentQuestion?.initialCode}
+            onRun={runCode}
+            loading={loading || transitioning}
+            addLog={addLog}
+            hintButton={hintButton}
+          />
+        </div>
 
-        {hints?.start && (
-          <button
-            type="button"
-            onClick={onRequestHint}
-            className="mt-2 text-xs bg-blue-600 hover:bg-blue-700 text-white px-4 py-2 rounded-full font-bold transition-colors"
-          >
-            Pedir dica
-          </button>
-        )}
-
-        <div className="grid w-full grid-cols-2 items-start gap-4 mt-2 mb-2">
-
+        <div className="grid shrink-0 grid-cols-1 gap-3 sm:grid-cols-2 h-[196px] md:h-[188px]">
           <MentorBox
             status={mentorStatus}
-            aiFeedback={aiFeedback}  
+            aiFeedback={aiFeedback}
             messages={{
               phase: {
                 error: hints?.error,
@@ -99,18 +91,15 @@ export default function CodeComponent({
           />
 
           <Objectives items={objectives} />
-
         </div>
 
-        <div className="mt-4 w-full">
+        <div className="h-[148px] shrink-0 md:h-[156px]">
           <ConsoleBox
             logs={logs}
             loading={loading || transitioning}
           />
         </div>
-
       </div>
-
     </div>
   )
 }

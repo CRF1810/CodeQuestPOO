@@ -1,9 +1,6 @@
 import QuizHeader from "./QuizHeader";
 import LevelInfoBar from "../LevelInfoBar";
 import AnswerOptions from "./AnswerOptions";
-import QuestionCard from "./QuestionCard";
-import QuizResult from "../Result"
-import { Children } from "react";
 
 export default function QuizContainer({
     headerProps,
@@ -12,33 +9,28 @@ export default function QuizContainer({
     transitioning
 }) {
     return (
-        <div className="min-h-screen w-full flex items-center justify-center px-4 sm:px-8 pt-28 pb-10 lg:pr-[356px] xl:pr-[372px]">
-            <div className="relative w-full max-w-4xl flex flex-col gap-3 rounded-4xl">
-                {transitioning && (
-                    <div className="absolute inset-0 z-20 flex items-center justify-center rounded-4xl bg-black/60">
+        <div className="relative flex min-h-[100dvh] w-full flex-col items-center justify-center px-4 pb-6 pt-[84px] sm:px-6 lg:pr-[356px] xl:pr-[372px]">
 
-                        <div className="text-center text-white">
+            {transitioning && (
+                <div className="absolute inset-0 z-20 flex items-center justify-center bg-black/60 backdrop-blur-sm">
+                    <div className="text-center text-white">
+                        <div className="mx-auto mb-4 h-12 w-12 animate-spin rounded-full border-4 border-yellow-500 border-t-transparent"></div>
 
-                            <div className="w-12 h-12 border-4 border-yellow-500 border-t-transparent rounded-full animate-spin mx-auto mb-4"></div>
-
-                            <p className="font-bold text-xl">
-                                Próxima pergunta...
-                            </p>
-
-                        </div>
-
+                        <p className="text-xl font-bold">Próxima pergunta...</p>
                     </div>
-                )}
+                </div>
+            )}
+
+            <div className="relative flex w-full max-w-[46rem] flex-col gap-3">
+
                 <LevelInfoBar />
 
                 <QuizHeader {...headerProps} />
 
                 <div
-                    className={`
-        px-1 pb-1 flex flex-col gap-4
-        transition-all duration-500
-        ${transitioning ? "opacity-0 translate-y-2" : "opacity-100"}
-      `}
+                    className={`flex flex-col gap-4 transition-all duration-500 ${
+                        transitioning ? "translate-y-2 opacity-0" : "opacity-100"
+                    }`}
                 >
                     {children}
                     <AnswerOptions {...answerOptionsProps} />
