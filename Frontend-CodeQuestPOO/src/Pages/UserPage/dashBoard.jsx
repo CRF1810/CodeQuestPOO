@@ -9,7 +9,7 @@ import { getMapas } from "../../Services/maps/mapasService";
 import map1 from "../../Assets/Maps/FirstMap.png";
 import map2 from "../../Assets/Maps/SecondMap.png";
 import map3 from "../../Assets/Maps/ThirdMap.png";
-import { useState, useEffect } from "react";
+import { useState, useEffect, useMemo } from "react";
 import mago from "../../Assets/DashBoard/mago.png";
 import loadingVideo from "../../Assets/Loading/loading.webm";
 import "../../css/DashBoard.css";
@@ -69,22 +69,62 @@ const ERROR_COLORS = [
     "#22c55e",
 ];
 
-function mapErrosToDB(quantidadeDeErros = [], tipoDeErros = []) {
-    const contagemPorTipo = new Map(
-        quantidadeDeErros.map(e => [Number(e.tipo_erro_id), Number(e.quantidade) || 0])
-    );
-    const total = [...contagemPorTipo.values()].reduce((sum, count) => sum + count, 0);
+// Conta ocorrências por tipo aceitando as duas formas que a API devolve:
+// /erros → { tipo_erro_id, quantidade } e /desempenho → { id, count }.
+function contarPorTipo(lista) {
+    const contagem = new Map();
 
-    return tipoDeErros.map((tipo, i) => {
-        const count = contagemPorTipo.get(Number(tipo.id)) ?? 0;
-        const pct = total > 0 ? Math.round((count / total) * 100) : 0;
-        return {
-            name: tipo.nome,
-            count,
-            pct,
-            color: ERROR_COLORS[i % ERROR_COLORS.length],
-        };
-    });
+    for (const item of Array.isArray(lista) ? lista : []) {
+        const id = Number(item?.tipo_erro_id ?? item?.tipoErro?.id ?? item?.id);
+        const quantidade = Number(item?.quantidade ?? item?.count ?? 0);
+
+        if (!Number.isFinite(id) || !Number.isFinite(quantidade)) continue;
+
+        contagem.set(id, (contagem.get(id) ?? 0) + quantidade);
+    }
+
+    return contagem;
+}
+
+function somarContagem(contagem) {
+    return [...contagem.values()].reduce((total, valor) => total + valor, 0);
+}
+
+// Junta o catálogo completo dos tipos (para os que estão a zero também
+// aparecerem) com as contagens reais. As do desempenho têm prioridade por
+// serem as mesmas que a página "Ver mais" mostra.
+function montarTiposDeErro({ quantidadeDeErros = [], TipoDeErros = [] } = {}, errosDesempenho = []) {
+    const catalogo = new Map();
+
+    for (const tipo of Array.isArray(TipoDeErros) ? TipoDeErros : []) {
+        const id = Number(tipo?.id);
+        if (Number.isFinite(id)) catalogo.set(id, tipo?.nome ?? `Tipo ${id}`);
+    }
+
+    for (const erro of Array.isArray(errosDesempenho) ? errosDesempenho : []) {
+        const id = Number(erro?.id);
+        if (Number.isFinite(id) && erro?.nome) catalogo.set(id, erro.nome);
+    }
+
+    const contagemDesempenho = contarPorTipo(errosDesempenho);
+    const contagemEventos = contarPorTipo(quantidadeDeErros);
+    const contagem = somarContagem(contagemDesempenho) > 0 ? contagemDesempenho : contagemEventos;
+    const total = somarContagem(contagem);
+
+    return [...catalogo.entries()]
+        .map(([id, nome]) => {
+            const count = contagem.get(id) ?? 0;
+
+            return {
+                id,
+                name: nome,
+                count,
+                pct: total > 0 ? Math.round((count / total) * 100) : 0,
+                // Cor fixa por tipo, para não mudar de posição quando a ordem muda.
+                color: ERROR_COLORS[(id - 1) % ERROR_COLORS.length] ?? ERROR_COLORS[0],
+            };
+        })
+        .sort((a, b) => b.count - a.count || a.name.localeCompare(b.name, "pt-PT"));
 }
 
 const ARC_TRANSITION = "stroke-dasharray 900ms cubic-bezier(0.22, 1, 0.36, 1), stroke-dashoffset 900ms cubic-bezier(0.22, 1, 0.36, 1)";
@@ -470,13 +510,17 @@ function ErrorTypesPanel({ errors }) {
     const navigate = useNavigate();
 
     const safeErrors = Array.isArray(errors) ? errors : [];
+    const total = safeErrors.reduce((soma, e) => soma + (e.count || 0), 0);
 
     return (
         <div className="bg-[#151414] rounded-4xl border border-gray-800 p-4 flex flex-col gap-3 flex-1 animate-slideInDown delay-200">
             <div className="flex justify-between items-center">
-                <h3 className="text-white text-sm font-semibold flex items-center gap-1">
+                <h3 className="flex items-center gap-1 text-sm font-semibold text-white">
                     <ChartNoAxesCombined size={18} />
                     Tipos de Erros
+                    {total > 0 && (
+                        <span className="ml-1.5 text-[10px] font-normal text-gray-500">({total})</span>
+                    )}
                 </h3>
                 <button
                     onClick={() => navigate("/Erros")}
@@ -486,45 +530,55 @@ function ErrorTypesPanel({ errors }) {
                 </button>
             </div>
 
-            <div className="flex flex-col gap-3">
-                {safeErrors.map((e, i) => (
-                    <div
-                        key={i}
-                        className="flex flex-col gap-1.5 hover:bg-gray-800/30 p-2 rounded transition-colors animate-fadeIn"
-                        style={{ animationDelay: `${i * 80}ms` }}
-                    >
-                        <div className="flex justify-between items-center text-xs">
-                            <span className={e.count > 0 ? "text-gray-300 font-medium" : "text-gray-600 font-medium"}>
-                                {e.name}
-                            </span>
-                            <div className="flex items-center gap-2">
-                                <span className="text-gray-500 text-[10px]">{e.pct}% dos erros</span>
-                                <span className="font-bold text-xs" style={{ color: e.count > 0 ? e.color : "#444" }}>
-                                    {e.count}×
-                                </span>
+            {safeErrors.length === 0 ? (
+                <p className="rounded-xl border border-dashed border-gray-800 px-3 py-6 text-center text-[11px] leading-relaxed text-gray-500">
+                    Ainda não há erros classificados. Termina um desafio para começares a ver os teus tipos de erro.
+                </p>
+            ) : (
+                <>
+                    <div className="flex flex-col gap-3">
+                        {safeErrors.map((e, i) => (
+                            <div
+                                key={e.id ?? i}
+                                className="flex flex-col gap-1.5 hover:bg-gray-800/30 p-2 rounded transition-colors animate-fadeIn"
+                                style={{ animationDelay: `${i * 80}ms` }}
+                            >
+                                <div className="flex justify-between items-center text-xs">
+                                    <span className={e.count > 0 ? "text-gray-300 font-medium" : "text-gray-600 font-medium"}>
+                                        {e.name}
+                                    </span>
+                                    <div className="flex items-center gap-2">
+                                        <span className="text-gray-500 text-[10px]">
+                                            {total > 0 ? `${e.pct}% dos erros` : "sem registos"}
+                                        </span>
+                                        <span className="font-bold text-xs" style={{ color: e.count > 0 ? e.color : "#444" }}>
+                                            {e.count}×
+                                        </span>
+                                    </div>
+                                </div>
+                                <AnimatedBar pct={e.pct} color={e.color} delay={i * 120} />
                             </div>
-                        </div>
-                        <AnimatedBar pct={e.pct} color={e.color} delay={i * 120} />
+                        ))}
                     </div>
-                ))}
-            </div>
 
-            <div className="border-t border-gray-800 pt-3 mt-1">
-                <div className="flex gap-1 flex-wrap">
-                    {safeErrors.map((e, i) => (
-                        <span
-                            key={i}
-                            className="text-[10px] rounded px-2 py-0.5 font-medium"
-                            style={{
-                                backgroundColor: e.color + (e.count > 0 ? "22" : "0a"),
-                                color: e.count > 0 ? e.color : e.color + "55",
-                            }}
-                        >
-                            {e.name}
-                        </span>
-                    ))}
-                </div>
-            </div>
+                    <div className="border-t border-gray-800 pt-3 mt-1">
+                        <div className="flex gap-1 flex-wrap">
+                            {safeErrors.map((e, i) => (
+                                <span
+                                    key={e.id ?? i}
+                                    className="text-[10px] rounded px-2 py-0.5 font-medium"
+                                    style={{
+                                        backgroundColor: e.color + (e.count > 0 ? "22" : "0a"),
+                                        color: e.count > 0 ? e.color : e.color + "55",
+                                    }}
+                                >
+                                    {e.name}
+                                </span>
+                            ))}
+                        </div>
+                    </div>
+                </>
+            )}
         </div>
     );
 }
@@ -693,13 +747,18 @@ export function DashBoard() {
     const [loading, setLoading] = useState(true);
     const [mapasProgresso, setMapasProgresso] = useState([]);
     const [progressaoXp, setProgressaoXp] = useState(null);
-    const [errors, setErrors] = useState(/** @type {Array} */([]));
+    const [tiposDeErro, setTiposDeErro] = useState({ quantidadeDeErros: [], TipoDeErros: [] });
     const [desempenho, setDesempenho] = useState(null);
-    // Helper para garantir que errors é sempre array antes de fazer set
-    const safeSetErrors = (val) => setErrors(Array.isArray(val) ? val : []);
 
     const navigate = useNavigate();
     const token = localStorage.getItem("cq_token");
+
+    // Painel "Tipos de Erros": catálogo da BD + contagens reais, recalculado
+    // quando chega cada uma das respostas.
+    const errors = useMemo(
+        () => montarTiposDeErro(tiposDeErro, desempenho?.erros_por_tipo ?? []),
+        [tiposDeErro, desempenho]
+    );
 
     useEffect(() => {
         try {
@@ -793,21 +852,26 @@ export function DashBoard() {
     }, []);
 
     useEffect(() => {
+        let ativo = true;
+
         const fetchErros = async () => {
             try {
                 const data = await getTipoDeErrosUsers();
-                console.log("Erros da BD:", data);
-                // Usa apenas quantidadeDeErros — é o que importa para o painel
-                safeSetErrors(mapErrosToDB(data?.quantidadeDeErros, data?.TipoDeErros));
+                if (!ativo) return;
+
+                setTiposDeErro({
+                    quantidadeDeErros: Array.isArray(data?.quantidadeDeErros) ? data.quantidadeDeErros : [],
+                    TipoDeErros: Array.isArray(data?.TipoDeErros) ? data.TipoDeErros : [],
+                });
             } catch (err) {
                 console.error("Erro ao carregar erros", err.response || err);
-                safeSetErrors([]);
-            } finally {
-                setLoading(false);
+                if (ativo) setTiposDeErro({ quantidadeDeErros: [], TipoDeErros: [] });
             }
         };
 
         fetchErros();
+
+        return () => { ativo = false; };
     }, []);
 
     useEffect(() => {
