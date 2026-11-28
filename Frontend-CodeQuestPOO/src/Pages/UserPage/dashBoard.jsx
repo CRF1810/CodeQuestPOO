@@ -15,7 +15,7 @@ import loadingVideo from "../../Assets/Loading/loading.webm";
 import "../../css/DashBoard.css";
 import {
     ChartNoAxesCombined,
-    Map,
+    Map as MapIcon,
     Lock,
     Skull,
     CheckCircle2,
@@ -392,7 +392,7 @@ function MapsPanel({ maps }) {
         <div className="bg-[#151414] rounded-4xl border border-gray-800 p-4 flex flex-col gap-3 flex-1 animate-slideInDown">
             <div className="flex justify-between items-center">
                 <h3 className="text-white text-sm font-semibold flex items-center gap-1">
-                    <Map size={18} />
+                    <MapIcon size={18} />
                     Mapas de Aprendizado
                 </h3>
             </div>
