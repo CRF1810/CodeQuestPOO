@@ -1,11 +1,13 @@
 import { useEffect, useRef } from "react"
 
 export default function ConsoleBox({ logs = [], loading }) {
-  const bottomRef = useRef(null)
+  const scrollRef = useRef(null)
 
   useEffect(() => {
-    bottomRef.current?.scrollIntoView({ behavior: "smooth" })
-  }, [logs])
+    const el = scrollRef.current
+    if (!el) return
+    el.scrollTo({ top: el.scrollHeight, behavior: "smooth" })
+  }, [logs, loading])
 
   const getColor = (type) => {
     switch (type) {
@@ -21,34 +23,58 @@ export default function ConsoleBox({ logs = [], loading }) {
   }
 
   return (
-    <div className="bg-black border scrollbar border-gray-800 rounded-4xl p-4 h-30 w-80 overflow-y-auto font-mono text-xs relative">
+    <div className="flex w-full flex-col overflow-hidden rounded-4xl border border-gray-800 bg-[#08090c] font-mono text-xs shadow-lg shadow-black/40">
 
-      <p className="text-gray-500 font-bold mb-2">
-        🖥 Console
-      </p>
-
-      {logs.length === 0 && !loading && (
-        <p className="text-gray-600">
-          Aguardando execução...
-        </p>
-      )}
-
-      {loading && (
-        <p className="text-yellow-400 animate-pulse">
-          🐍 Inicializando Python...
-        </p>
-      )}
-
-      {logs.map((log, i) => (
-        <div key={i} className={`${getColor(log.type)} mb-1`}>
-          <span className="text-gray-600">
-            [{log.time}]
-          </span>{" "}
-          {log.message}
+      <div className="flex items-center gap-3 border-b border-gray-800/80 bg-gray-900/70 px-4 py-2.5">
+        <div className="flex items-center gap-1.5">
+          <span className="h-2.5 w-2.5 rounded-full bg-red-500/80" />
+          <span className="h-2.5 w-2.5 rounded-full bg-yellow-500/80" />
+          <span className="h-2.5 w-2.5 rounded-full bg-green-500/80" />
         </div>
-      ))}
 
-      <div ref={bottomRef} />
+        <p className="text-[11px] font-bold uppercase tracking-widest text-gray-400">
+          Console
+        </p>
+
+        <span className="ml-auto rounded-full border border-gray-700/70 bg-gray-800/60 px-2 py-0.5 text-[10px] font-semibold text-gray-500">
+          python
+        </span>
+      </div>
+
+      <div
+        ref={scrollRef}
+        className="h-60 w-full overflow-y-auto px-4 py-3 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
+      >
+        {logs.length === 0 && !loading && (
+          <div className="flex h-full min-h-[9rem] flex-col items-center justify-center gap-1 text-center text-gray-600">
+            <span className="text-base opacity-70">🖥</span>
+            <p>Aguardando execução...</p>
+            <p className="text-[10px] text-gray-700">
+              O output do teu código aparece aqui
+            </p>
+          </div>
+        )}
+
+        {loading && (
+          <p className="animate-pulse text-yellow-400">
+            🐍 Inicializando Python...
+          </p>
+        )}
+
+        {logs.map((log, i) => (
+          <div
+            key={i}
+            className={`flex gap-2 rounded-md px-1 py-0.5 hover:bg-white/[0.03] ${getColor(log.type)}`}
+          >
+            <span className="shrink-0 select-none text-gray-600">
+              {log.time}
+            </span>
+            <span className="min-w-0 whitespace-pre-wrap break-words">
+              {log.message}
+            </span>
+          </div>
+        ))}
+      </div>
     </div>
   )
 }

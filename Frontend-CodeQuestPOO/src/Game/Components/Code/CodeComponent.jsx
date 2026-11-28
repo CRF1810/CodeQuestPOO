@@ -98,17 +98,15 @@ export default function CodeComponent({
             }}
           />
 
-          <div className="flex min-w-0 flex-col gap-2">
+          <Objectives items={objectives} />
 
-            <Objectives items={objectives} />
+        </div>
 
-            <ConsoleBox
-              logs={logs}
-              loading={loading || transitioning}
-            />
-
-          </div>
-
+        <div className="mt-4 w-full">
+          <ConsoleBox
+            logs={logs}
+            loading={loading || transitioning}
+          />
         </div>
 
       </div>
