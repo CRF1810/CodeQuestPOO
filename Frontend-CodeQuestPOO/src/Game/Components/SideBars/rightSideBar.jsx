@@ -174,11 +174,11 @@ function MiniMapa({ levels, desafiosCompletos, progressoMapa, mapImage, mapTitle
                 <span className="truncate text-[10px] text-gray-500">{mapTitle}</span>
             </div>
 
-            <div className="relative mt-2.5 h-[130px] w-full overflow-hidden rounded-xl bg-black/40">
+            <div className="relative mt-2.5 aspect-[3/2] w-full overflow-hidden rounded-xl bg-black/40">
                 <img
                     src={mapImage}
                     alt="mini mapa"
-                    className="h-full w-full object-contain opacity-80"
+                    className="absolute inset-0 h-full w-full object-cover opacity-80"
                 />
 
                 {challenges.map((ch) => {

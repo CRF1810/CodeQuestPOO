@@ -1,132 +1,213 @@
-import { useState, useEffect } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { useNavigate } from "react-router-dom";
+import {
+    ArrowRight,
+    Award,
+    Check,
+    Code2,
+    Crown,
+    Flame,
+    Gem,
+    Leaf,
+    Medal,
+    ShieldCheck,
+    Sparkles,
+    Star,
+    Swords,
+    Target,
+    Trophy,
+    X,
+    Zap,
+} from "lucide-react";
 import DashBoardHeader from "../../Components/Header/HeaderDashBoard";
 import loadingVideo from "../../Assets/Loading/loading.webm";
 
 const CATEGORIES = [
-    { id: "all", label: "Todas", count: 998, icon: "◎" },
-    { id: "progress", label: "Progresso", count: 156, icon: "⏱" },
-    { id: "perf", label: "Perfeição", count: 312, icon: "☆" },
-    { id: "streak", label: "Streak", count: 98, icon: "∞" },
-    { id: "special", label: "Especial", count: 95, icon: "✦" },
+    { id: "all", label: "Todas", icon: Award },
+    { id: "progress", label: "Progresso", icon: Target },
+    { id: "perf", label: "Perfeição", icon: ShieldCheck },
+    { id: "streak", label: "Sequência", icon: Flame },
+    { id: "special", label: "Especial", icon: Sparkles },
 ];
 
-const ACHIEVEMENTS = [
-    { id: 1, title: "Primeira Vitória", desc: "Complete as tarefas do dia", icon: "🏆", xp: 100, pct: 100, done: 1, total: 1, color: "#facc15", cat: "progress", done_: true },
-    { id: 2, title: "Início Dedicado", desc: "Complete 10 desafios", icon: "🎯", xp: 400, pct: 77, done: 7, total: 10, color: "#a855f7", cat: "progress", done_: false },
-    { id: 3, title: "Lenda Viva", desc: "Complete 10% de Lendas da Vida", icon: "👑", xp: 600, pct: 55, done: 5, total: 10, color: "#facc15", cat: "special", done_: false },
-    { id: 4, title: "Mestre dos Desafios", desc: "Complete 80 desafios", icon: "💧", xp: 200, pct: 54, done: 49, total: 90, color: "#22d3ee", cat: "progress", done_: false },
-    { id: 5, title: "Zona Brava", desc: "Complete 15 desafios", icon: "⭐", xp: 579, pct: 20, done: 3, total: 15, color: "#22d3ee", cat: "special", done_: false },
-    { id: 6, title: "Perfeccionista", desc: "Complete desafios sem falhas", icon: "⭐", xp: 300, pct: 100, done: 10, total: 10, color: "#ec4899", cat: "perf", done_: true },
-    { id: 7, title: "Código Impecável", desc: "Complete 10 desafios", icon: "💎", xp: 250, pct: 75, done: 7, total: 10, color: "#a855f7", cat: "perf", done_: false },
-    { id: 8, title: "Streak 3 dias", desc: "Complete 3 dias consecutivos", icon: "🔥", xp: 150, pct: 100, done: 5, total: 5, color: "#f97316", cat: "streak", done_: true },
-    { id: 9, title: "Streak 30 dias", desc: "Iniciado", icon: "💧", xp: 500, pct: 100, done: 30, total: 30, color: "#22d3ee", cat: "streak", done_: true },
-    { id: 10, title: "Maratonista", desc: "Complete maratonas de código", icon: "🏃", xp: 300, pct: 30, done: 3, total: 10, color: "#6366f1", cat: "progress", done_: false },
-    { id: 11, title: "Programador Persistente", desc: "Complete 50 desafios", icon: "💪", xp: 400, pct: 68, done: 34, total: 50, color: "#facc15", cat: "progress", done_: false },
-    { id: 12, title: "Mestre da Floresta", desc: "Complete 70% da Floresta", icon: "🌿", xp: 100000, pct: 100, done: 10, total: 10, color: "#22c55e", cat: "special", done_: true },
-    { id: 13, title: "Streak 7 dias", desc: "Complete 7 dias consecutivos", icon: "🔥", xp: 200, pct: 57, done: 3, total: 5, color: "#f97316", cat: "streak", done_: false },
-    { id: 14, title: "Boss Hunter", desc: "Derrote chefes do jogo", icon: "⚔️", xp: 450, pct: 10, done: 1, total: 10, color: "#ef4444", cat: "special", done_: false },
+const ACHIEVEMENTS_DATA = [
+    { id: 1, title: "Primeira Vitória", desc: "Conclui o teu primeiro desafio", icon: Trophy, xp: 100, done: 1, total: 1, color: "#eab308", cat: "progress" },
+    { id: 2, title: "Início Dedicado", desc: "Conclui 10 desafios", icon: Target, xp: 400, done: 7, total: 10, color: "#a855f7", cat: "progress" },
+    { id: 3, title: "Lenda Viva", desc: "Conclui 10 desafios de nível lendário", icon: Crown, xp: 600, done: 5, total: 10, color: "#eab308", cat: "special" },
+    { id: 4, title: "Mestre dos Desafios", desc: "Conclui 90 desafios no total", icon: Medal, xp: 200, done: 49, total: 90, color: "#22d3ee", cat: "progress" },
+    { id: 5, title: "Fora da Zona", desc: "Conclui 15 desafios", icon: Star, xp: 500, done: 3, total: 15, color: "#22d3ee", cat: "special" },
+    { id: 6, title: "Perfeccionista", desc: "Conclui 10 desafios sem falhas", icon: ShieldCheck, xp: 300, done: 10, total: 10, color: "#ec4899", cat: "perf" },
+    { id: 7, title: "Código Impecável", desc: "Conclui 10 desafios sem erros de sintaxe", icon: Gem, xp: 250, done: 7, total: 10, color: "#a855f7", cat: "perf" },
+    { id: 8, title: "Sequência de 3 dias", desc: "Pratica 3 dias seguidos", icon: Flame, xp: 150, done: 3, total: 3, color: "#f97316", cat: "streak" },
+    { id: 9, title: "Sequência de 30 dias", desc: "Pratica 30 dias seguidos", icon: Flame, xp: 500, done: 30, total: 30, color: "#22d3ee", cat: "streak" },
+    { id: 10, title: "Maratonista", desc: "Conclui 10 sessões de estudo", icon: Zap, xp: 300, done: 3, total: 10, color: "#6366f1", cat: "progress" },
+    { id: 11, title: "Programador Persistente", desc: "Conclui 50 desafios", icon: Code2, xp: 400, done: 34, total: 50, color: "#eab308", cat: "progress" },
+    { id: 12, title: "Mestre da Floresta", desc: "Conclui 70% do mapa Floresta dos Algoritmos", icon: Leaf, xp: 1000, done: 10, total: 10, color: "#22c55e", cat: "special" },
+    { id: 13, title: "Sequência de 7 dias", desc: "Pratica 7 dias seguidos", icon: Flame, xp: 200, done: 3, total: 7, color: "#f97316", cat: "streak" },
+    { id: 14, title: "Boss Hunter", desc: "Derrota 10 chefes do jogo", icon: Swords, xp: 450, done: 1, total: 10, color: "#ef4444", cat: "special" },
 ];
 
+// Percentagem e estado de conclusão são sempre derivados do progresso real,
+// para nunca aparecer 77% num 7/10 ou "concluído" num 5/10.
+const ACHIEVEMENTS = ACHIEVEMENTS_DATA.map((a) => {
+    const total = Math.max(a.total, 1);
+    const done = Math.min(a.done, total);
+    const pct = Math.round((done / total) * 100);
 
+    return { ...a, done, pct, completed: pct >= 100 };
+});
 
-// SVG hexagon drawn with real polygon
-function HexBorder({ color, completed, w, h }) {
-    const pts = [
-        [w * 0.25, 0], [w * 0.75, 0], [w, h * 0.5], [w * 0.75, h], [w * 0.25, h], [0, h * 0.5]
-    ].map(p => p.join(",")).join(" ");
-    const id = `g${color.replace("#", "")}`;
+function SummaryCard({ icon: Icon, label, value, color }) {
     return (
-        <svg width={w} height={h} style={{ position: "absolute", top: 0, left: 0, overflow: "visible" }} xmlns="http://www.w3.org/2000/svg">
-            <defs>
-                <filter id={id} x="-40%" y="-40%" width="180%" height="180%">
-                    <feGaussianBlur in="SourceGraphic" stdDeviation="5" result="b" />
-                    <feMerge><feMergeNode in="b" /><feMergeNode in="SourceGraphic" /></feMerge>
-                </filter>
-            </defs>
-            {/* glow blur behind */}
-            <polygon points={pts} fill="none" stroke={color} strokeWidth="10" style={{ opacity: 0.25, filter: `blur(8px)` }} />
-            {/* fill */}
-            <polygon points={pts} fill={completed ? `${color}18` : "#04040f"} />
-            {/* border */}
-            <polygon points={pts} fill="none" stroke={color} strokeWidth="2.5" filter={`url(#${id})`} />
-        </svg>
-    );
-}
-
-function HexCard({ a, onClick }) {
-    const W = 190, H = Math.round(190 * 0.866);
-    const [hov, setHov] = useState(false);
-    const Navigate = useNavigate();
-
-    return (
-        <div onClick={() => onClick(a)}
-            onMouseEnter={() => setHov(true)} onMouseLeave={() => setHov(false)}
-            className="relative cursor-pointer flex-shrink-0 transition-transform duration-200"
-            style={{ width: W, height: H, transform: hov ? "scale(1.05)" : "scale(1)" }}>
-            <HexBorder color={a.color} completed={a.done_} w={W} h={H} />
-            <div className="absolute inset-0 flex flex-col items-center justify-center gap-0.5 z-10" style={{ padding: "12px 20px" }}>
-                <span className="text-[28px] leading-none">{a.icon}</span>
-                <span className="text-white font-bold text-[11px] text-center leading-snug mt-1">{a.title}</span>
-                <span className="text-white/40 text-[9px] text-center leading-tight">{a.desc}</span>
-                <div className="flex items-center gap-0.5 mt-1">
-                    <span className="text-[10px] font-bold" style={{ color: a.color }}>✦ {a.xp >= 1000 ? `${a.xp / 1000}K` : a.xp} XP</span>
-                </div>
-                <div className="w-[70px] h-[5px] rounded-full bg-white/10 overflow-hidden mt-1">
-                    <div className="h-full rounded-full" style={{ width: `${a.pct}%`, background: a.color }} />
-                </div>
-                <span className="text-[9px] text-white/35">⬡ {a.done}/{a.total} Concluído</span>
+        <div className="flex items-center gap-3 rounded-2xl border border-neutral-800 bg-neutral-900/50 px-4 py-3">
+            <span
+                className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl border"
+                style={{ borderColor: `${color}33`, background: `${color}14`, color }}
+            >
+                <Icon size={18} />
+            </span>
+            <div className="min-w-0">
+                <p className="text-[10px] font-semibold uppercase tracking-widest text-neutral-500">{label}</p>
+                <p className="text-lg font-bold leading-tight text-white">{value}</p>
             </div>
-            {a.done_ && (
-                <div className="absolute top-3 right-8 w-5 h-5 rounded-full flex items-center justify-center text-[10px] font-black z-20"
-                    style={{ background: a.color, color: "#000" }}>✓</div>
-            )}
         </div>
     );
 }
 
-function StatBadge({ icon, value, label, color, showBar }) {
+function AchievementCard({ a, onOpen }) {
+    const Icon = a.icon;
+
     return (
-        <div className="flex items-center gap-2.5 px-4 py-2.5 rounded-xl border"
-            style={{ background: `${color}0d`, borderColor: `${color}40`, boxShadow: `0 0 18px ${color}25`, minWidth: 130 }}>
-            <span className="text-xl">{icon}</span>
-            <div>
-                <div className="text-white font-black text-xl leading-tight">{value}</div>
-                <div className="text-[11px] font-semibold" style={{ color }}>{label}</div>
-                {showBar && (
-                    <div className="w-16 h-1 rounded-full bg-white/10 mt-1 overflow-hidden">
-                        <div className="h-full rounded-full" style={{ width: "68%", background: color }} />
+        <button
+            type="button"
+            onClick={() => onOpen(a)}
+            className="flex h-full w-full flex-col gap-4 rounded-2xl border border-neutral-800 bg-neutral-900/50 p-5 text-left transition-colors hover:border-neutral-700 hover:bg-neutral-900 focus:outline-none focus-visible:ring-2 focus-visible:ring-cyan-400/60"
+        >
+            <div className="flex items-start gap-4">
+                <span className="relative shrink-0">
+                    <span
+                        className="flex h-12 w-12 items-center justify-center rounded-xl border"
+                        style={{ borderColor: `${a.color}33`, background: `${a.color}14`, color: a.color }}
+                    >
+                        <Icon size={22} />
+                    </span>
+                    {a.completed && (
+                        <span
+                            className="absolute -bottom-1 -right-1 flex h-5 w-5 items-center justify-center rounded-full border-2 border-neutral-900 text-black"
+                            style={{ background: a.color }}
+                        >
+                            <Check size={11} strokeWidth={3} />
+                        </span>
+                    )}
+                </span>
+
+                <div className="min-w-0 flex-1">
+                    <div className="flex items-start justify-between gap-2">
+                        <h3 className="truncate text-sm font-bold text-white">{a.title}</h3>
+                        <span
+                            className="shrink-0 rounded-full border px-2 py-0.5 text-[10px] font-bold"
+                            style={{ borderColor: `${a.color}33`, background: `${a.color}12`, color: a.color }}
+                        >
+                            +{a.xp} XP
+                        </span>
                     </div>
-                )}
+                    <p className="mt-1 line-clamp-2 text-xs leading-relaxed text-neutral-400">{a.desc}</p>
+                </div>
             </div>
-        </div>
+
+            <div className="mt-auto">
+                <div className="mb-1.5 flex items-center justify-between text-[10px] font-semibold uppercase tracking-wider">
+                    <span className={a.completed ? "text-emerald-400" : "text-neutral-500"}>
+                        {a.completed ? "Conquistado" : "Em progresso"}
+                    </span>
+                    <span className="text-neutral-500">{a.done}/{a.total}</span>
+                </div>
+                <div className="h-1.5 overflow-hidden rounded-full bg-white/10">
+                    <div
+                        className="h-full rounded-full transition-[width] duration-500"
+                        style={{ width: `${a.pct}%`, background: a.color }}
+                    />
+                </div>
+            </div>
+        </button>
     );
 }
 
-function Modal({ a, onClose }) {
+function AchievementModal({ a, onClose }) {
+    useEffect(() => {
+        if (!a) return;
+
+        const onKeyDown = (event) => {
+            if (event.key === "Escape") onClose();
+        };
+
+        document.addEventListener("keydown", onKeyDown);
+        return () => document.removeEventListener("keydown", onKeyDown);
+    }, [a, onClose]);
+
     if (!a) return null;
+
+    const Icon = a.icon;
+
     return (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/80 backdrop-blur-md" onClick={onClose}>
-            <div className="relative w-96 rounded-3xl p-8 border" onClick={e => e.stopPropagation()}
-                style={{ background: "linear-gradient(145deg,#0d0d22,#1a1a3a)", borderColor: a.color, boxShadow: `0 0 60px ${a.color}55,0 0 120px ${a.color}22` }}>
-                <button onClick={onClose} className="absolute top-4 right-5 text-white/30 hover:text-white text-3xl leading-none">×</button>
-                <div className="flex flex-col items-center gap-3">
-                    <div className="text-6xl">{a.icon}</div>
-                    <h2 className="text-white text-2xl font-black text-center">{a.title}</h2>
-                    <p className="text-white/45 text-sm text-center">{a.desc}</p>
-                    <div className="w-full h-2 rounded-full bg-white/10 overflow-hidden">
-                        <div className="h-full rounded-full transition-all" style={{ width: `${a.pct}%`, background: a.color }} />
+        <div
+            className="fixed inset-0 z-50 flex items-center justify-center bg-black/70 p-4 backdrop-blur-sm"
+            onClick={onClose}
+            role="presentation"
+        >
+            <div
+                role="dialog"
+                aria-modal="true"
+                aria-label={a.title}
+                onClick={(event) => event.stopPropagation()}
+                className="relative w-full max-w-sm rounded-2xl border border-neutral-800 bg-neutral-950 p-6 shadow-2xl shadow-black/60"
+            >
+                <button
+                    type="button"
+                    onClick={onClose}
+                    aria-label="Fechar"
+                    className="absolute right-3 top-3 rounded-lg p-1.5 text-neutral-500 transition-colors hover:bg-white/5 hover:text-white"
+                >
+                    <X size={18} />
+                </button>
+
+                <div className="flex items-center gap-4 pr-8">
+                    <span
+                        className="flex h-14 w-14 shrink-0 items-center justify-center rounded-2xl border"
+                        style={{ borderColor: `${a.color}33`, background: `${a.color}14`, color: a.color }}
+                    >
+                        <Icon size={26} />
+                    </span>
+                    <div className="min-w-0">
+                        <h2 className="truncate text-lg font-bold text-white">{a.title}</h2>
+                        <span
+                            className="mt-1 inline-block rounded-full px-2 py-0.5 text-[10px] font-bold uppercase tracking-wider"
+                            style={{ background: `${a.color}14`, color: a.color }}
+                        >
+                            {a.completed ? "Conquistado" : "Em progresso"}
+                        </span>
                     </div>
-                    <div className="flex justify-between w-full text-xs text-white/35">
-                        <span>{a.done}/{a.total} concluídos</span><span>{a.pct}%</span>
+                </div>
+
+                <p className="mt-4 text-sm leading-relaxed text-neutral-400">{a.desc}</p>
+
+                <div className="mt-5">
+                    <div className="mb-1.5 flex items-center justify-between text-[11px] font-semibold uppercase tracking-wider text-neutral-500">
+                        <span>Progresso</span>
+                        <span>{a.done}/{a.total} · {a.pct}%</span>
                     </div>
-                    <div className="flex items-center gap-2 mt-1">
-                        <span className="text-yellow-400 text-xl">✦</span>
-                        <span className="text-white font-black text-xl">+{a.xp.toLocaleString()} XP</span>
+                    <div className="h-2 overflow-hidden rounded-full bg-white/10">
+                        <div
+                            className="h-full rounded-full transition-[width] duration-500"
+                            style={{ width: `${a.pct}%`, background: a.color }}
+                        />
                     </div>
-                    <span className="px-5 py-2 rounded-full text-sm font-bold mt-1"
-                        style={{ background: `${a.color}22`, color: a.color, border: `1.5px solid ${a.color}66` }}>
-                        {a.done_ ? "✓ Conquistado!" : "Em progresso..."}
+                </div>
+
+                <div className="mt-5 flex items-center justify-between rounded-xl border border-white/5 bg-white/[0.03] px-4 py-3">
+                    <span className="text-[11px] font-semibold uppercase tracking-wider text-neutral-500">Recompensa</span>
+                    <span className="flex items-center gap-1.5 text-sm font-bold" style={{ color: a.color }}>
+                        <Star size={14} /> +{a.xp.toLocaleString("pt-PT")} XP
                     </span>
                 </div>
             </div>
@@ -143,60 +224,80 @@ export default function Trophies() {
     const navigate = useNavigate();
 
     useEffect(() => {
-        const storedUser = localStorage.getItem("cq_user");
+        try {
+            const storedUser = localStorage.getItem("cq_user");
 
-        if (!storedUser) {
-            setErro("Utilizador não autenticado");
+            if (!storedUser) {
+                setErro("Sessão não encontrada. Inicia sessão para ver as tuas conquistas.");
+                return;
+            }
+
+            setUser(JSON.parse(storedUser));
+        } catch {
+            setErro("Não foi possível ler os dados do utilizador.");
+        } finally {
             setLoading(false);
-            console.error("[Trophies] Sem utilizador no localStorage");
-            return;
         }
-
-        const userData = JSON.parse(storedUser);
-        console.log("[Trophies] User data:", userData);
-        setUser(userData);
-        setLoading(false);
     }, []);
 
-    const list = cat === "all" ? ACHIEVEMENTS : ACHIEVEMENTS.filter(a => a.cat === cat);
-    const rows = [];
-    for (let i = 0; i < list.length; i += 3) rows.push(list.slice(i, i + 3));
+    const stats = useMemo(() => {
+        const completed = ACHIEVEMENTS.filter((a) => a.completed);
+
+        return {
+            total: ACHIEVEMENTS.length,
+            completed: completed.length,
+            inProgress: ACHIEVEMENTS.length - completed.length,
+            xp: completed.reduce((sum, a) => sum + a.xp, 0),
+        };
+    }, []);
+
+    const counts = useMemo(() => {
+        return CATEGORIES.reduce((acc, c) => {
+            acc[c.id] = c.id === "all"
+                ? ACHIEVEMENTS.length
+                : ACHIEVEMENTS.filter((a) => a.cat === c.id).length;
+            return acc;
+        }, {});
+    }, []);
+
+    const list = useMemo(
+        () => (cat === "all" ? ACHIEVEMENTS : ACHIEVEMENTS.filter((a) => a.cat === cat)),
+        [cat]
+    );
 
     if (loading) {
         return (
-            <div className="relative min-h-screen bg-[#000000] flex flex-col items-center justify-center overflow-hidden select-none">
-                <div className="flex flex-col items-center gap-6 z-10">
-
-                    <div className="relative w-40 h-40 flex items-center justify-center p-2 bg-[#080808]/50 rounded-xl">
+            <div className="relative flex min-h-screen select-none flex-col items-center justify-center overflow-hidden bg-black">
+                <div className="z-10 flex flex-col items-center gap-6">
+                    <div className="relative flex h-40 w-40 items-center justify-center rounded-xl bg-[#080808]/50 p-2">
                         <video
                             src={loadingVideo}
                             autoPlay
                             loop
                             muted
                             playsInline
-                            className="w-full h-full object-contain"
+                            className="h-full w-full object-contain"
                         />
                     </div>
 
-                    <div className="flex flex-col items-center gap-3 mt-2">
-                        <p className="text-white text-sm font-semibold tracking-[0.3em] uppercase animate-pulse">
+                    <div className="mt-2 flex flex-col items-center gap-3">
+                        <p className="animate-pulse text-sm font-semibold uppercase tracking-[0.3em] text-white">
                             Carregando
                         </p>
 
-                        <div className="flex gap-1.5 justify-center">
+                        <div className="flex justify-center gap-1.5">
                             {[0, 0.2, 0.4].map((delay, i) => (
                                 <div
                                     key={i}
-                                    className="w-1 h-1 rounded-full bg-amber-500/80"
+                                    className="h-1 w-1 rounded-full bg-amber-500/80"
                                     style={{
-                                        animation: `dot-pulse 1.4s ease-in-out infinite`,
-                                        animationDelay: `${delay}s`
+                                        animation: "dot-pulse 1.4s ease-in-out infinite",
+                                        animationDelay: `${delay}s`,
                                     }}
                                 />
                             ))}
                         </div>
                     </div>
-
                 </div>
             </div>
         );
@@ -204,122 +305,118 @@ export default function Trophies() {
 
     if (erro) {
         return (
-            <div className="min-h-screen bg-black flex items-center justify-center">
-                <div className="text-red-400">{erro}</div>
-            </div>
+            <>
+                <DashBoardHeader user={user} layout="sidebar" />
+
+                <main className="ml-20 flex min-h-screen items-center justify-center bg-neutral-950 px-4 md:ml-64">
+                    <div className="w-full max-w-sm rounded-2xl border border-neutral-800 bg-neutral-900/50 p-6 text-center">
+                        <span className="mx-auto flex h-12 w-12 items-center justify-center rounded-xl border border-red-500/30 bg-red-500/10 text-red-400">
+                            <Trophy size={22} />
+                        </span>
+                        <p className="mt-4 text-sm text-neutral-300">{erro}</p>
+                        <button
+                            type="button"
+                            onClick={() => navigate("/Login")}
+                            className="mt-5 inline-flex items-center gap-1.5 rounded-xl border border-cyan-500/30 bg-cyan-500/10 px-4 py-2 text-xs font-bold text-cyan-300 transition-colors hover:bg-cyan-500/20"
+                        >
+                            Iniciar sessão <ArrowRight size={14} />
+                        </button>
+                    </div>
+                </main>
+            </>
         );
     }
 
     return (
-
         <>
             <DashBoardHeader user={user} layout="sidebar" />
 
-            <div className="ml-20 min-h-screen w-[calc(100%_-_5rem)] md:ml-64 md:w-[calc(100%_-_16rem)]" style={{ background: "#030310", fontFamily: "'Segoe UI',system-ui,sans-serif" }}>
-                {/* dot grid */}
-                <div className="fixed inset-0 pointer-events-none z-0"
-                    style={{ backgroundImage: "radial-gradient(circle,#ffffff07 1px,transparent 1px)", backgroundSize: "38px 38px" }} />
+            <main className="min-h-screen bg-neutral-950 text-neutral-100 md:ml-64">
+                <div className="ml-20 w-full max-w-6xl px-4 py-8 md:ml-0 md:px-8">
 
-                {/* HEADER */}
-                <div className="relative z-10 flex flex-col lg:flex-row items-start lg:items-center justify-between px-6 py-4 gap-4 border-b border-white/5">
-                    <div>
-                        <h1 className="font-black text-3xl leading-tight"
-                            style={{ background: "linear-gradient(90deg,#f0abfc,#a78bfa,#67e8f9)", WebkitBackgroundClip: "text", WebkitTextFillColor: "transparent" }}>
-                            — Trofeus &amp; Conquistas
-                        </h1>
-                        <p className="text-white/35 text-sm">Mostre suas conquistas e aprimore este Veículo</p>
+                    <header className="flex flex-col gap-4 border-b border-neutral-800 pb-6 sm:flex-row sm:items-center sm:justify-between">
+                        <div className="flex items-center gap-3">
+                            <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl border border-amber-500/30 bg-amber-500/10 text-amber-400">
+                                <Award size={22} />
+                            </span>
+                            <div className="min-w-0">
+                                <h1 className="text-2xl font-bold tracking-tight text-white">
+                                    Troféus &amp; Conquistas
+                                </h1>
+                                <p className="truncate text-xs text-neutral-500">
+                                    {user?.nome ? `Progresso de ${user.nome}` : "O teu progresso nesta jornada"}
+                                </p>
+                            </div>
+                        </div>
+
+                        <div className="flex items-center gap-2 rounded-xl border border-neutral-800 bg-neutral-900/60 px-3 py-2 text-xs text-neutral-400">
+                            <Trophy size={14} className="text-amber-400" />
+                            <span>
+                                <strong className="text-white">{stats.completed}</strong> de {stats.total} conquistadas
+                            </span>
+                        </div>
+                    </header>
+
+                    <div className="mt-6 grid grid-cols-2 gap-3 lg:grid-cols-4">
+                        <SummaryCard icon={Trophy} label="Troféus" value={stats.total} color="#eab308" />
+                        <SummaryCard icon={Check} label="Conquistados" value={stats.completed} color="#22c55e" />
+                        <SummaryCard icon={Target} label="Em progresso" value={stats.inProgress} color="#22d3ee" />
+                        <SummaryCard icon={Star} label="XP ganho" value={stats.xp.toLocaleString("pt-PT")} color="#a855f7" />
                     </div>
 
+                    <nav className="mt-6 flex flex-wrap gap-2" aria-label="Filtrar conquistas por categoria">
+                        {CATEGORIES.map((c) => {
+                            const Icon = c.icon;
+                            const active = cat === c.id;
 
-                </div>
-
-                {/* BODY */}
-                <div className="relative z-10 flex flex-col lg:flex-row gap-4 p-4">
-
-                    {/* SIDEBAR */}
-                    <div className="w-full lg:w-64 flex-shrink-0 flex flex-col gap-3">
-                        {/* categories */}
-                        <div className="rounded-2xl overflow-hidden border border-white/8" style={{ background: "#07071a" }}>
-                            {CATEGORIES.map(c => (
-                                <button key={c.id} onClick={() => setCat(c.id)}
-                                    className="w-full flex items-center justify-between px-4 py-3.5 transition-all duration-150 hover:bg-white/4"
-                                    style={{
-                                        background: cat === c.id ? "linear-gradient(90deg,#0e4f6e30,#06b6d410)" : "transparent",
-                                        borderLeft: cat === c.id ? "3px solid #06b6d4" : "3px solid transparent",
-                                    }}>
-                                    <div className="flex items-center gap-2.5">
-                                        <span style={{ color: cat === c.id ? "#06b6d4" : "#ffffff44" }}>{c.icon}</span>
-                                        <span className="text-sm font-medium" style={{ color: cat === c.id ? "#06b6d4" : "#ffffffaa" }}>{c.label}</span>
-                                    </div>
-                                    <span className="text-xs px-2 py-0.5 rounded-full"
-                                        style={{ background: cat === c.id ? "#06b6d420" : "#ffffff0d", color: cat === c.id ? "#06b6d4" : "#ffffff44" }}>
-                                        {c.count}
+                            return (
+                                <button
+                                    key={c.id}
+                                    type="button"
+                                    aria-pressed={active}
+                                    onClick={() => setCat(c.id)}
+                                    className={`flex items-center gap-2 rounded-xl border px-3 py-2 text-xs font-semibold transition-colors ${
+                                        active
+                                            ? "border-cyan-500/40 bg-cyan-500/10 text-cyan-300"
+                                            : "border-neutral-800 bg-neutral-900/50 text-neutral-400 hover:border-neutral-700 hover:text-neutral-200"
+                                    }`}
+                                >
+                                    <Icon size={14} />
+                                    {c.label}
+                                    <span
+                                        className={`rounded-md px-1.5 py-0.5 text-[10px] ${
+                                            active ? "bg-cyan-500/15 text-cyan-200" : "bg-white/5 text-neutral-500"
+                                        }`}
+                                    >
+                                        {counts[c.id]}
                                     </span>
                                 </button>
-                            ))}
-                        </div>
+                            );
+                        })}
+                    </nav>
 
-                        {/* recentes */}
-                        <div className="rounded-2xl p-4 border border-cyan-500/15" style={{ background: "#07071a" }}>
-                            <div className="flex items-center gap-2 mb-3">
-                                <span className="text-cyan-400 text-sm">ⓘ</span>
-                                <span className="text-white/50 text-sm font-medium">Recentes</span>
-                            </div>
-                            <div className="grid grid-cols-2 gap-2">
-                                {ACHIEVEMENTS.slice(0, 4).map((a, i) => (
-                                    <div key={i} onClick={() => setSel(a)}
-                                        className="rounded-xl p-2.5 cursor-pointer hover:bg-white/5 transition border border-white/5"
-                                        style={{ background: "#ffffff06" }}>
-                                        <div className="flex items-center gap-1.5 mb-1">
-                                            <span className="text-base">{a.icon}</span>
-                                            <span className="text-white text-[10px] font-semibold leading-tight line-clamp-1">{a.title}</span>
-                                        </div>
-                                        <div className="text-[9px] text-white/30 mb-1.5">{a.done_ ? "Concluído" : "Inacabado"}</div>
-                                        <div className="h-[4px] rounded-full bg-white/10 overflow-hidden">
-                                            <div className="h-full rounded-full" style={{ width: `${a.pct}%`, background: a.color }} />
-                                        </div>
-                                        <div className="text-[9px] mt-1 font-bold" style={{ color: a.color }}>✦ {a.pct}%</div>
-                                    </div>
-                                ))}
-                            </div>
-                        </div>
+                    <div className="mt-5 grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-3">
+                        {list.map((a) => (
+                            <AchievementCard key={a.id} a={a} onOpen={setSel} />
+                        ))}
                     </div>
 
-                    {/* HEXAGON GRID */}
-                    <div className="flex-1 overflow-auto pb-6 ml-50">
-                        <div style={{ paddingLeft: 5, paddingTop: 5, minWidth: 600 }}>
-                            {rows.map((row, ri) => (
-                                <div key={ri} className="flex"
-                                    style={{
-                                        marginTop: ri === 0 ? 0 : -46,
-                                        marginLeft: ri % 2 === 1 ? 97 : 0,
-                                        gap: 150,
-                                    }}>
-                                    {row.map(a => <HexCard key={a.id} a={a} onClick={setSel} />)}
-                                </div>
-                            ))}
-                            {list.length === 0 && (
-                                <div className="flex items-center justify-center h-48 text-white/25 text-sm">
-                                    Nenhuma conquista nesta categoria.
-                                    <button className="ml-2 text-blue-500 hover:text-blue-400" onClick={() => navigate("/Maps")}>
-                                        começe essa jornada agora!
-                                    </button>
-                                </div>
-
-                            )}
+                    {list.length === 0 && (
+                        <div className="mt-5 rounded-2xl border border-dashed border-neutral-800 bg-neutral-900/30 px-6 py-12 text-center">
+                            <p className="text-sm text-neutral-400">Ainda não há conquistas nesta categoria.</p>
+                            <button
+                                type="button"
+                                onClick={() => navigate("/Maps")}
+                                className="mt-3 inline-flex items-center gap-1.5 text-xs font-semibold text-cyan-300 transition-colors hover:text-cyan-200"
+                            >
+                                Explora os mapas e começa esta jornada <ArrowRight size={14} />
+                            </button>
                         </div>
-                    </div>
+                    )}
+                </div>
+            </main>
 
-                </div>
-                <div className="absolute flex right-0 flex-wrap gap-4" style={{ background: "#030310" }}>
-                    <StatBadge icon="🏆" value="45" label="Total de Troféus" color="#a78bfa" />
-                    <StatBadge icon="🟢" value="22" label="Conquistas" color="#4ade80" />
-                    <StatBadge icon="📊" value="68%" label="Progresso" color="#a78bfa" showBar />
-                    <StatBadge icon="🪙" value="3120" label="XP Total" color="#facc15" />
-                </div>
-                <Modal a={sel} onClose={() => setSel(null)} />
-            </div>
+            <AchievementModal a={sel} onClose={() => setSel(null)} />
         </>
-
     );
 }

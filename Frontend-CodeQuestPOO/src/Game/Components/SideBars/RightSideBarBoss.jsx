@@ -13,7 +13,13 @@ const PANEL_BG = "rgba(6, 16, 12, 0.72)";
 
 const BOSS_HP_CONFIG = {
     maxHp: 1000,
-    height: 300,
+};
+
+// Proporção real de cada banner, para a arte aparecer inteira sem cortes.
+const BOSS_ASPECT = {
+    1: "1423 / 752",
+    2: "1672 / 941",
+    3: "1671 / 941",
 };
 
 const OBJETIVO = {
@@ -187,7 +193,12 @@ function BossBanner({ correct = 0, totalFases = 5, mapaId = 1 }) {
 
             <div
                 className="mt-2.5 w-full overflow-hidden rounded-xl"
-                style={{ height: BOSS_HP_CONFIG.height, border: `1px solid ${GOLD_SOFT}`, position: "relative" }}
+                style={{
+                    aspectRatio: BOSS_ASPECT[mapaId] ?? "16 / 9",
+                    background: "#050d09",
+                    border: `1px solid ${GOLD_SOFT}`,
+                    position: "relative",
+                }}
             >
                 <style>{bossBarStyles}</style>
 
@@ -198,7 +209,7 @@ function BossBanner({ correct = 0, totalFases = 5, mapaId = 1 }) {
                         width: "100%",
                         height: "100%",
                         objectFit: "cover",
-                        objectPosition: "center 30%",
+                        objectPosition: "center",
                         display: "block",
                     }}
                 />
@@ -207,12 +218,12 @@ function BossBanner({ correct = 0, totalFases = 5, mapaId = 1 }) {
                     style={{
                         position: "absolute",
                         inset: 0,
-                        background: "linear-gradient(to top, rgba(0,0,0,0.8) 0%, rgba(0,0,0,0) 55%)",
+                        background: "linear-gradient(to top, rgba(0,0,0,0.85) 0%, rgba(0,0,0,0.25) 45%, rgba(0,0,0,0) 70%)",
                         pointerEvents: "none",
                     }}
                 />
 
-                <div style={{ position: "absolute", bottom: 14, left: 14, right: 14, zIndex: 10 }}>
+                <div style={{ position: "absolute", bottom: 10, left: 12, right: 12, zIndex: 10 }}>
                     <div
                         className={`boss-bar-track h-3 overflow-hidden rounded-full border relative ${shaking ? "shaking" : ""}`}
                         style={{ background: "rgba(0,0,0,0.5)", borderColor: "rgba(224, 90, 90, 0.35)" }}
@@ -260,7 +271,7 @@ function getWrongStyle(wrong, limit = 5) {
 function RailSkeleton() {
     return (
         <div className="flex flex-col gap-3">
-            {[72, 88, 250].map((height) => (
+            {[72, 88, 200].map((height) => (
                 <div
                     key={height}
                     className="animate-pulse rounded-2xl"
