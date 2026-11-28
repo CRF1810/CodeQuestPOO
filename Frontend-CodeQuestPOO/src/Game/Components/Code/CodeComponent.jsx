@@ -63,7 +63,9 @@ export default function CodeComponent({
         `}
       >
 
-        <LevelInfoBar />
+        <div className="mb-4">
+          <LevelInfoBar />
+        </div>
 
         <CodeBox
           tituloDoDesafio={currentQuestion?.titulo}
