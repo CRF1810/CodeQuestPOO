@@ -1,4 +1,5 @@
 import QuizHeader from "./QuizHeader";
+import LevelInfoBar from "../LevelInfoBar";
 import AnswerOptions from "./AnswerOptions";
 import QuestionCard from "./QuestionCard";
 import QuizResult from "../Result"
@@ -11,7 +12,7 @@ export default function QuizContainer({
     transitioning
 }) {
     return (
-        <div className="min-h-screen flex items-center justify-center px-8">
+        <div className="min-h-screen flex items-center justify-center px-8 pt-28 pb-8">
             <div className="w-full max-w-4xl rounded-4xl overflow-hidden">
                 {transitioning && (
                     <div className="absolute inset-10 z-9 flex items-center justify-center">
@@ -28,6 +29,8 @@ export default function QuizContainer({
 
                     </div>
                 )}
+                <LevelInfoBar />
+
                 <QuizHeader {...headerProps} />
 
                 <div

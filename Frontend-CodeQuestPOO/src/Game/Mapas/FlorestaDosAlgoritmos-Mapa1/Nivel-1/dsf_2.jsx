@@ -1,7 +1,7 @@
 import { useState, useEffect } from "react"
 import { useNavigate } from "react-router-dom"
 import RightSideBar from "../../../Components/SideBars/rightSideBar"
-import LeftSideBar from "../../../Components/SideBars/LeftSideBar"
+import GameTopBar from "../../../Components/GameTopBar"
 
 import QuizContainer from "../../../Components/Quiz/QuizContainer"
 import QuestionCard from "../../../Components/Quiz/QuestionCard"
@@ -171,7 +171,7 @@ export default function DSF2() {
       />
 
       <RightSideBar time={timeSeconds} wrong={wrong} />
-      <LeftSideBar
+      <GameTopBar
         streak={streakAtual}
         onOpenChallengeInfo={openChallengeModal}
       />

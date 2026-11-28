@@ -1,6 +1,6 @@
 import { useState, useEffect } from "react"
 import RightSideBar from "../../../Components/SideBars/rightSideBar"
-import LeftSideBar from "../../../Components/SideBars/LeftSideBar"
+import GameTopBar from "../../../Components/GameTopBar"
 import QuizContainer from "../../../Components/Quiz/QuizContainer"
 
 import QuestionCard from "../../../Components/Quiz/QuestionCard"
@@ -177,7 +177,7 @@ export default function DSF1() {
             />
 
             <RightSideBar time={timeSeconds} wrong={wrong} hints={currentQuestion?.hint} />
-            <LeftSideBar
+            <GameTopBar
                 streak={streakAtual}
                 onOpenChallengeInfo={openChallengeModal}
             />

@@ -1,7 +1,7 @@
 import { useEffect, useState } from "react"
 import { useNavigate } from "react-router-dom"
 import RightSideBar from "../../../Components/SideBars/rightSideBar"
-import LeftSideBar from "../../../Components/SideBars/LeftSideBar"
+import GameTopBar from "../../../Components/GameTopBar"
 
 import CodeComponent from "../../../Components/Code/CodeComponent"
 import Result from "../../../Components/Result"
@@ -252,7 +252,7 @@ export default function DSF6() {
                 challenge={challenge}
             />
             <RightSideBar time={timeSeconds} attempts={attempts} />
-            <LeftSideBar
+            <GameTopBar
                 streak={streakAtual}
                 onOpenChallengeInfo={openChallengeModal}
             />

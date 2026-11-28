@@ -1,4 +1,5 @@
 import CodeBox from "./CodeBox"
+import LevelInfoBar from "../LevelInfoBar"
 import ConsoleBox from "./ConsoleBox"
 import Objectives from "./Objectives"
 import MentorBox from "./MentorBox"
@@ -19,7 +20,7 @@ export default function CodeComponent({
 
   return (
 
-    <div className="relative flex flex-col justify-center items-center h-screen mr-15">
+    <div className="relative flex flex-col justify-center items-center h-screen mr-15 pt-24">
 
       {transitioning && (
         <div className="absolute inset-10 z-9 flex items-center justify-center">
@@ -61,6 +62,8 @@ export default function CodeComponent({
           }
         `}
       >
+
+        <LevelInfoBar />
 
         <CodeBox
           tituloDoDesafio={currentQuestion?.titulo}
