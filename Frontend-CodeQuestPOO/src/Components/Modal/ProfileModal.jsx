@@ -64,7 +64,6 @@ export default function ProfileModal({ user: initialUser, onClose }) {
         <div className="pm-menu">
           <button
             type="button"
-            type="button"
             className="pm-menu-item w-full text-left"
             onClick={() => {
               onClose();

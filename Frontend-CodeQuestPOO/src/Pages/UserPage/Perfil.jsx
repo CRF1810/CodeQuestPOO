@@ -5,21 +5,20 @@ import { obterXPAluno } from "../../Services/gameplay/xpProgressService";
 import DashBoardHeader from "../../Components/Header/HeaderDashBoard";
 import {
     ArrowLeft,
-    Settings,
-    UserPlus,
-    Mail,
-    School,
-    Map,
+    CalendarDays,
     Clock,
-    Search,
-    SlidersHorizontal,
-    Lock,
-    X,
-    Save,
     GraduationCap,
-    ShieldCheck,
+    Mail,
+    Map as MapIcon,
+    Save,
+    School,
+    Settings,
+    Sparkles,
+    Star,
+    X,
 } from "lucide-react";
 import loadingVideo from "../../Assets/Loading/loading.webm";
+import "../../css/Perfil.css";
 
 function formatDate(iso) {
     if (!iso) return "—";
@@ -31,173 +30,216 @@ function formatDate(iso) {
     });
 }
 
-function formatTempo(minutos = 0) {
-    const h = Math.floor(minutos / 60);
-    const m = minutos % 60;
+// O tempo total vem em segundos (igual ao resto da aplicação).
+function formatTempo(segundos = 0) {
+    const total = Math.max(0, Math.floor(Number(segundos) || 0));
+    const h = Math.floor(total / 3600);
+    const m = Math.floor((total % 3600) / 60);
+    const s = total % 60;
 
     if (h > 0) return `${h}h ${m}m`;
-    return `${m}m`;
+    if (m > 0) return `${m}m ${s}s`;
+    return `${s}s`;
 }
 
-function LevelRing({ nivel, xpAtualNivel, xpProximoNivel, nivelMaximo, titulo }) {
-    const r = 85;
-    const circ = 2 * Math.PI * r;
-    const pct = nivelMaximo ? 1 : Math.min((xpAtualNivel / (xpProximoNivel || 1)), 1);
-    const dash = circ * pct;
-    const gap = circ - dash;
-
-    return (
-        <div className="rounded-3xl backdrop-blur-sm mb-2">
-            <div className="relative" style={{ width: 240, height: 240 }}>
-                <svg
-                    viewBox="0 0 200 200"
-                    className="w-full h-full -rotate-90"
-                    style={{ overflow: "visible" }}
-                >
-                    <circle
-                        cx="100"
-                        cy="100"
-                        r={r}
-                        fill="none"
-                        stroke="#161b22"
-                        strokeWidth="8"
-                    />
-
-                    <circle
-                        cx="100"
-                        cy="100"
-                        r={r}
-                        fill="none"
-                        stroke="#0891b2"
-                        strokeWidth="8"
-                        strokeLinecap="round"
-                        strokeDasharray={`${dash} ${gap}`}
-                        className="opacity-40 animate-pulse"
-                        style={{
-                            filter: "blur(8px)",
-                            transition: "stroke-dasharray 1s cubic-bezier(0.4, 0, 0.2, 1)",
-                        }}
-                    />
-
-                    <circle
-                        cx="100"
-                        cy="100"
-                        r={r}
-                        fill="none"
-                        stroke="#06b6d4"
-                        strokeWidth="7"
-                        strokeLinecap="round"
-                        strokeDasharray={`${dash} ${gap}`}
-                        style={{
-                            filter: "drop-shadow(0 0 8px #0891b2) drop-shadow(0 0 2px #0891b2)",
-                            transition: "stroke-dasharray 1s cubic-bezier(0.4, 0, 0.2, 1)",
-                        }}
-                    />
-                </svg>
-
-                <div className="absolute inset-0 flex flex-col items-center justify-center select-none">
-                    <span className="text-zinc-500 text-xs font-bold tracking-[0.2em] uppercase">
-                        {nivelMaximo ? "MAX" : "Nível"}
-                    </span>
-
-                    <span className="text-white font-extrabold text-6xl tracking-tighter my-1 drop-shadow-[0_2px_10px_rgba(0,0,0,0.5)]">
-                        {nivel}
-                    </span>
-
-                    {!nivelMaximo && (
-                        <div className="text-zinc-400 text-xs font-medium bg-zinc-900/60 px-2.5 py-0.5 rounded-md border border-zinc-800/50">
-                            <span>{xpAtualNivel}</span>
-                            <span className="text-zinc-600 font-normal"> / {xpProximoNivel}</span>
-                        </div>
-                    )}
-                </div>
-            </div>
-
-            <div className="text-center select-none">
-                <span className="text-white font-bold text-lg mt-2 tracking-[0.03rem]">
-                    {titulo}
-                </span>
-            </div>
-        </div>
-    );
+// O avatar vem como objeto ({ nome, caminho_imagem }) a partir de /alunos/getMe.
+function imagemAvatar(avatar) {
+    if (!avatar) return null;
+    if (typeof avatar === "string") return avatar;
+    return avatar.caminho_imagem || null;
 }
 
-function Avatar({ nome, avatar, size = 72 }) {
-    const initials = nome
+function Avatar({ nome, avatar, size = 96 }) {
+    const imagem = imagemAvatar(avatar);
+    const iniciais = nome
         ? nome
             .split(" ")
+            .filter(Boolean)
             .slice(0, 2)
-            .map((w) => w[0])
+            .map((palavra) => palavra[0])
             .join("")
             .toUpperCase()
         : "U";
 
     return (
-        <div
-            className="rounded-full flex items-center justify-center font-bold text-white flex-shrink-0"
-            style={{
-                width: size,
-                height: size,
-                background: avatar ? "transparent" : "linear-gradient(135deg, #06b6d4, #0891b2)",
-                border: "5px solid rgba(255,255,255,0.1)",
-                boxShadow: "0 0 14px rgba(6,182,212,0.3)",
-                fontSize: size * 0.35,
-                overflow: "hidden",
-            }}
-        >
-            {avatar ? (
-                <img
-                    src={avatar}
-                    alt={nome}
-                    style={{ width: "100%", height: "100%", objectFit: "cover" }}
-                />
-            ) : (
-                initials
-            )}
+        <div className="relative flex-shrink-0" style={{ width: size, height: size }}>
+            <span
+                className="perfil-avatar-glow absolute -inset-2 rounded-full"
+                style={{
+                    background: "radial-gradient(circle, rgba(6,182,212,0.35), transparent 68%)",
+                    filter: "blur(6px)",
+                }}
+            />
+
+            <div
+                className="relative flex h-full w-full items-center justify-center overflow-hidden rounded-full font-bold text-white"
+                style={{
+                    background: imagem ? "#0b0b0b" : "linear-gradient(135deg, #06b6d4, #0891b2)",
+                    border: "3px solid rgba(6,182,212,0.35)",
+                    boxShadow: "0 0 22px rgba(6,182,212,0.28), inset 0 0 18px rgba(0,0,0,0.35)",
+                    fontSize: size * 0.32,
+                }}
+            >
+                {imagem ? (
+                    <img
+                        src={imagem}
+                        alt={nome ? `Avatar de ${nome}` : "Avatar"}
+                        className="h-full w-full object-cover"
+                    />
+                ) : (
+                    iniciais
+                )}
+            </div>
         </div>
     );
 }
 
-function StatRow({ icon: Icon, label, value }) {
+const ICONE_ROW = "perfil-row-icon flex-shrink-0 text-gray-600";
+
+function InfoRow({ icon, label, value, destaque = false }) {
     return (
         <div
-            className="flex items-center justify-between gap-2"
+            className="perfil-row flex items-center justify-between gap-3 rounded-xl border border-white/5 px-3 py-3"
             style={{
-                height: 50,
-                borderRadius: "10px",
                 background: "repeating-linear-gradient(60deg,#191919 0px,#191919 3px,#141414 3px,#141414 8px)",
             }}
         >
-            <div className="flex items-center gap-5">
-                <Icon size={14} className="text-gray-600 flex-shrink-0 ml-4" />
-                <span className="text-gray-400 text-sm">{label}</span>
+            <div className="flex min-w-0 items-center gap-3">
+                {icon}
+                <span className="text-xs uppercase tracking-[0.14em] text-gray-500">{label}</span>
             </div>
 
-            <span className="text-white font-semibold text-sm mr-4">
+            <span
+                className={`truncate text-right text-sm font-semibold ${destaque ? "text-cyan-300" : "text-white"}`}
+                title={typeof value === "string" ? value : undefined}
+            >
                 {value || "—"}
             </span>
         </div>
     );
 }
 
-function Trophy({ icon, unlocked }) {
+function LevelPanel({ nivel, titulo, xpTotal, xpAtualNivel, xpProximoNivel, progressoPct, mapaAtual, tempoJogo }) {
+    const [animado, setAnimado] = useState(false);
+
+    useEffect(() => {
+        const frame = requestAnimationFrame(() => setAnimado(true));
+
+        return () => cancelAnimationFrame(frame);
+    }, []);
+
+    // No último nível o backend devolve o mesmo valor nos dois limites:
+    // nesse caso o anel fica cheio em vez de dividir por zero.
+    const noMaximo = !(xpProximoNivel > xpAtualNivel);
+    const percentagem = noMaximo
+        ? 100
+        : Math.min(100, Math.max(0, Number.isFinite(progressoPct) ? progressoPct : 0));
+
+    const raio = 82;
+    const circunferencia = 2 * Math.PI * raio;
+    const arco = (circunferencia * (animado ? percentagem : 0)) / 100;
+    const falta = noMaximo ? 0 : Math.max(0, xpProximoNivel - xpTotal);
+
     return (
-        <div className="flex items-center justify-center transition-transform duration-300 group-hover:scale-110">
-            <span className="text-2xl" style={{ filter: unlocked ? "none" : "grayscale(1)" }}>
-                {unlocked ? icon : <Lock size={18} className="text-white font-semibold" />}
-            </span>
-        </div>
+        <section
+            className="perfil-card perfil-enter perfil-delay-2 flex h-full flex-col rounded-4xl border-2 border-gray-800 p-5"
+            style={{ background: "#151414" }}
+        >
+            <div className="flex items-center gap-2 text-xs font-semibold uppercase tracking-[0.22em] text-gray-500">
+                <Sparkles size={14} className="text-cyan-400" />
+                Progresso
+            </div>
+
+            <div className="mt-4 flex flex-col items-center">
+                <div className="relative h-[196px] w-[196px]">
+                    <svg viewBox="0 0 200 200" className="h-full w-full -rotate-90">
+                        <circle cx="100" cy="100" r={raio} fill="none" stroke="#1b1b1b" strokeWidth="9" />
+
+                        <circle
+                            cx="100"
+                            cy="100"
+                            r={raio}
+                            fill="none"
+                            stroke="#0891b2"
+                            strokeWidth="9"
+                            strokeLinecap="round"
+                            strokeDasharray={`${arco} ${circunferencia - arco}`}
+                            className="perfil-ring-arc opacity-40"
+                            style={{ filter: "blur(7px)" }}
+                        />
+
+                        <circle
+                            cx="100"
+                            cy="100"
+                            r={raio}
+                            fill="none"
+                            stroke="#22d3ee"
+                            strokeWidth="7"
+                            strokeLinecap="round"
+                            strokeDasharray={`${arco} ${circunferencia - arco}`}
+                            className="perfil-ring-arc"
+                            style={{ filter: "drop-shadow(0 0 6px rgba(8,145,178,0.8))" }}
+                        />
+                    </svg>
+
+                    <div className="absolute inset-0 flex select-none flex-col items-center justify-center">
+                        <span className="text-[10px] font-bold uppercase tracking-[0.24em] text-gray-500">
+                            {noMaximo ? "MAX" : "Nível"}
+                        </span>
+
+                        <span className="my-0.5 text-5xl font-extrabold leading-none tracking-tighter text-white drop-shadow-[0_2px_10px_rgba(0,0,0,0.6)]">
+                            {nivel}
+                        </span>
+
+                        <span className="rounded-md border border-white/5 bg-black/50 px-2 py-0.5 text-[11px] text-gray-400">
+                            <span className="text-gray-300">{Number(xpTotal || 0).toLocaleString("pt-PT")}</span> XP
+                        </span>
+                    </div>
+                </div>
+
+                <p className="mt-3 text-center text-lg font-bold text-white">{titulo}</p>
+            </div>
+
+            <div className="mt-5">
+                <div className="mb-1.5 flex items-center justify-between text-[10px] font-semibold uppercase tracking-[0.16em] text-gray-500">
+                    <span>Barra de XP</span>
+                    <span className="text-cyan-300">{Math.round(percentagem)}%</span>
+                </div>
+
+                <div className="h-2 overflow-hidden rounded-full bg-black/70">
+                    <div
+                        className="perfil-xp-bar h-full rounded-full"
+                        style={{
+                            width: `${animado ? percentagem : 0}%`,
+                            background: "linear-gradient(90deg, #0e7490, #22d3ee)",
+                            boxShadow: "0 0 10px rgba(34,211,238,0.55)",
+                        }}
+                    />
+                </div>
+
+                <p className="mt-2 text-center text-[11px] text-gray-500">
+                    {noMaximo
+                        ? "Chegaste ao nível máximo."
+                        : `Faltam ${falta.toLocaleString("pt-PT")} XP para subir de nível.`}
+                </p>
+            </div>
+
+            <div className="mt-5 grid grid-cols-2 gap-2">
+                <div className="flex flex-col items-center gap-1 rounded-xl border border-white/5 bg-black/30 py-3">
+                    <MapIcon size={15} className="text-gray-500" />
+                    <span className="text-[10px] uppercase tracking-[0.14em] text-gray-500">Mapa</span>
+                    <span className="text-sm font-bold text-white">{mapaAtual}</span>
+                </div>
+
+                <div className="flex flex-col items-center gap-1 rounded-xl border border-white/5 bg-black/30 py-3">
+                    <Clock size={15} className="text-gray-500" />
+                    <span className="text-[10px] uppercase tracking-[0.14em] text-gray-500">Tempo</span>
+                    <span className="text-sm font-bold text-white">{tempoJogo}</span>
+                </div>
+            </div>
+        </section>
     );
 }
-
-const TROPHIES = [
-    { icon: "🏆", name: "Primeira Vitória", unlocked: false },
-    { icon: "🌿", name: "Mestre Floresta", unlocked: false },
-    { icon: "🎯", name: "Sem Erros", unlocked: false },
-    { icon: "🔥", name: "Streak 7 dias", unlocked: false },
-    { icon: "🎯", name: "Sem Erros", unlocked: false },
-    { icon: "🔥", name: "Streak 7 dias", unlocked: false },
-];
 
 function normalizarListaMentores(resposta) {
     if (Array.isArray(resposta)) return resposta;
@@ -208,37 +250,14 @@ function normalizarListaMentores(resposta) {
 }
 
 function getNomeMentor(stats, mentores) {
-    const mentorId = stats?.heroi_id ?? stats?.mentor_id;
+    const direto = stats?.mentor?.nome || stats?.heroi?.nome;
+    if (direto) return direto;
 
-    if (stats?.heroi?.nome) return stats.heroi.nome;
-    if (stats?.Heroi?.nome) return stats.Heroi.nome;
-    if (stats?.mentor?.nome) return stats.mentor.nome;
-    if (stats?.Mentor?.nome) return stats.Mentor.nome;
+    const mentorId = stats?.mentor_id;
+    if (!mentorId) return "";
 
     const mentor = mentores.find((m) => Number(m.id) === Number(mentorId));
-
-    return mentor?.nome || "—";
-}
-
-function isAdministrador(user) {
-    const permissao = String(
-        user?.permissao?.nome ||
-        user?.permissao?.tipo ||
-        user?.permissao ||
-        user?.role ||
-        user?.tipo ||
-        user?.cargo ||
-        user?.nivel_acesso ||
-        user?.perfil ||
-        ""
-    ).toLowerCase().trim();
-
-    return (
-        user?.isAdmin === true ||
-        user?.admin === true ||
-        permissao === "admin" ||
-        permissao === "administrador"
-    );
+    return mentor?.nome || "";
 }
 
 export default function Perfil() {
@@ -255,7 +274,7 @@ export default function Perfil() {
         nome: "",
         turma: "",
         escola: "",
-        heroi_id: "",
+        mentor_id: "",
     });
 
     const navigate = useNavigate();
@@ -293,7 +312,7 @@ export default function Perfil() {
             nome: stats?.nome || "",
             turma: stats?.turma || "",
             escola: stats?.escola || "",
-            heroi_id: stats?.heroi_id ?? stats?.mentor_id ?? "",
+            mentor_id: stats?.mentor_id ?? "",
         });
 
         setErroEdicao("");
@@ -328,21 +347,22 @@ export default function Perfil() {
             setGuardarLoading(true);
             setErroEdicao("");
 
+            // O backend só aceita estes campos e o mentor vai em mentor_id.
             const dadosAtualizados = {
                 nome: formPerfil.nome.trim(),
                 turma: formPerfil.turma.trim(),
                 escola: formPerfil.escola.trim(),
-                heroi_id: formPerfil.heroi_id ? Number(formPerfil.heroi_id) : null,
+                mentor_id: formPerfil.mentor_id ? Number(formPerfil.mentor_id) : null,
             };
 
             const resposta = await editarPerfil(dadosAtualizados);
-            const utilizadorAtualizado = resposta?.aluno || resposta?.user || resposta;
+            const atualizado = resposta?.aluno || resposta?.alunoAtualizado || resposta;
 
-            setStats((prev) => ({
-                ...prev,
-                ...utilizadorAtualizado,
-                ...dadosAtualizados,
-            }));
+            if (atualizado && typeof atualizado === "object" && atualizado.id) {
+                setStats(atualizado);
+            } else {
+                setStats((prev) => ({ ...prev, ...dadosAtualizados }));
+            }
 
             setModalAberto(false);
         } catch (err) {
@@ -398,6 +418,7 @@ export default function Perfil() {
         turma,
         data_registo,
         avatar,
+        ativo,
         progresso = {},
     } = stats || {};
 
@@ -410,262 +431,253 @@ export default function Perfil() {
 
     const progressao = xpData?.progressao || {};
     const nivel = progressao.nivel ?? nivel_atual;
-    const titulo = progressao.titulo ?? "Aprendiz";
-    const xpAtualNivel = progressao.xpAtualNivel ?? xpBase;
-    const xpProximoNivel = progressao.xpProximoNivel ?? 500;
-    const nivelMaximo = progressao.nivelMaximo ?? false;
+    const titulo = progressao.titulo || "Aprendiz";
+    const xpTotal = progressao.xpTotal ?? xpData?.xp ?? xpBase;
+    const xpAtualNivel = progressao.xpAtualNivel ?? 0;
+    const xpProximoNivel = progressao.xpProximoNivel ?? 0;
+    const progressoPct = progressao.progresso ?? 0;
     const nomeMentor = getNomeMentor(stats, mentores);
-    const administrador = isAdministrador(stats);
+    const membroDesde = formatDate(data_registo);
+    const tempoJogo = formatTempo(tempo_total_jogo);
+    const contaAtiva = ativo !== false;
 
     return (
-        <div className="relative min-h-screen bg-black">
+        <div className="relative min-h-screen overflow-hidden bg-black">
             <DashBoardHeader user={stats} layout="sidebar" />
 
-            <main className="ml-20 w-auto px-4 pt-6 pb-10 md:ml-64 md:px-6">
-                <div className="flex items-center gap-3 mb-6">
-                    <button
-                        onClick={() => navigate(-1)}
-                        className="w-9 h-9 rounded-full flex items-center justify-center text-gray-400 border border-gray-800 hover:border-gray-600 hover:text-white transition-colors"
-                    >
-                        <ArrowLeft size={17} />
-                    </button>
+            <div className="perfil-bg pointer-events-none absolute inset-0" aria-hidden="true" />
 
-                    <h1 className="text-white font-bold text-2xl">Perfil</h1>
+            <main className="relative ml-20 px-4 pt-6 pb-10 md:ml-64 md:px-6">
+                <div className="mx-auto w-full max-w-5xl">
+                    <div className="perfil-enter mb-6 flex flex-wrap items-center gap-3">
+                        <button
+                            type="button"
+                            onClick={() => navigate(-1)}
+                            aria-label="Voltar"
+                            className="perfil-button flex h-9 w-9 items-center justify-center rounded-full border border-gray-800 text-gray-400 hover:border-cyan-600/60 hover:text-cyan-300"
+                        >
+                            <ArrowLeft size={17} />
+                        </button>
 
-                    <div className="ml-auto flex items-center gap-2">
-                        {administrador && (
-                            <button
-                                onClick={() => navigate("/Dashboard")}
-                                className="flex items-center gap-1.5 text-xs text-cyan-400 border border-cyan-900/70 bg-cyan-950/20 rounded-lg px-3 py-1.5 hover:border-cyan-500 hover:text-cyan-300 transition-colors"
-                            >
-                                <ShieldCheck size={13} />
-                                Administrador
-                            </button>
-                        )}
+                        <div>
+                            <h1 className="text-2xl font-bold leading-tight text-white">Perfil</h1>
+                            <p className="text-xs text-gray-500">Os teus dados de jogador e o teu progresso</p>
+                        </div>
 
                         <button
-                            title="Adicionar amigo em breve"
-                            disabled
-                            className="flex items-center gap-1.5 text-xs text-gray-600 border border-gray-800 rounded-lg px-3 py-1.5 cursor-not-allowed"
+                            type="button"
+                            onClick={abrirConfiguracoes}
+                            className="perfil-button ml-auto flex items-center gap-1.5 rounded-2xl border border-gray-700 px-4 py-2 text-xs text-gray-400 hover:border-cyan-600/60 hover:text-cyan-300"
                         >
-                            <UserPlus size={13} />
-                            Adicionar amigo
+                            <Settings size={13} />
+                            Configurações
                         </button>
                     </div>
-                </div>
 
-                <div
-                    className="rounded-4xl border-2 border-gray-800 overflow-hidden mb-4"
-                    style={{ background: "#151414" }}
-                >
-                    <div className="px-6 pb-6">
-                        <div className="flex items-center justify-between mt-6">
-                            <div className="flex items-center gap-4">
-                                <Avatar nome={nome} avatar={avatar} size={72} />
+                    <div className="grid gap-4 lg:grid-cols-[1.6fr_1fr]">
+                        <section
+                            className="perfil-card perfil-enter perfil-delay-1 rounded-4xl border-2 border-gray-800 p-5 md:p-6"
+                            style={{ background: "#151414" }}
+                        >
+                            <div className="flex flex-wrap items-center gap-5">
+                                <Avatar nome={nome} avatar={avatar} />
 
-                                <div>
-                                    <h2 className="text-white font-bold text-xl leading-tight">
-                                        {nome}
-                                    </h2>
+                                <div className="min-w-0 flex-1">
+                                    <div className="flex flex-wrap items-center gap-2">
+                                        <h2 className="truncate text-xl font-bold leading-tight text-white">
+                                            {nome || "Jogador"}
+                                        </h2>
 
-                                    <p className="text-gray-500 text-xs mt-0.5">
-                                        Membro desde {formatDate(data_registo)}
+                                        <span
+                                            className="flex items-center gap-1.5 rounded-full border px-2 py-0.5 text-[10px] font-bold uppercase tracking-[0.12em]"
+                                            style={{
+                                                borderColor: contaAtiva ? "rgba(34,197,94,0.35)" : "rgba(239,68,68,0.35)",
+                                                background: contaAtiva ? "rgba(34,197,94,0.08)" : "rgba(239,68,68,0.08)",
+                                                color: contaAtiva ? "#4ade80" : "#f87171",
+                                            }}
+                                        >
+                                            <span
+                                                className="h-1.5 w-1.5 rounded-full"
+                                                style={{ background: contaAtiva ? "#4ade80" : "#f87171" }}
+                                            />
+                                            {contaAtiva ? "Ativa" : "Inativa"}
+                                        </span>
+                                    </div>
+
+                                    <p className="mt-1 flex items-center gap-1.5 text-xs text-gray-500">
+                                        <CalendarDays size={12} />
+                                        Membro desde {membroDesde}
                                     </p>
                                 </div>
+                            </div>
+
+                            <div className="my-5 h-px bg-gradient-to-r from-transparent via-gray-700/70 to-transparent" />
+
+                            <div className="grid gap-2 sm:grid-cols-2">
+                                <InfoRow icon={<Mail size={15} className={ICONE_ROW} />} label="Email" value={email} />
+                                <InfoRow icon={<School size={15} className={ICONE_ROW} />} label="Turma" value={turma} />
+                                <InfoRow icon={<School size={15} className={ICONE_ROW} />} label="Escola" value={escola} />
+                                <InfoRow
+                                    icon={<GraduationCap size={15} className={ICONE_ROW} />}
+                                    label="Mentor"
+                                    value={nomeMentor}
+                                    destaque
+                                />
+                            </div>
+
+                            <div className="mt-5 flex flex-wrap items-center gap-2">
+                                <span className="flex items-center gap-1.5 rounded-xl border border-yellow-500/20 bg-yellow-500/10 px-3 py-1.5 text-[11px] font-bold uppercase tracking-[0.12em] text-yellow-400">
+                                    <Star size={12} />
+                                    {Number(xpTotal || 0).toLocaleString("pt-PT")} XP totais
+                                </span>
+
+                                <span className="flex items-center gap-1.5 rounded-xl border border-cyan-500/20 bg-cyan-500/10 px-3 py-1.5 text-[11px] font-bold uppercase tracking-[0.12em] text-cyan-300">
+                                    <MapIcon size={12} />
+                                    Mapa {mapa_atual}
+                                </span>
+
+                                <span className="flex items-center gap-1.5 rounded-xl border border-violet-500/20 bg-violet-500/10 px-3 py-1.5 text-[11px] font-bold uppercase tracking-[0.12em] text-violet-300">
+                                    <Clock size={12} />
+                                    {tempoJogo} de jogo
+                                </span>
+                            </div>
+                        </section>
+
+                        <LevelPanel
+                            nivel={nivel}
+                            titulo={titulo}
+                            xpTotal={xpTotal}
+                            xpAtualNivel={xpAtualNivel}
+                            xpProximoNivel={xpProximoNivel}
+                            progressoPct={progressoPct}
+                            mapaAtual={mapa_atual}
+                            tempoJogo={tempoJogo}
+                        />
+                    </div>
+                </div>
+            </main>
+
+            {modalAberto && (
+                <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/75 px-4 backdrop-blur-sm">
+                    <form
+                        onSubmit={guardarPerfil}
+                        className="perfil-enter w-full max-w-[520px] rounded-3xl border border-gray-800 bg-[#151414] p-6 shadow-2xl"
+                    >
+                        <div className="mb-5 flex items-center justify-between">
+                            <div>
+                                <h2 className="text-xl font-bold text-white">Configurações do perfil</h2>
+
+                                <p className="mt-1 text-xs text-gray-500">
+                                    Altera o teu nome, turma, escola e mentor.
+                                </p>
                             </div>
 
                             <button
-                                onClick={abrirConfiguracoes}
-                                className="flex items-center gap-1.5 text-xs text-gray-500 border border-gray-700 rounded-2xl px-4 py-2 hover:border-gray-500 hover:text-gray-300 transition-colors"
+                                type="button"
+                                onClick={fecharConfiguracoes}
+                                aria-label="Fechar"
+                                className="perfil-button flex h-9 w-9 items-center justify-center rounded-full border border-gray-800 text-gray-500 hover:border-gray-600 hover:text-white"
                             >
-                                <Settings size={12} />
-                                Configurações
+                                <X size={16} />
                             </button>
                         </div>
 
-                        <div className="flex items-center justify-between gap-8 mt-4">
-                            <div className="flex-1 ml-1 max-w-[400px] w-full flex flex-col gap-2">
-                                <StatRow icon={Mail} label="Email" value={email} />
-                                <StatRow icon={School} label="Turma" value={turma} />
-                                <StatRow icon={School} label="Escola" value={escola} />
-                                <StatRow icon={GraduationCap} label="Mentor" value={nomeMentor} />
-                                <StatRow icon={Map} label="Mapa Atual" value={`Mapa ${mapa_atual}`} />
-                                <StatRow icon={Clock} label="Tempo Total" value={formatTempo(tempo_total_jogo)} />
+                        {erroEdicao && (
+                            <div className="mb-4 rounded-xl border border-red-900/60 bg-red-950/30 px-4 py-3 text-sm text-red-300">
+                                {erroEdicao}
                             </div>
+                        )}
 
-                            <div className="flex-shrink-0 pr-6">
-                                <LevelRing
-                                    nivel={nivel}
-                                    xpAtualNivel={xpAtualNivel}
-                                    xpProximoNivel={xpProximoNivel}
-                                    nivelMaximo={nivelMaximo}
-                                    titulo={titulo}
+                        <div className="flex flex-col gap-4">
+                            <div>
+                                <label htmlFor="perfil-nome" className="mb-1.5 block text-xs font-semibold text-gray-400">
+                                    Nome
+                                </label>
+
+                                <input
+                                    id="perfil-nome"
+                                    name="nome"
+                                    value={formPerfil.nome}
+                                    onChange={handleChangePerfil}
+                                    className="w-full rounded-xl border border-gray-800 bg-black/40 px-4 py-3 text-sm text-white outline-none transition-colors focus:border-cyan-600"
+                                    placeholder="O teu nome"
                                 />
                             </div>
+
+                            <div>
+                                <label htmlFor="perfil-turma" className="mb-1.5 block text-xs font-semibold text-gray-400">
+                                    Turma
+                                </label>
+
+                                <input
+                                    id="perfil-turma"
+                                    name="turma"
+                                    value={formPerfil.turma}
+                                    onChange={handleChangePerfil}
+                                    className="w-full rounded-xl border border-gray-800 bg-black/40 px-4 py-3 text-sm text-white outline-none transition-colors focus:border-cyan-600"
+                                    placeholder="Ex: 12.º A"
+                                />
+                            </div>
+
+                            <div>
+                                <label htmlFor="perfil-escola" className="mb-1.5 block text-xs font-semibold text-gray-400">
+                                    Escola
+                                </label>
+
+                                <input
+                                    id="perfil-escola"
+                                    name="escola"
+                                    value={formPerfil.escola}
+                                    onChange={handleChangePerfil}
+                                    className="w-full rounded-xl border border-gray-800 bg-black/40 px-4 py-3 text-sm text-white outline-none transition-colors focus:border-cyan-600"
+                                    placeholder="Nome da escola"
+                                />
+                            </div>
+
+                            <div>
+                                <label htmlFor="perfil-mentor" className="mb-1.5 block text-xs font-semibold text-gray-400">
+                                    Mentor
+                                </label>
+
+                                <select
+                                    id="perfil-mentor"
+                                    name="mentor_id"
+                                    value={formPerfil.mentor_id}
+                                    onChange={handleChangePerfil}
+                                    className="w-full rounded-xl border border-gray-800 bg-black/40 px-4 py-3 text-sm text-white outline-none transition-colors focus:border-cyan-600"
+                                >
+                                    <option value="">Escolhe um mentor</option>
+
+                                    {mentores.map((mentor) => (
+                                        <option key={mentor.id} value={mentor.id}>
+                                            {mentor.nome}
+                                        </option>
+                                    ))}
+                                </select>
+                            </div>
                         </div>
-                    </div>
-                </div>
 
-                <div
-                    className="rounded-4xl border-2 border-gray-800"
-                    style={{ background: "#151414" }}
-                >
-                    <div className="flex items-center justify-between px-4 pt-4">
-                        <h3 className="text-white text-base font-bold tracking-[0.03rem]">
-                            Achievements
-                        </h3>
-
-                        <div className="flex items-center gap-3 font-bold">
-                            <button className="text-gray-600 hover:text-gray-400 transition-colors">
-                                <Search size={18} />
+                        <div className="mt-6 flex items-center justify-end gap-3">
+                            <button
+                                type="button"
+                                onClick={fecharConfiguracoes}
+                                className="perfil-button rounded-xl border border-gray-800 px-4 py-2 text-sm text-gray-400 hover:border-gray-600 hover:text-white"
+                            >
+                                Cancelar
                             </button>
 
-                            <button className="text-gray-600 hover:text-gray-400 transition-colors">
-                                <SlidersHorizontal size={18} />
+                            <button
+                                type="submit"
+                                disabled={guardarLoading}
+                                className="perfil-sheen perfil-button flex items-center gap-2 rounded-xl bg-cyan-700 px-4 py-2 text-sm font-semibold text-white hover:bg-cyan-600 disabled:cursor-not-allowed disabled:opacity-50"
+                            >
+                                <Save size={15} />
+                                {guardarLoading ? "A guardar..." : "Guardar"}
                             </button>
                         </div>
-                    </div>
-
-                    <div className="p-5">
-                        <div className="grid grid-cols-6 gap-20 ml-12 w-150">
-                            {TROPHIES.map((t, i) => (
-                                <div
-                                    key={i}
-                                    className={`relative p-4 flex items-center justify-center min-h-[70px] aspect-square rounded-sm
-                                    transition-all duration-300 group cursor-pointer
-                                    ${!t.unlocked ? "bg-white/[0.02] hover:bg-white/[0.04]" : "bg-transparent"}`}
-                                >
-                                    <div className="absolute top-0 left-0 w-3 h-3 border-t border-l border-zinc-700 pointer-events-none" />
-                                    <div className="absolute top-0 right-0 w-3 h-3 border-t border-r border-zinc-700 pointer-events-none" />
-                                    <div className="absolute bottom-0 left-0 w-3 h-3 border-b border-l border-zinc-700 pointer-events-none" />
-                                    <div className="absolute bottom-0 right-0 w-3 h-3 border-b border-r border-zinc-700 pointer-events-none" />
-
-                                    <Trophy icon={t.icon} unlocked={t.unlocked} />
-                                </div>
-                            ))}
-                        </div>
-                    </div>
+                    </form>
                 </div>
-
-                {modalAberto && (
-                    <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/70 backdrop-blur-sm px-4">
-                        <form
-                            onSubmit={guardarPerfil}
-                            className="w-full max-w-[520px] rounded-3xl border border-gray-800 bg-[#151414] p-6 shadow-2xl"
-                        >
-                            <div className="flex items-center justify-between mb-5">
-                                <div>
-                                    <h2 className="text-white text-xl font-bold">
-                                        Configurações do perfil
-                                    </h2>
-
-                                    <p className="text-gray-500 text-xs mt-1">
-                                        Altera o teu nome, turma, escola e mentor.
-                                    </p>
-                                </div>
-
-                                <button
-                                    type="button"
-                                    onClick={fecharConfiguracoes}
-                                    className="w-9 h-9 rounded-full border border-gray-800 text-gray-500 flex items-center justify-center hover:text-white hover:border-gray-600 transition-colors"
-                                >
-                                    <X size={16} />
-                                </button>
-                            </div>
-
-                            {erroEdicao && (
-                                <div className="mb-4 rounded-xl border border-red-900/60 bg-red-950/30 px-4 py-3 text-sm text-red-300">
-                                    {erroEdicao}
-                                </div>
-                            )}
-
-                            <div className="flex flex-col gap-4">
-                                <div>
-                                    <label className="block text-xs font-semibold text-gray-400 mb-1.5">
-                                        Nome
-                                    </label>
-
-                                    <input
-                                        name="nome"
-                                        value={formPerfil.nome}
-                                        onChange={handleChangePerfil}
-                                        className="w-full rounded-xl border border-gray-800 bg-black/40 px-4 py-3 text-sm text-white outline-none focus:border-cyan-600"
-                                        placeholder="O teu nome"
-                                    />
-                                </div>
-
-                                <div>
-                                    <label className="block text-xs font-semibold text-gray-400 mb-1.5">
-                                        Turma
-                                    </label>
-
-                                    <input
-                                        name="turma"
-                                        value={formPerfil.turma}
-                                        onChange={handleChangePerfil}
-                                        className="w-full rounded-xl border border-gray-800 bg-black/40 px-4 py-3 text-sm text-white outline-none focus:border-cyan-600"
-                                        placeholder="Ex: 12.º A"
-                                    />
-                                </div>
-
-                                <div>
-                                    <label className="block text-xs font-semibold text-gray-400 mb-1.5">
-                                        Escola
-                                    </label>
-
-                                    <input
-                                        name="escola"
-                                        value={formPerfil.escola}
-                                        onChange={handleChangePerfil}
-                                        className="w-full rounded-xl border border-gray-800 bg-black/40 px-4 py-3 text-sm text-white outline-none focus:border-cyan-600"
-                                        placeholder="Nome da escola"
-                                    />
-                                </div>
-
-                                <div>
-                                    <label className="block text-xs font-semibold text-gray-400 mb-1.5">
-                                        Mentor
-                                    </label>
-
-                                    <select
-                                        name="heroi_id"
-                                        value={formPerfil.heroi_id}
-                                        onChange={handleChangePerfil}
-                                        className="w-full rounded-xl border border-gray-800 bg-black/40 px-4 py-3 text-sm text-white outline-none focus:border-cyan-600"
-                                    >
-                                        <option value="">Escolhe um mentor</option>
-
-                                        {mentores.map((mentor) => (
-                                            <option key={mentor.id} value={mentor.id}>
-                                                {mentor.nome}
-                                            </option>
-                                        ))}
-                                    </select>
-                                </div>
-                            </div>
-
-                            <div className="flex items-center justify-end gap-3 mt-6">
-                                <button
-                                    type="button"
-                                    onClick={fecharConfiguracoes}
-                                    className="px-4 py-2 rounded-xl border border-gray-800 text-gray-400 text-sm hover:text-white hover:border-gray-600 transition-colors"
-                                >
-                                    Cancelar
-                                </button>
-
-                                <button
-                                    type="submit"
-                                    disabled={guardarLoading}
-                                    className="px-4 py-2 rounded-xl bg-cyan-700 text-white text-sm font-semibold flex items-center gap-2 hover:bg-cyan-600 disabled:opacity-50 disabled:cursor-not-allowed transition-colors"
-                                >
-                                    <Save size={15} />
-                                    {guardarLoading ? "A guardar..." : "Guardar"}
-                                </button>
-                            </div>
-                        </form>
-                    </div>
-                )}
-            </main>
+            )}
         </div>
     );
 }
