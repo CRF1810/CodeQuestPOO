@@ -7,7 +7,13 @@ export default function QuizHeader({
   const progress = (currentQuestion / totalQuestions) * 100;
 
   return (
-    <header className="flex flex-col gap-3 px-5 py-4 w-200 mb-[30px]">
+    <header className="flex w-full flex-col gap-3 rounded-2xl px-4 py-3.5"
+      style={{
+        background: "rgba(6, 16, 12, 0.72)",
+        border: "1px solid rgba(212, 175, 55, 0.22)",
+        backdropFilter: "blur(8px)",
+      }}
+    >
       <h1 className="text-white text-2xl font-bold">{children}</h1>
 
       <div className="flex items-center gap-3">

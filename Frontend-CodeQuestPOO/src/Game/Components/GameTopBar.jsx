@@ -54,19 +54,19 @@ export default function GameTopBar({ streak, onOpenChallengeInfo }) {
                 </button>
 
                 <nav className="flex items-center gap-1 md:gap-2">
-                    <TopBarButton onClick={() => navigate(-1)}>
+                    <TopBarButton onClick={() => navigate(-1)} ariaLabel="Voltar">
                         <ChevronLeft size={15} />
-                        Voltar
+                        <span className="hidden sm:inline">Voltar</span>
                     </TopBarButton>
 
-                    <TopBarButton onClick={() => navigate("/dashboard")}>
+                    <TopBarButton onClick={() => navigate("/dashboard")} ariaLabel="Início">
                         <Home size={14} />
-                        Início
+                        <span className="hidden sm:inline">Início</span>
                     </TopBarButton>
 
-                    <TopBarButton onClick={onOpenChallengeInfo}>
+                    <TopBarButton onClick={onOpenChallengeInfo} ariaLabel="Desafio">
                         <Info size={14} />
-                        Desafio
+                        <span className="hidden sm:inline">Desafio</span>
                     </TopBarButton>
                 </nav>
 
@@ -89,11 +89,13 @@ export default function GameTopBar({ streak, onOpenChallengeInfo }) {
     );
 }
 
-function TopBarButton({ onClick, children }) {
+function TopBarButton({ onClick, ariaLabel, children }) {
     return (
         <button
             type="button"
             onClick={onClick}
+            aria-label={ariaLabel}
+            title={ariaLabel}
             className="flex items-center gap-1.5 px-3 py-2 rounded text-[11px] uppercase tracking-wider transition-colors duration-200 hover:text-[#fcd34d] focus:text-[#fcd34d]"
             style={{
                 fontFamily: "'Cinzel', Georgia, serif",

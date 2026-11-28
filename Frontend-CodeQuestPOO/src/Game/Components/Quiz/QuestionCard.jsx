@@ -139,7 +139,7 @@ export default function QuestionCard({
     <div className="flex flex-col items-center gap-4">
 
       {pergunta && (
-        <p className="font-crimson text-white text-2xl mb-2 mr-25 font-bold text-center max-w-sm">
+        <p className="font-crimson text-white text-xl sm:text-2xl mb-2 font-bold text-center max-w-xl">
           {pergunta}
         </p>
       )}
@@ -149,9 +149,9 @@ export default function QuestionCard({
         onDragOver={(e) => { e.preventDefault(); setIsOver(true); }}
         onDragLeave={() => setIsOver(false)}
         className={`
-          relative w-45 min-h-[280px] rounded-3xl border-6 border-dashed
-          flex flex-col items-center justify-center gap-4 p-4 text-center
-          transition-all duration-200 select-none mr-25
+          relative w-full max-w-md min-h-[240px] rounded-3xl border-4 border-dashed
+          flex flex-col items-center justify-center gap-4 p-5 text-center
+          transition-all duration-200 select-none
           ${isOver ? "border-[#f2f2f2] bg-[#7b5cff20]" : "border-[#ffffff] bg-white/[0.015]"}
           ${isCorrect === true  ? "card-correct bg-[#f4f4f420]" : ""}
           ${isCorrect === false ? "card-wrong bg-[#64282820]"   : ""}

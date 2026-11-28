@@ -11,7 +11,7 @@ export default function AnswerOptions({
   return (
     <div
       className={`
-        relative w-full max-w-[750px] mt-6 p-4 rounded-3xl
+        relative mx-auto w-full max-w-[750px] mt-2 p-4 rounded-3xl
          top-border-glow
         ${className}
       `}

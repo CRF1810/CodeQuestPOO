@@ -20,10 +20,10 @@ export default function CodeComponent({
 
   return (
 
-    <div className="relative flex flex-col justify-center items-center h-screen mr-15 pt-24">
+    <div className="relative flex min-h-screen w-full flex-col items-center justify-center px-4 sm:px-8 py-24 lg:pr-[356px] xl:pr-[372px]">
 
       {transitioning && (
-        <div className="absolute inset-10 z-9 flex items-center justify-center">
+        <div className="absolute inset-0 z-20 flex items-center justify-center bg-black/60">
 
           <div className="text-center text-white">
 

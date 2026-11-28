@@ -3,11 +3,9 @@ import mapImg from "../../..../../../Assets/Maps/Map1.png";
 import mapImg2 from "../../..../../../Assets/Maps/Map2.png";
 import mapImg3 from "../../..../../../Assets/Maps/Map3.png";
 import { getLevelsByMap } from "../../../Services/maps/levelService";
-import { obterXPAluno } from "../../../Services/gameplay/xpProgressService";
-
 import { getProgresso } from "../../../Services/users/userStatsService";
-import { Lock, Trophy, CheckSquare } from "lucide-react";
-import loadingVideo from "../../..../../../Assets/Loading/loading.webm";
+
+import { CheckSquare, Lightbulb, Lock, Timer, X } from "lucide-react";
 
 import Button1 from "../../..../../../Assets/Buttons/1.png"
 import Button2 from "../../..../../../Assets/Buttons/2.png"
@@ -19,33 +17,9 @@ import Button7 from "../../..../../../Assets/Buttons/7.png"
 import Button8 from "../../..../../../Assets/Buttons/8.png"
 
 
-const Color = {
-    primary: {
-        dark: "#0a2a4a",
-        main: "#1e5a8e",
-        light: "#3b7ab8",
-        lighter: "#5a96d8",
-        brightest: "#7ab8ff",
-    },
-    secondary: {
-        dark: "#3a2010",
-        main: "#8b5e1a",
-        light: "#a08060",
-        lighter: "#c4a878",
-    },
-    glow: {
-        blue: "rgba(79, 180, 255, 0.6)",
-        blueSoft: "rgba(79, 180, 255, 0.3)",
-        gold: "rgba(255, 215, 0, 0.6)",
-    },
-    neutral: {
-        bg: "#000",
-        darkBg: "#0a0a0a",
-        card: "rgba(10, 30, 50, 0.4)",
-        border: "rgba(30, 90, 142, 0.3)",
-    },
-};
-
+const GOLD = "#c4a878";
+const GOLD_SOFT = "rgba(212, 175, 55, 0.18)";
+const PANEL_BG = "rgba(6, 16, 12, 0.72)";
 
 const CHALLENGE_POSITIONS_MAP_1 = {
     1: { x: 34, y: 88 },
@@ -97,62 +71,27 @@ const OBJETIVO = {
     recompensa: "+100 XP",
 };
 
-const GAP_FROM_CENTER_RIGHT = 480;
-
-
-function XPBar({ xpAtual, xpProximo, percentagem }) {
-    const safeCurrent = Number(xpAtual ?? 0);
-    const parsedTotal = Number(xpProximo);
-    const safeTotal = Number.isFinite(parsedTotal) ? parsedTotal : null;
-
-    const safePercent =
-        typeof percentagem === "number" && Number.isFinite(percentagem)
-            ? Math.min(percentagem, 100)
-            : 100;
-
+function Panel({ children }) {
     return (
-        <div className="flex flex-col gap-1">
-            <div className="flex justify-between text-[10px] rounded-full">
-                <span className="text-gray-400">XP</span>
-                <span style={{ color: Color.secondary.lighter }} className="font-bold">
-                    {safeCurrent.toLocaleString()} /{" "}
-                    {safeTotal ? safeTotal.toLocaleString() : "MAX"} XP
-                </span>
-            </div>
+        <section
+            className="rounded-2xl p-3.5"
+            style={{ background: PANEL_BG, border: `1px solid ${GOLD_SOFT}`, backdropFilter: "blur(8px)" }}
+        >
+            {children}
+        </section>
+    );
+}
 
-            <div
-                className="h-2.5 rounded-full overflow-hidden border"
-                style={{
-                    background: Color.neutral.card,
-                    borderColor: Color.neutral.border,
-                    backdropFilter: "blur(5px)",
-                }}
+function PanelTitle({ icon, children }) {
+    return (
+        <div className="flex items-center gap-2">
+            <span style={{ color: GOLD, display: "flex" }}>{icon}</span>
+            <h2
+                className="text-[11px] font-bold uppercase tracking-[0.14em]"
+                style={{ fontFamily: "'Cinzel', Georgia, serif", color: "rgba(255,255,255,0.85)" }}
             >
-                <div
-                    className="h-full rounded-full relative overflow-hidden transition-all"
-                    style={{
-                        width: `${safePercent}%`,
-                        background: `linear-gradient(90deg, ${Color.secondary.main}, ${Color.secondary.lighter})`,
-                        boxShadow: `0 0 8px ${Color.glow.gold}`,
-                    }}
-                >
-                    <div
-                        style={{
-                            position: "absolute",
-                            inset: 0,
-                            background:
-                                "linear-gradient(90deg,transparent,rgba(255,255,255,0.25) 50%,transparent)",
-                            animation: "shimmer 2s infinite",
-                        }}
-                    />
-                </div>
-            </div>
-
-            <span className="text-gray-600 text-[10px] text-right">
-                {safeTotal
-                    ? `Faltam ${(safeTotal - safeCurrent).toLocaleString()} XP para o próximo nível`
-                    : "👑 Nível Máximo Atingido!"}
-            </span>
+                {children}
+            </h2>
         </div>
     );
 }
@@ -162,50 +101,32 @@ function ObjetivoBox({ objetivo }) {
     const done = objetivo.atual >= objetivo.total;
 
     return (
-        <div
-            className="rounded-4xl p-3 flex flex-col gap-1"
-            style={{
-                background: Color.neutral.card,
-                border: `1px solid ${Color.neutral.border}`,
-                boxShadow: `0 8px 32px rgba(0,0,0,0.4), inset 0 1px 0 rgba(122, 184, 255, 0.1)`,
-            }}
-        >
-            <div className="flex items-center gap-2">
-                <span className="text-base"><CheckSquare className="h-8 w-5 text-blue-300" /></span>
-                <span className="text-white text-[11px] font-semibold">Objetivo Atual</span>
-            </div>
-            <p className="text-gray-400 text-[10px] leading-relaxed">{objetivo.texto}</p>
-            <div className="flex justify-between text-[10px]">
-                <span className="text-gray-500">Progresso</span>
-                <span style={{ color: done ? Color.secondary.lighter : Color.primary.brightest }} className="font-bold">
+        <Panel>
+            <PanelTitle icon={<CheckSquare size={13} />}>Missão</PanelTitle>
+            <p className="mt-2 text-[11px] leading-relaxed text-gray-400">{objetivo.texto}</p>
+
+            <div className="mt-2.5 flex items-center justify-between text-[10px] text-gray-500">
+                <span>Progresso</span>
+                <span className="font-bold" style={{ color: done ? GOLD : "#9db4c8" }}>
                     {objetivo.atual}/{objetivo.total}
                 </span>
             </div>
-            <div
-                className="h-1.5 rounded-full overflow-hidden"
-                style={{
-                    background: Color.neutral.card,
-                    border: `0.5px solid ${Color.neutral.border}`,
-                }}
-            >
+
+            <div className="mt-1 h-1.5 overflow-hidden rounded-full bg-white/10">
                 <div
                     className="h-full rounded-full transition-all duration-700"
                     style={{
                         width: `${pct}%`,
-                        background: done
-                            ? `linear-gradient(90deg, ${Color.secondary.main}, ${Color.secondary.lighter})`
-                            : `linear-gradient(90deg, ${Color.primary.light}, ${Color.primary.lighter})`,
-                        boxShadow: done
-                            ? `0 0 6px ${Color.glow.gold}`
-                            : `0 0 6px ${Color.glow.blue}`,
+                        background: done ? `linear-gradient(90deg, #8b5e1a, ${GOLD})` : "rgba(157, 180, 200, 0.7)",
                     }}
                 />
             </div>
-            <div className="flex justify-between items-center">
-                <span className="text-gray-600 text-[9px]">Recompensa</span>
-                <span style={{ color: Color.secondary.lighter }} className="text-[10px] font-bold">🪙 {objetivo.recompensa}</span>
+
+            <div className="mt-2.5 flex items-center justify-between border-t pt-2 text-[10px]" style={{ borderColor: "rgba(255,255,255,0.06)" }}>
+                <span className="text-gray-500">Recompensa</span>
+                <span className="font-bold" style={{ color: GOLD }}>{objetivo.recompensa}</span>
             </div>
-        </div>
+        </Panel>
     );
 }
 
@@ -217,271 +138,116 @@ function PedirDica({ hints }) {
             ?? "Lê a pergunta com atenção, identifica o conceito principal e elimina as opções que não respondem diretamente ao que é pedido.";
 
     return (
-        <div
-            className="rounded-4xl p-3 flex flex-col gap-2"
-            style={{
-                background: Color.neutral.card,
-                border: `1px solid ${Color.neutral.border}`,
-                boxShadow: `0 8px 32px rgba(0,0,0,0.4), inset 0 1px 0 rgba(122, 184, 255, 0.1)`,
-            }}
-        >
-            <div className="flex items-center justify-between gap-2">
-                <div>
-                    <p className="text-white text-[11px] font-semibold">Pedir Dica</p>
-                    <p className="text-gray-500 text-[9px]">Revela uma pista para esta pergunta</p>
-                </div>
+        <Panel>
+            <div className="flex items-start justify-between gap-2">
+                <PanelTitle icon={<Lightbulb size={13} />}>Dica</PanelTitle>
                 <button
                     type="button"
                     aria-expanded={mostrarDica}
                     onClick={() => setMostrarDica(value => !value)}
-                    className="text-[10px] font-bold px-3 py-1.5 rounded-4xl transition-all"
+                    className="shrink-0 rounded-md px-2.5 py-1 text-[10px] font-bold transition-colors hover:brightness-110"
                     style={{
-                        background: `linear-gradient(135deg, ${Color.primary.light}, ${Color.primary.lighter})`,
-                        color: "#fff",
-                        border: `1px solid ${Color.primary.main}`,
+                        background: "rgba(212, 175, 55, 0.12)",
+                        color: "#f8deb0",
+                        border: `1px solid ${GOLD_SOFT}`,
                         cursor: "pointer",
-                        boxShadow: `0 0 10px ${Color.glow.blueSoft}`,
                     }}
                 >
-                    {mostrarDica ? "Ocultar" : "Usar 💡"}
+                    {mostrarDica ? "Ocultar" : "Ver"}
                 </button>
             </div>
-            {mostrarDica && (
-                <p aria-live="polite" className="text-blue-100 text-[10px] leading-relaxed">
-                    💡 {dica}
-                </p>
-            )}
-        </div>
+            <p aria-live="polite" className="mt-2 text-[11px] leading-relaxed text-gray-400">
+                {mostrarDica ? dica : "Revela uma pista para esta pergunta."}
+            </p>
+        </Panel>
     );
 }
 
 function MiniMapa({ levels, desafiosCompletos, progressoMapa, mapImage, mapTitle }) {
     const challenges = levels.flatMap(l => l.challenges) ?? [];
-    const currentIdx = challenges.findIndex(c => c.state === "available");
-    const proximo = challenges[currentIdx + 1];
+    const proximo = challenges.find(c => c.state === "available");
 
     return (
-        <div className="relative w-full h-[200px] bg-black/40 overflow-hidden">
-            <img
-                src={mapImage}
-                alt="mini mapa"
-                className="w-full h-full object-contain brightness-[0.80] saturate-[1]"
-            />
-
-            <div className="absolute top-1.5 left-3 mb-6 inline-flex items-center justify-center backdrop-blur-sm rounded-full shadow-lg px-4 py-[5px]"
-                style={{
-                    background: Color.neutral.card,
-                    border: `1px solid ${Color.neutral.border}`,
-                }}
-            >
-                <span
-                    className="text-white text-[10px] font-bold leading-none"
-                    style={{ textShadow: "0 1px 4px rgba(0,0,0,0.9)" }}
-                >
-                    {mapTitle}
-                </span>
+        <Panel>
+            <div className="flex items-center justify-between gap-2">
+                <PanelTitle icon={<span className="text-[11px]">🗺️</span>}>Mapa</PanelTitle>
+                <span className="truncate text-[10px] text-gray-500">{mapTitle}</span>
             </div>
 
-            <div className="absolute bottom-1.5 right-2 mb-1 inline-flex items-center justify-center backdrop-blur-sm rounded-full shadow-lg px-3 py-[6px]"
-                style={{
-                    background: Color.neutral.card,
-                    border: `1px solid ${Color.neutral.border}`,
-                }}
-            >
-                <span
-                    className="text-gray-300 text-[9px] leading-none"
-                    style={{ textShadow: "0 1px 4px rgba(0,0,0,0.9)" }}
-                >
-                    {proximo?.name ?? "Fim do mapa"}
-                </span>
-            </div>
+            <div className="relative mt-2.5 h-[130px] w-full overflow-hidden rounded-xl bg-black/40">
+                <img
+                    src={mapImage}
+                    alt="mini mapa"
+                    className="h-full w-full object-contain opacity-80"
+                />
 
-            <div className="absolute bottom-1.5 left-2 mb-1 inline-flex items-center justify-center backdrop-blur-sm rounded-full shadow-lg px-3 py-[6px]"
-                style={{
-                    background: Color.neutral.card,
-                    border: `1px solid ${Color.neutral.border}`,
-                }}
-            >
-                <span className="text-gray-400 text-[9px] font-bold leading-none">
-                    {desafiosCompletos}/{progressoMapa} desafios
-                </span>
-            </div>
+                {challenges.map((ch) => {
+                    const buttonImage = BUTTON_IMAGES[ch.posicao] || Button1;
+                    const isLocked = ch.state === "locked";
+                    const isAvailable = ch.state === "available";
 
-            {challenges.map(ch => {
-                const S = 18;
-                const buttonImage = BUTTON_IMAGES[ch.posicao] || Button1;
-
-                const styles = {
-                    completed: {
-                        border: `2px solid ${Color.secondary.lighter}`,
-                        bg: `radial-gradient(circle at 35% 35%, ${Color.secondary.light}, ${Color.secondary.dark})`,
-                        glow: `0 0 12px ${Color.glow.gold}, 0 0 25px rgba(255, 215, 0, 0.2)`,
-                        numColor: Color.secondary.lighter,
-                    },
-                    available: {
-                        border: `2px solid ${Color.secondary.lighter}`,
-                        bg: `radial-gradient(circle at 35% 35%, ${Color.primary.lighter}, ${Color.primary.dark})`,
-                        glow: `0 0 20px ${Color.glow.blue}, 0 0 40px ${Color.glow.blueSoft}, inset 0 0 15px rgba(122, 184, 255, 0.2)`,
-                        numColor: "#fff",
-                        transform: "scale(1.15)",
-                    },
-                    locked: {
-                        border: `2px solid ${Color.neutral.border}`,
-                        bg: `radial-gradient(circle at 35% 35%, rgba(122, 184, 255, 0.1), ${Color.primary.dark})`,
-                        glow: "none",
-                        numColor: "#888",
-                    },
-                };
-
-                const style = styles[ch.state];
-
-                return (
-                    <div
-                        key={ch.id}
-                        className="absolute"
-                        style={{
-                            left: `${ch.x}%`,
-                            top: `${ch.y}%`,
-                            transform: `translate(-50%, -50%) ${style.transform || "scale(1)"}`,
-                            cursor: ch.state === "available" ? "pointer" : "default",
-                            transition: "transform 0.3s ease-in-out",
-                            zIndex: ch.state === "available" ? 40 : 10,
-                        }}
-                    >
+                    return (
                         <div
-                            style={{
-                                width: S + 10,
-                                height: S + 10,
-                                position: "relative",
-                                display: "flex",
-                                alignItems: "center",
-                                justifyContent: "center",
-                            }}
+                            key={ch.id}
+                            className="absolute"
+                            style={{ left: `${ch.x}%`, top: `${ch.y}%`, transform: "translate(-50%, -50%)" }}
+                            title={ch.name}
                         >
-                            {ch.state === "available" && [0, 50].map(delay => (
-                                <div
-                                    key={delay}
-                                    style={{
-                                        position: "absolute",
-                                        width: S + 10,
-                                        height: S + 10,
-                                        borderRadius: "50%",
-                                        border: `2px solid ${Color.primary.brightest}`,
-                                        opacity: delay === 0 ? 0.7 : 0.4,
-                                        animation: `pulseRing 2s ease-out infinite ${delay}s`,
-                                        marginLeft: 25,
-                                        marginTop: 28,
-                                    }}
-                                />
-                            ))}
-
                             <div
+                                className="relative flex items-center justify-center overflow-hidden rounded-full"
                                 style={{
-                                    position: "relative",
-                                    width: "100%",
-                                    height: "100%",
-                                    borderRadius: "50%",
-                                    overflow: "hidden",
-                                    display: "flex",
-                                    alignItems: "center",
-                                    justifyContent: "center",
+                                    width: 18,
+                                    height: 18,
+                                    border: `1.5px solid ${isAvailable ? "#9db4c8" : isLocked ? "rgba(255,255,255,0.12)" : GOLD}`,
+                                    boxShadow: isAvailable ? "0 0 8px rgba(157,180,200,0.6)" : "none",
+                                    background: "#050d09",
                                 }}
                             >
                                 <img
                                     src={buttonImage}
-                                    alt={`Fase ${ch.id}`}
-                                    style={{
-                                        width: "85%",
-                                        height: "85%",
-                                        objectFit: "cover",
-                                        borderRadius: "50%",
-                                        filter:
-                                            ch.state === "locked"
-                                                ? "grayscale(100%) opacity(0.5)"
-                                                : ch.state === "available"
-                                                    ? "brightness(1.2) contrast(1.1)"
-                                                    : "brightness(1)",
-                                    }}
+                                    alt={ch.name}
+                                    className="h-[85%] w-[85%] rounded-full object-cover"
+                                    style={{ filter: isLocked ? "grayscale(100%) opacity(0.45)" : "none" }}
                                 />
+                                {isLocked && (
+                                    <Lock size={8} color="#9aa0a6" className="absolute" />
+                                )}
                             </div>
-
-                            {ch.state === "locked" && (
-                                <div
-                                    style={{
-                                        position: "absolute",
-                                        inset: 0,
-                                        borderRadius: "50%",
-                                        background: "rgba(0,0,0,0.6)",
-                                        display: "flex",
-                                        alignItems: "center",
-                                        justifyContent: "center",
-                                        border: `2px solid ${Color.neutral.border}`,
-                                    }}
-                                >
-                                    <Lock size={10} color="#666" />
-                                </div>
-                            )}
-
-                            {ch.state === "completed" && (
-                                <div
-                                    style={{
-                                        position: "absolute",
-                                        top: -4,
-                                        right: -4,
-                                        width: 14,
-                                        height: 14,
-                                        borderRadius: "50%",
-                                        background: Color.secondary.lighter,
-                                        display: "flex",
-                                        alignItems: "center",
-                                        justifyContent: "center",
-                                        fontSize: "10px",
-                                        fontWeight: "bold",
-                                        color: Color.secondary.dark,
-                                        boxShadow: `0 0 8px ${Color.glow.gold}`,
-                                    }}
-                                >
-                                    ✓
-                                </div>
-                            )}
                         </div>
-                    </div>
-                );
-            })}
+                    );
+                })}
+            </div>
 
-            <style>{`
-             @keyframes pulseRing {
-               0% {
-               transform: translate(-50%, -50%) scale(1);
-               opacity: 1;
-               }
-             100% {
-              transform: translate(-50%, -50%) scale(1.8);
-              opacity: 0;
-               }
-           }
-
-           @keyframes bounceArrow {
-             0%, 100% {
-               transform: translateX(-50%) translateY(0);
-             }
-             50% {
-               transform: translateX(-50%) translateY(-10px);
-             }
-           }
-          `}</style>
-        </div>
+            <div className="mt-2.5 flex items-center justify-between gap-2 text-[10px] text-gray-500">
+                <span className="shrink-0">{desafiosCompletos}/{progressoMapa} desafios</span>
+                <span className="truncate">{proximo ? `A seguir: ${proximo.name}` : "Fim do mapa"}</span>
+            </div>
+        </Panel>
     );
 }
 
 function getWrongStyle(wrong, limit = 5) {
     const ratio = wrong / limit
 
-    if (ratio === 0) return { color: "text-white", pulse: "", glow: "" }
-    if (ratio <= 0.4) return { color: "text-yellow-300", pulse: "animate-pulse", glow: "" }
-    if (ratio <= 0.6) return { color: "text-orange-400", pulse: "animate-pulse", glow: "drop-shadow-[0_0_4px_rgba(251,146,60,0.8)]" }
-    if (ratio < 1) return { color: "text-red-400", pulse: "animate-[pulse_0.6s_ease-in-out_infinite]", glow: "drop-shadow-[0_0_6px_rgba(239,68,68,0.9)]" }
-    return { color: "text-red-500", pulse: "animate-[pulse_0.3s_ease-in-out_infinite]", glow: "drop-shadow-[0_0_8px_rgba(239,68,68,1)]" }
+    if (ratio === 0) return "text-white"
+    if (ratio <= 0.4) return "text-yellow-300"
+    if (ratio <= 0.6) return "text-orange-400"
+    if (ratio < 1) return "text-red-400"
+    return "text-red-500"
+}
+
+function RailSkeleton() {
+    return (
+        <div className="flex flex-col gap-3">
+            {[72, 88, 196].map((height) => (
+                <div
+                    key={height}
+                    className="animate-pulse rounded-2xl"
+                    style={{ height, background: "rgba(6, 16, 12, 0.6)", border: `1px solid ${GOLD_SOFT}` }}
+                />
+            ))}
+        </div>
+    );
 }
 
 export default function RightSideBar({ time, attempts, wrong = 0, mapaId = 1, hints }) {
@@ -490,7 +256,6 @@ export default function RightSideBar({ time, attempts, wrong = 0, mapaId = 1, hi
     const [desafiosCompletos, setDesafiosCompletos] = useState(0);
     const [progressoMapa, setProgressoMapa] = useState(0);
     const [levels, setLevels] = useState([]);
-    const [progressaoXp, setProgressaoXp] = useState(null);
 
     const objetivo = OBJETIVO;
 
@@ -547,7 +312,6 @@ export default function RightSideBar({ time, attempts, wrong = 0, mapaId = 1, hi
                     x: pos.x,
                     y: pos.y,
                     state,
-                    stars: state === "completed" ? 3 : 0,
                 };
             }),
         }));
@@ -571,18 +335,11 @@ export default function RightSideBar({ time, attempts, wrong = 0, mapaId = 1, hi
                     return;
                 }
 
-                const [levelsResult, xpResult] = await Promise.all([
-                    fetchLevelsData(mapaId, token),
-                    obterXPAluno()
-                ]);
+                const levelsResult = await fetchLevelsData(mapaId, token);
 
                 setLevels(levelsResult.levels);
                 setDesafiosCompletos(levelsResult.desafiosCompletos);
                 setProgressoMapa(levelsResult.totalDesafios);
-
-                if (xpResult) {
-                    setProgressaoXp(xpResult);
-                }
             } catch (err) {
                 console.error("Erro ao carregar dados do sidebar:", err);
                 setErro(err.message || "Erro ao carregar dados");
@@ -594,190 +351,51 @@ export default function RightSideBar({ time, attempts, wrong = 0, mapaId = 1, hi
         loadData();
     }, [mapaId]);
 
-    if (loading) {
-        return (
-            <div className="relative min-h-screen bg-[#000000] flex flex-col items-center justify-center overflow-hidden select-none">
-                <div className="flex flex-col items-center gap-6 z-10">
-                    <div className="relative w-40 h-40 flex items-center justify-center p-2 bg-[#080808]/50 rounded-xl">
-                        <video
-                            src={loadingVideo}
-                            autoPlay
-                            loop
-                            muted
-                            playsInline
-                            className="w-full h-full object-contain"
-                        />
-                    </div>
-
-                    <div className="flex flex-col items-center gap-3 mt-2">
-                        <p className="text-white text-sm font-semibold tracking-[0.3em] uppercase animate-pulse">
-                            Carregando
-                        </p>
-
-                        <div className="flex gap-1.5 justify-center">
-                            {[0, 0.2, 0.4].map((delay, i) => (
-                                <div
-                                    key={i}
-                                    className="w-1 h-1 rounded-full bg-amber-500/80"
-                                    style={{
-                                        animation: `dot-pulse 1.4s ease-in-out infinite`,
-                                        animationDelay: `${delay}s`
-                                    }}
-                                />
-                            ))}
-                        </div>
-                    </div>
-                </div>
-            </div>
-        );
-    }
-
-    if (erro) {
-        return (
-            <aside
-                className="fixed flex items-center justify-center"
-                style={{
-                    top: "50%",
-                    left: "50%",
-                    transform: `translate(${GAP_FROM_CENTER_RIGHT}px, -50%)`,
-                    width: 340,
-                    zIndex: 60,
-                }}
-            >
-                <div className="text-red-400 text-sm">{erro}</div>
-            </aside>
-        );
-    }
-
-    const xpAtual = Number(progressaoXp?.progressao?.xpAtualNivel ?? 0);
-    const xpProximoRaw = progressaoXp?.progressao?.xpProximoNivel;
-
-    const xpProximo =
-        Number.isFinite(Number(xpProximoRaw))
-            ? Number(xpProximoRaw)
-            : null;
-
-    const percentagem =
-        xpProximo && xpProximo > 0
-            ? Math.min((xpAtual / xpProximo) * 100, 100)
-            : 100;
-
-    const SIDEBAR_WIDTH = 380;
-
     return (
-        <>
-            <style>{`
-                @keyframes shimmer {
-                    0%   { transform: translateX(-100%); }
-                    100% { transform: translateX(200%); }
-                }
-            `}</style>
+        <aside className="fixed right-0 top-[72px] bottom-0 z-40 hidden w-[320px] flex-col lg:flex xl:w-[340px]">
+            <div className="flex h-full flex-col gap-3 overflow-y-auto px-4 py-5 [scrollbar-width:none]">
+                {loading ? (
+                    <RailSkeleton />
+                ) : (
+                    <>
+                        {erro && (
+                            <Panel>
+                                <p className="text-[11px] leading-relaxed text-red-300">{erro}</p>
+                            </Panel>
+                        )}
 
-            <aside
-                className="fixed flex flex-col gap-3 overflow-y-auto py-8 px-8"
-                style={{
-                    top: "50%",
-                    left: "40%",
-                    transform: `translate(${GAP_FROM_CENTER_RIGHT}px, -50%)`,
-                    width: `${SIDEBAR_WIDTH}px`,
-                    maxHeight: "900px",
-                    height: "min(800px, 90vh)",
-                    zIndex: 80,
-                    scrollbarWidth: "none",
-                    background: "transparent",
-                }}
-            >
-                <div
-                    className="rounded-4xl p-3 flex flex-col gap-1"
-                    style={{
-                        background: Color.neutral.card,
-                        border: `1px solid ${Color.neutral.border}`,
-                        boxShadow: `0 8px 32px rgba(0,0,0,0.4), inset 0 1px 0 rgba(122, 184, 255, 0.1)`,
-                    }}
-                >
-                    <div className="flex items-center justify-between">
-                        <div className="flex items-center gap-2">
-                            <div
-                                className="w-7 h-7 rounded-full flex items-center justify-center text-sm"
-                                style={{
-                                    background: `linear-gradient(135deg, ${Color.secondary.dark}, ${Color.secondary.main})`,
-                                    border: `1.5px solid ${Color.secondary.lighter}`,
-                                    boxShadow: `0 0 8px ${Color.glow.gold}`,
-                                }}
-                            >
-                                <Trophy className="h-9 w-4 items-center text-amber-50" />
-                            </div>
-                            <div>
-                                <p style={{ color: Color.secondary.lighter }} className="text-[11px] font-bold leading-none">
-                                    Nível {progressaoXp?.progressao?.nivel ?? 1}
-                                </p>
-                                <p className="text-gray-500 text-[9px] mt-0.5">
-                                    {progressaoXp?.progressao?.titulo ?? "Iniciante"}
-                                </p>
-                            </div>
-                        </div>
-                        <span
-                            className="text-[9px] font-bold px-2 py-0.5 rounded-full"
-                            style={{
-                                background: `rgba(139, 94, 26, 0.15)`,
-                                color: Color.secondary.lighter,
-                                border: `1px solid ${Color.secondary.dark}`,
-                            }}
+                        <ObjetivoBox objetivo={objetivo} />
+                        <PedirDica hints={hints} />
+                        <MiniMapa
+                            levels={levels}
+                            desafiosCompletos={desafiosCompletos}
+                            progressoMapa={progressoMapa}
+                            mapImage={mapImage}
+                            mapTitle={mapTitle}
+                        />
+
+                        <div
+                            className="mt-auto flex items-center justify-between rounded-2xl px-3.5 py-2.5 text-[11px]"
+                            style={{ background: PANEL_BG, border: `1px solid ${GOLD_SOFT}` }}
                         >
-                        </span>
-                    </div>
+                            <span className="flex items-center gap-1.5 text-gray-500">
+                                <Timer size={12} /> {formatTime(time)}
+                            </span>
 
-                    <XPBar
-                        xpAtual={progressaoXp?.progressao?.xpAtualNivel ?? 0}
-                        xpProximo={progressaoXp?.progressao?.xpProximoNivel ?? "👑 Nível Máximo Atingido!"}
-                        percentagem={percentagem}
-                    />
-                </div>
-
-                <ObjetivoBox objetivo={objetivo} />
-                <PedirDica hints={hints} />
-
-                <MiniMapa
-                    levels={levels}
-                    desafiosCompletos={desafiosCompletos}
-                    progressoMapa={progressoMapa}
-                    mapImage={mapImage}
-                    mapTitle={mapTitle}
-                />
-
-                {/* FOOTER */}
-                <div className="flex flex-col gap-2 mb-5 pt-0">
-                    <div
-                        className="rounded-4xl px-4 py-2 flex items-center justify-between"
-                        style={{
-                            background: Color.neutral.card,
-                            border: `1px solid ${Color.neutral.border}`,
-                        }}
-                    >
-                        <span className="text-gray-500 text-[10px]">⏱ Tempo de jogo</span>
-                        <span className="text-white text-[10px] font-bold">
-                            {formatTime(time)}
-                        </span>
-                        <span className="text-gray-600 text-[10px]">|</span>
-                        {attempts !== undefined ? (
-                            <>
-                                <span className="text-gray-500 text-[10px]">🎯 Tentativas</span>
-                                <span className="text-white text-[10px] font-bold">{attempts}</span>
-                            </>
-                        ) : (() => {
-                            const { color, pulse, glow } = getWrongStyle(wrong)
-                            return (
-                                <>
-                                    <span className="text-gray-500 text-[10px]">❌ Erradas</span>
-                                    <span className={`text-[10px] font-bold transition-colors duration-500 ${color} ${pulse} ${glow}`}>
-                                        {wrong ?? 0}
-                                    </span>
-                                </>
-                            )
-                        })()}
-                    </div>
-                </div>
-            </aside>
-        </>
+                            {attempts !== undefined ? (
+                                <span className="text-gray-500">
+                                    Tentativas <strong className="text-white">{attempts}</strong>
+                                </span>
+                            ) : (
+                                <span className="flex items-center gap-1.5 text-gray-500">
+                                    <X size={12} />
+                                    <strong className={getWrongStyle(wrong)}>{wrong ?? 0}</strong>
+                                </span>
+                            )}
+                        </div>
+                    </>
+                )}
+            </div>
+        </aside>
     );
 }

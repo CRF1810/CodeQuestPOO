@@ -12,10 +12,10 @@ export default function QuizContainer({
     transitioning
 }) {
     return (
-        <div className="min-h-screen flex items-center justify-center px-8 pt-28 pb-8">
-            <div className="w-full max-w-4xl rounded-4xl overflow-hidden">
+        <div className="min-h-screen w-full flex items-center justify-center px-4 sm:px-8 pt-28 pb-10 lg:pr-[356px] xl:pr-[372px]">
+            <div className="relative w-full max-w-4xl flex flex-col gap-3 rounded-4xl">
                 {transitioning && (
-                    <div className="absolute inset-10 z-9 flex items-center justify-center">
+                    <div className="absolute inset-0 z-20 flex items-center justify-center rounded-4xl bg-black/60">
 
                         <div className="text-center text-white">
 
@@ -35,7 +35,7 @@ export default function QuizContainer({
 
                 <div
                     className={`
-        p-7 flex flex-col gap-4
+        px-1 pb-1 flex flex-col gap-4
         transition-all duration-500
         ${transitioning ? "opacity-0 translate-y-2" : "opacity-100"}
       `}

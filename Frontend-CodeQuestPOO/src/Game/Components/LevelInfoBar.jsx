@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
 import { useLocation } from "react-router-dom";
-import { Trophy, Zap } from "lucide-react";
+import { Trophy } from "lucide-react";
 import { obterXPAluno } from "../../Services/gameplay/xpProgressService";
 
 const GOLD = "#c4a878";
@@ -21,74 +21,48 @@ export default function LevelInfoBar() {
     const xpProximo = Number(progressao?.xpProximoNivel);
     const temProximo = Number.isFinite(xpProximo) && xpProximo > 0;
     const percentagem = temProximo ? Math.min((xpAtual / xpProximo) * 100, 100) : 100;
-    const faltam = temProximo ? Math.max(xpProximo - xpAtual, 0) : 0;
 
     return (
         <div
-            className="w-full flex flex-wrap items-center gap-x-3 gap-y-2 rounded-2xl px-4 py-2.5 mb-4"
+            className="w-full flex flex-wrap items-center gap-x-4 gap-y-2 rounded-xl px-3.5 py-2.5"
             style={{
-                background: "rgba(10, 30, 50, 0.4)",
-                border: "1px solid rgba(30, 90, 142, 0.3)",
-                boxShadow: "0 8px 32px rgba(0,0,0,0.4), inset 0 1px 0 rgba(122, 184, 255, 0.1)",
-                backdropFilter: "blur(5px)",
+                background: "rgba(6, 16, 12, 0.72)",
+                border: "1px solid rgba(212, 175, 55, 0.22)",
+                backdropFilter: "blur(8px)",
             }}
         >
             {nivelMapa && (
                 <span
-                    className="flex items-center gap-1.5 px-2.5 py-1 rounded-full text-[10px] font-bold uppercase tracking-[0.14em] shrink-0"
+                    className="shrink-0 rounded-md px-2 py-1 text-[10px] font-bold uppercase tracking-[0.16em]"
                     style={{
                         fontFamily: "'Cinzel', Georgia, serif",
                         color: "#f8deb0",
-                        background: "linear-gradient(135deg, #3a2010, #8b5e1a)",
-                        border: "1px solid rgba(212, 175, 55, 0.45)",
-                        boxShadow: "0 0 10px rgba(255, 215, 0, 0.25)",
+                        background: "rgba(212, 175, 55, 0.12)",
+                        border: "1px solid rgba(212, 175, 55, 0.3)",
                     }}
                 >
                     Nível {nivelMapa}
                 </span>
             )}
 
-            <div className="flex items-center gap-2 shrink-0">
-                <Trophy size={14} style={{ color: GOLD }} />
-                <span
-                    className="text-[11px] font-bold leading-none"
-                    style={{ fontFamily: "'Cinzel', Georgia, serif", color: GOLD }}
-                >
-                    Nível {progressao?.nivel ?? 1}
-                </span>
-                <span className="text-[10px] leading-none text-gray-400">
-                    {progressao?.titulo ?? "Iniciante"}
-                </span>
-            </div>
+            <span className="flex shrink-0 items-center gap-1.5 text-[11px] text-gray-400">
+                <Trophy size={13} style={{ color: GOLD }} />
+                {progressao?.titulo ?? "Iniciante"}
+            </span>
 
-            <div className="flex-1 min-w-[130px]">
+            <div className="h-1.5 min-w-[110px] flex-1 overflow-hidden rounded-full bg-white/10">
                 <div
-                    className="h-2 rounded-full overflow-hidden"
+                    className="h-full rounded-full transition-all duration-500"
                     style={{
-                        background: "rgba(10, 30, 50, 0.9)",
-                        border: "1px solid rgba(30, 90, 142, 0.35)",
+                        width: `${percentagem}%`,
+                        background: `linear-gradient(90deg, #8b5e1a, ${GOLD})`,
                     }}
-                >
-                    <div
-                        className="h-full rounded-full transition-all duration-500"
-                        style={{
-                            width: `${percentagem}%`,
-                            background: "linear-gradient(90deg, #8b5e1a, #c4a878)",
-                            boxShadow: "0 0 8px rgba(255, 215, 0, 0.5)",
-                        }}
-                    />
-                </div>
+                />
             </div>
 
-            <span className="flex items-center gap-1 text-[10px] text-gray-400 shrink-0">
-                <Zap size={12} style={{ color: GOLD }} />
-                <span className="text-white font-bold">{xpAtual.toLocaleString()}</span>
-                {temProximo ? `/ ${xpProximo.toLocaleString()} XP` : "XP · MAX"}
-                {temProximo && (
-                    <span className="text-gray-600 hidden sm:inline">
-                        · faltam {faltam.toLocaleString()}
-                    </span>
-                )}
+            <span className="shrink-0 text-[11px] tabular-nums text-gray-400">
+                <strong className="text-white">{xpAtual.toLocaleString()}</strong>
+                {temProximo ? ` / ${xpProximo.toLocaleString()} XP` : " XP · máximo"}
             </span>
         </div>
     );
