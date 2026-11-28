@@ -92,6 +92,16 @@
     }
 }
 
+/* Flutuar devagar (movimento contínuo) */
+@keyframes floatSoft {
+    0%, 100% {
+        transform: translate3d(0, 0, 0);
+    }
+    50% {
+        transform: translate3d(0, -8px, 0);
+    }
+}
+
 /* Rotate contínuo leve */
 @keyframes rotateLight {
     from {
@@ -122,25 +132,26 @@
     }
 }
 
-/* Classes de animação */
+/* Classes de animação — "both" mantém o estado inicial durante o delay,
+   para que a cascata (delay-*) comece invisível em vez de saltar. */
 .animate-fadeIn {
-    animation: fadeIn 0.6s ease-in;
+    animation: fadeIn 0.6s ease-in both;
 }
 
 .animate-slideInLeft {
-    animation: slideInLeft 0.6s ease-out;
+    animation: slideInLeft 0.6s ease-out both;
 }
 
 .animate-slideInDown {
-    animation: slideInDown 0.5s ease-out;
+    animation: slideInDown 0.5s ease-out both;
 }
 
 .animate-slideInRight {
-    animation: slideInRight 0.6s ease-out;
+    animation: slideInRight 0.6s ease-out both;
 }
 
 .animate-scaleUp {
-    animation: scaleUp 0.5s ease-out;
+    animation: scaleUp 0.5s ease-out both;
 }
 
 .animate-pulse-custom {
@@ -153,6 +164,11 @@
 
 .animate-bounce-custom {
     animation: bounce 2s ease-in-out infinite;
+}
+
+.animate-float {
+    animation: floatSoft 7s ease-in-out infinite;
+    will-change: transform;
 }
 
 .animate-spinSlow {
@@ -172,3 +188,29 @@
 .delay-400 { animation-delay: 0.4s; }
 .delay-500 { animation-delay: 0.5s; }
 .delay-600 { animation-delay: 0.6s; }
+
+/* Movimento é decoração: quem pediu menos animação no sistema fica sem ela */
+@media (prefers-reduced-motion: reduce) {
+    .animate-fadeIn,
+    .animate-slideInLeft,
+    .animate-slideInDown,
+    .animate-slideInRight,
+    .animate-scaleUp,
+    .animate-pulse-custom,
+    .animate-glow,
+    .animate-bounce-custom,
+    .animate-spinSlow,
+    .animate-shimmer,
+    .animate-float {
+        animation: none !important;
+    }
+
+    .delay-100,
+    .delay-200,
+    .delay-300,
+    .delay-400,
+    .delay-500,
+    .delay-600 {
+        animation-delay: 0s !important;
+    }
+}
