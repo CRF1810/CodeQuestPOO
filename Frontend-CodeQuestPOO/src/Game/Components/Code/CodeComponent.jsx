@@ -63,7 +63,7 @@ export default function CodeComponent({
         `}
       >
 
-        <div className="mb-4">
+        <div className="flex flex-col gap-8">
           <LevelInfoBar />
         </div>
 
