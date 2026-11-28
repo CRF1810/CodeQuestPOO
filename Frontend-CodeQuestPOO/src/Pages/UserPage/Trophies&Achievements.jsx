@@ -22,6 +22,11 @@ import {
 import DashBoardHeader from "../../Components/Header/HeaderDashBoard";
 import loadingVideo from "../../Assets/Loading/loading.webm";
 
+const GOLD = "#c4a878";
+const GOLD_BRIGHT = "#e9d3a4";
+const GOLD_BORDER = "rgba(196, 168, 120, 0.28)";
+const PANEL_BG = "linear-gradient(180deg, rgba(14, 28, 22, 0.92) 0%, rgba(6, 14, 11, 0.96) 100%)";
+
 const CATEGORIES = [
     { id: "all", label: "Todas", icon: Award },
     { id: "progress", label: "Progresso", icon: Target },
@@ -31,20 +36,20 @@ const CATEGORIES = [
 ];
 
 const ACHIEVEMENTS_DATA = [
-    { id: 1, title: "Primeira Vitória", desc: "Conclui o teu primeiro desafio", icon: Trophy, xp: 100, done: 1, total: 1, color: "#eab308", cat: "progress" },
-    { id: 2, title: "Início Dedicado", desc: "Conclui 10 desafios", icon: Target, xp: 400, done: 7, total: 10, color: "#a855f7", cat: "progress" },
-    { id: 3, title: "Lenda Viva", desc: "Conclui 10 desafios de nível lendário", icon: Crown, xp: 600, done: 5, total: 10, color: "#eab308", cat: "special" },
-    { id: 4, title: "Mestre dos Desafios", desc: "Conclui 90 desafios no total", icon: Medal, xp: 200, done: 49, total: 90, color: "#22d3ee", cat: "progress" },
-    { id: 5, title: "Fora da Zona", desc: "Conclui 15 desafios", icon: Star, xp: 500, done: 3, total: 15, color: "#22d3ee", cat: "special" },
-    { id: 6, title: "Perfeccionista", desc: "Conclui 10 desafios sem falhas", icon: ShieldCheck, xp: 300, done: 10, total: 10, color: "#ec4899", cat: "perf" },
-    { id: 7, title: "Código Impecável", desc: "Conclui 10 desafios sem erros de sintaxe", icon: Gem, xp: 250, done: 7, total: 10, color: "#a855f7", cat: "perf" },
-    { id: 8, title: "Sequência de 3 dias", desc: "Pratica 3 dias seguidos", icon: Flame, xp: 150, done: 3, total: 3, color: "#f97316", cat: "streak" },
-    { id: 9, title: "Sequência de 30 dias", desc: "Pratica 30 dias seguidos", icon: Flame, xp: 500, done: 30, total: 30, color: "#22d3ee", cat: "streak" },
-    { id: 10, title: "Maratonista", desc: "Conclui 10 sessões de estudo", icon: Zap, xp: 300, done: 3, total: 10, color: "#6366f1", cat: "progress" },
-    { id: 11, title: "Programador Persistente", desc: "Conclui 50 desafios", icon: Code2, xp: 400, done: 34, total: 50, color: "#eab308", cat: "progress" },
-    { id: 12, title: "Mestre da Floresta", desc: "Conclui 70% do mapa Floresta dos Algoritmos", icon: Leaf, xp: 1000, done: 10, total: 10, color: "#22c55e", cat: "special" },
-    { id: 13, title: "Sequência de 7 dias", desc: "Pratica 7 dias seguidos", icon: Flame, xp: 200, done: 3, total: 7, color: "#f97316", cat: "streak" },
-    { id: 14, title: "Boss Hunter", desc: "Derrota 10 chefes do jogo", icon: Swords, xp: 450, done: 1, total: 10, color: "#ef4444", cat: "special" },
+    { id: 1, title: "Primeira Vitória", desc: "Conclui o teu primeiro desafio", icon: Trophy, xp: 100, done: 1, total: 1, color: "#e0b64a", cat: "progress" },
+    { id: 2, title: "Início Dedicado", desc: "Conclui 10 desafios", icon: Target, xp: 400, done: 7, total: 10, color: "#a98bd4", cat: "progress" },
+    { id: 3, title: "Lenda Viva", desc: "Conclui 10 desafios de nível lendário", icon: Crown, xp: 600, done: 5, total: 10, color: "#e0b64a", cat: "special" },
+    { id: 4, title: "Mestre dos Desafios", desc: "Conclui 90 desafios no total", icon: Medal, xp: 200, done: 49, total: 90, color: "#7ec8d8", cat: "progress" },
+    { id: 5, title: "Fora da Zona", desc: "Conclui 15 desafios", icon: Star, xp: 500, done: 3, total: 15, color: "#7ec8d8", cat: "special" },
+    { id: 6, title: "Perfeccionista", desc: "Conclui 10 desafios sem falhas", icon: ShieldCheck, xp: 300, done: 10, total: 10, color: "#dd82a8", cat: "perf" },
+    { id: 7, title: "Código Impecável", desc: "Conclui 10 desafios sem erros de sintaxe", icon: Gem, xp: 250, done: 7, total: 10, color: "#a98bd4", cat: "perf" },
+    { id: 8, title: "Sequência de 3 dias", desc: "Pratica 3 dias seguidos", icon: Flame, xp: 150, done: 3, total: 3, color: "#e08a4a", cat: "streak" },
+    { id: 9, title: "Sequência de 30 dias", desc: "Pratica 30 dias seguidos", icon: Flame, xp: 500, done: 30, total: 30, color: "#e08a4a", cat: "streak" },
+    { id: 10, title: "Maratonista", desc: "Conclui 10 sessões de estudo", icon: Zap, xp: 300, done: 3, total: 10, color: "#8f9bd4", cat: "progress" },
+    { id: 11, title: "Programador Persistente", desc: "Conclui 50 desafios", icon: Code2, xp: 400, done: 34, total: 50, color: "#e0b64a", cat: "progress" },
+    { id: 12, title: "Mestre da Floresta", desc: "Conclui 70% do mapa Floresta dos Algoritmos", icon: Leaf, xp: 1000, done: 10, total: 10, color: "#8fc46a", cat: "special" },
+    { id: 13, title: "Sequência de 7 dias", desc: "Pratica 7 dias seguidos", icon: Flame, xp: 200, done: 3, total: 7, color: "#e08a4a", cat: "streak" },
+    { id: 14, title: "Boss Hunter", desc: "Derrota 10 chefes do jogo", icon: Swords, xp: 450, done: 1, total: 10, color: "#d97070", cat: "special" },
 ];
 
 // Percentagem e estado de conclusão são sempre derivados do progresso real,
@@ -57,75 +62,123 @@ const ACHIEVEMENTS = ACHIEVEMENTS_DATA.map((a) => {
     return { ...a, done, pct, completed: pct >= 100 };
 });
 
-function SummaryCard({ icon: Icon, label, value, color }) {
+function MedalIcon({ icon: Icon, color, completed, size = 60 }) {
     return (
-        <div className="flex items-center gap-3 rounded-2xl border border-neutral-800 bg-neutral-900/50 px-4 py-3">
+        <span
+            className="relative flex shrink-0 items-center justify-center rounded-full transition-all duration-300"
+            style={{
+                width: size,
+                height: size,
+                background: completed
+                    ? `radial-gradient(circle at 32% 26%, ${color}66 0%, #132018 55%, #070f0b 100%)`
+                    : "radial-gradient(circle at 32% 26%, #26332c 0%, #101a15 60%, #070f0b 100%)",
+                border: `2px solid ${completed ? color : "rgba(196, 168, 120, 0.22)"}`,
+                boxShadow: completed
+                    ? `0 0 0 3px rgba(0,0,0,0.45), 0 0 20px ${color}55, inset 0 0 14px ${color}33`
+                    : "0 0 0 3px rgba(0,0,0,0.4), inset 0 2px 10px rgba(0,0,0,0.7)",
+                color: completed ? color : "rgba(196, 168, 120, 0.5)",
+            }}
+        >
+            <Icon size={Math.round(size * 0.42)} strokeWidth={1.6} />
+
+            {completed && (
+                <span
+                    className="absolute -bottom-1 -right-1 flex h-5 w-5 items-center justify-center rounded-full border-2 border-[#0a1410] text-black"
+                    style={{ background: color }}
+                >
+                    <Check size={11} strokeWidth={3} />
+                </span>
+            )}
+        </span>
+    );
+}
+
+function RuneStat({ icon: Icon, label, value, color }) {
+    return (
+        <div
+            className="flex items-center gap-3 rounded-2xl px-4 py-3"
+            style={{
+                background: "linear-gradient(180deg, rgba(20, 36, 28, 0.85) 0%, rgba(8, 16, 12, 0.95) 100%)",
+                border: `1px solid ${GOLD_BORDER}`,
+                boxShadow: "inset 0 1px 0 rgba(255,255,255,0.04)",
+            }}
+        >
             <span
-                className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl border"
-                style={{ borderColor: `${color}33`, background: `${color}14`, color }}
+                className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full"
+                style={{
+                    background: `radial-gradient(circle at 35% 30%, ${color}44, rgba(0,0,0,0.45) 75%)`,
+                    border: `1px solid ${color}55`,
+                    color,
+                }}
             >
-                <Icon size={18} />
+                <Icon size={17} strokeWidth={1.8} />
             </span>
             <div className="min-w-0">
-                <p className="text-[10px] font-semibold uppercase tracking-widest text-neutral-500">{label}</p>
-                <p className="text-lg font-bold leading-tight text-white">{value}</p>
+                <p className="text-[10px] font-bold uppercase tracking-[0.18em] text-[#c4a878]/60">{label}</p>
+                <p className="text-lg font-bold leading-tight text-[#f3ead6]">{value}</p>
             </div>
         </div>
     );
 }
 
 function AchievementCard({ a, onOpen }) {
-    const Icon = a.icon;
-
     return (
         <button
             type="button"
             onClick={() => onOpen(a)}
-            className="flex h-full w-full flex-col gap-4 rounded-2xl border border-neutral-800 bg-neutral-900/50 p-5 text-left transition-colors hover:border-neutral-700 hover:bg-neutral-900 focus:outline-none focus-visible:ring-2 focus-visible:ring-cyan-400/60"
+            className="group relative flex h-full w-full flex-col gap-4 overflow-hidden rounded-2xl p-5 text-left transition-all duration-200 hover:-translate-y-0.5 focus:outline-none focus-visible:ring-2 focus-visible:ring-[#c4a878]/70"
+            style={{
+                background: PANEL_BG,
+                border: `1px solid ${a.completed ? "rgba(196, 168, 120, 0.42)" : "rgba(255, 255, 255, 0.07)"}`,
+                boxShadow: a.completed
+                    ? "inset 0 1px 0 rgba(255,255,255,0.06), 0 8px 24px -18px rgba(196,168,120,0.9)"
+                    : "inset 0 1px 0 rgba(255,255,255,0.03)",
+            }}
         >
-            <div className="flex items-start gap-4">
-                <span className="relative shrink-0">
-                    <span
-                        className="flex h-12 w-12 items-center justify-center rounded-xl border"
-                        style={{ borderColor: `${a.color}33`, background: `${a.color}14`, color: a.color }}
-                    >
-                        <Icon size={22} />
-                    </span>
-                    {a.completed && (
-                        <span
-                            className="absolute -bottom-1 -right-1 flex h-5 w-5 items-center justify-center rounded-full border-2 border-neutral-900 text-black"
-                            style={{ background: a.color }}
-                        >
-                            <Check size={11} strokeWidth={3} />
-                        </span>
-                    )}
-                </span>
+            <span
+                className="pointer-events-none absolute -right-8 -top-8 h-24 w-24 rounded-full opacity-25"
+                style={{ background: `radial-gradient(circle, ${a.color}, transparent 70%)` }}
+            />
+
+            <div className="relative flex items-start gap-4">
+                <MedalIcon icon={a.icon} color={a.color} completed={a.completed} />
 
                 <div className="min-w-0 flex-1">
                     <div className="flex items-start justify-between gap-2">
-                        <h3 className="truncate text-sm font-bold text-white">{a.title}</h3>
+                        <h3 className="truncate text-[15px] font-bold leading-tight text-[#f3ead6]">{a.title}</h3>
                         <span
-                            className="shrink-0 rounded-full border px-2 py-0.5 text-[10px] font-bold"
-                            style={{ borderColor: `${a.color}33`, background: `${a.color}12`, color: a.color }}
+                            className="shrink-0 rounded-full px-2 py-0.5 text-[10px] font-bold"
+                            style={{
+                                background: "rgba(196, 168, 120, 0.12)",
+                                border: `1px solid ${GOLD_BORDER}`,
+                                color: GOLD_BRIGHT,
+                            }}
                         >
-                            +{a.xp} XP
+                            {a.xp} XP
                         </span>
                     </div>
                     <p className="mt-1 line-clamp-2 text-xs leading-relaxed text-neutral-400">{a.desc}</p>
                 </div>
             </div>
 
-            <div className="mt-auto">
-                <div className="mb-1.5 flex items-center justify-between text-[10px] font-semibold uppercase tracking-wider">
-                    <span className={a.completed ? "text-emerald-400" : "text-neutral-500"}>
+            <div className="relative mt-auto">
+                <div className="mb-1.5 flex items-center justify-between text-[10px] font-bold uppercase tracking-[0.14em]">
+                    <span style={{ color: a.completed ? GOLD_BRIGHT : "rgba(196, 168, 120, 0.45)" }}>
                         {a.completed ? "Conquistado" : "Em progresso"}
                     </span>
                     <span className="text-neutral-500">{a.done}/{a.total}</span>
                 </div>
-                <div className="h-1.5 overflow-hidden rounded-full bg-white/10">
+                <div
+                    className="h-2 overflow-hidden rounded-full"
+                    style={{ background: "rgba(0,0,0,0.6)", boxShadow: "inset 0 1px 3px rgba(0,0,0,0.7)" }}
+                >
                     <div
                         className="h-full rounded-full transition-[width] duration-500"
-                        style={{ width: `${a.pct}%`, background: a.color }}
+                        style={{
+                            width: `${a.pct}%`,
+                            background: `linear-gradient(90deg, ${a.color}88, ${a.color})`,
+                            boxShadow: `0 0 10px ${a.color}77`,
+                        }}
                     />
                 </div>
             </div>
@@ -147,11 +200,9 @@ function AchievementModal({ a, onClose }) {
 
     if (!a) return null;
 
-    const Icon = a.icon;
-
     return (
         <div
-            className="fixed inset-0 z-50 flex items-center justify-center bg-black/70 p-4 backdrop-blur-sm"
+            className="fixed inset-0 z-50 flex items-center justify-center bg-black/75 p-4 backdrop-blur-sm"
             onClick={onClose}
             role="presentation"
         >
@@ -160,54 +211,73 @@ function AchievementModal({ a, onClose }) {
                 aria-modal="true"
                 aria-label={a.title}
                 onClick={(event) => event.stopPropagation()}
-                className="relative w-full max-w-sm rounded-2xl border border-neutral-800 bg-neutral-950 p-6 shadow-2xl shadow-black/60"
+                className="relative w-full max-w-sm overflow-hidden rounded-3xl p-7"
+                style={{
+                    background: PANEL_BG,
+                    border: `2px solid ${GOLD_BORDER}`,
+                    boxShadow: "0 24px 60px -20px rgba(0,0,0,0.9), inset 0 1px 0 rgba(255,255,255,0.06)",
+                }}
             >
+                <span
+                    className="pointer-events-none absolute -top-16 left-1/2 h-40 w-40 -translate-x-1/2 rounded-full opacity-25"
+                    style={{ background: `radial-gradient(circle, ${a.color}, transparent 70%)` }}
+                />
+
                 <button
                     type="button"
                     onClick={onClose}
                     aria-label="Fechar"
-                    className="absolute right-3 top-3 rounded-lg p-1.5 text-neutral-500 transition-colors hover:bg-white/5 hover:text-white"
+                    className="absolute right-3 top-3 rounded-lg p-1.5 text-[#c4a878]/60 transition-colors hover:bg-white/5 hover:text-[#f3ead6]"
                 >
                     <X size={18} />
                 </button>
 
-                <div className="flex items-center gap-4 pr-8">
+                <div className="relative flex flex-col items-center text-center">
+                    <MedalIcon icon={a.icon} color={a.color} completed={a.completed} size={84} />
+
+                    <h2 className="mt-4 text-xl leading-tight text-[#f3ead6]">{a.title}</h2>
+
                     <span
-                        className="flex h-14 w-14 shrink-0 items-center justify-center rounded-2xl border"
-                        style={{ borderColor: `${a.color}33`, background: `${a.color}14`, color: a.color }}
+                        className="mt-2 rounded-full px-3 py-0.5 text-[10px] font-bold uppercase tracking-[0.18em]"
+                        style={{
+                            background: "rgba(196, 168, 120, 0.12)",
+                            border: `1px solid ${GOLD_BORDER}`,
+                            color: a.completed ? GOLD_BRIGHT : "rgba(196, 168, 120, 0.6)",
+                        }}
                     >
-                        <Icon size={26} />
+                        {a.completed ? "Conquistado" : "Em progresso"}
                     </span>
-                    <div className="min-w-0">
-                        <h2 className="truncate text-lg font-bold text-white">{a.title}</h2>
-                        <span
-                            className="mt-1 inline-block rounded-full px-2 py-0.5 text-[10px] font-bold uppercase tracking-wider"
-                            style={{ background: `${a.color}14`, color: a.color }}
-                        >
-                            {a.completed ? "Conquistado" : "Em progresso"}
-                        </span>
-                    </div>
+
+                    <p className="mt-4 text-sm leading-relaxed text-neutral-400">{a.desc}</p>
                 </div>
 
-                <p className="mt-4 text-sm leading-relaxed text-neutral-400">{a.desc}</p>
-
-                <div className="mt-5">
-                    <div className="mb-1.5 flex items-center justify-between text-[11px] font-semibold uppercase tracking-wider text-neutral-500">
+                <div className="mt-6">
+                    <div className="mb-1.5 flex items-center justify-between text-[11px] font-bold uppercase tracking-[0.14em] text-[#c4a878]/60">
                         <span>Progresso</span>
                         <span>{a.done}/{a.total} · {a.pct}%</span>
                     </div>
-                    <div className="h-2 overflow-hidden rounded-full bg-white/10">
+                    <div
+                        className="h-2.5 overflow-hidden rounded-full"
+                        style={{ background: "rgba(0,0,0,0.6)", boxShadow: "inset 0 1px 3px rgba(0,0,0,0.7)" }}
+                    >
                         <div
                             className="h-full rounded-full transition-[width] duration-500"
-                            style={{ width: `${a.pct}%`, background: a.color }}
+                            style={{
+                                width: `${a.pct}%`,
+                                background: `linear-gradient(90deg, ${a.color}88, ${a.color})`,
+                                boxShadow: `0 0 10px ${a.color}77`,
+                            }}
                         />
                     </div>
                 </div>
 
-                <div className="mt-5 flex items-center justify-between rounded-xl border border-white/5 bg-white/[0.03] px-4 py-3">
-                    <span className="text-[11px] font-semibold uppercase tracking-wider text-neutral-500">Recompensa</span>
-                    <span className="flex items-center gap-1.5 text-sm font-bold" style={{ color: a.color }}>
-                        <Star size={14} /> +{a.xp.toLocaleString("pt-PT")} XP
+                <div
+                    className="mt-5 flex items-center justify-between rounded-xl px-4 py-3"
+                    style={{ background: "rgba(0,0,0,0.28)", border: `1px solid ${GOLD_BORDER}` }}
+                >
+                    <span className="text-[11px] font-bold uppercase tracking-[0.14em] text-[#c4a878]/60">Recompensa</span>
+                    <span className="flex items-center gap-1.5 text-sm font-bold" style={{ color: GOLD_BRIGHT }}>
+                        <Star size={14} /> {a.xp.toLocaleString("pt-PT")} XP
                     </span>
                 </div>
             </div>
@@ -308,16 +378,24 @@ export default function Trophies() {
             <>
                 <DashBoardHeader user={user} layout="sidebar" />
 
-                <main className="ml-20 flex min-h-screen items-center justify-center bg-neutral-950 px-4 md:ml-64">
-                    <div className="w-full max-w-sm rounded-2xl border border-neutral-800 bg-neutral-900/50 p-6 text-center">
-                        <span className="mx-auto flex h-12 w-12 items-center justify-center rounded-xl border border-red-500/30 bg-red-500/10 text-red-400">
-                            <Trophy size={22} />
+                <main className="ml-20 flex min-h-screen items-center justify-center bg-[#07100c] px-4 md:ml-64">
+                    <div
+                        className="w-full max-w-sm rounded-2xl p-6 text-center"
+                        style={{ background: PANEL_BG, border: `1px solid ${GOLD_BORDER}` }}
+                    >
+                        <span className="mx-auto flex h-12 w-12 items-center justify-center rounded-full border border-[#d97070]/40 bg-[#d97070]/10 text-[#d97070]">
+                            <Trophy size={22} strokeWidth={1.6} />
                         </span>
                         <p className="mt-4 text-sm text-neutral-300">{erro}</p>
                         <button
                             type="button"
                             onClick={() => navigate("/Login")}
-                            className="mt-5 inline-flex items-center gap-1.5 rounded-xl border border-cyan-500/30 bg-cyan-500/10 px-4 py-2 text-xs font-bold text-cyan-300 transition-colors hover:bg-cyan-500/20"
+                            className="mt-5 inline-flex items-center gap-1.5 rounded-xl px-4 py-2 text-xs font-bold uppercase tracking-wider transition-colors hover:brightness-110"
+                            style={{
+                                background: "rgba(196, 168, 120, 0.14)",
+                                border: `1px solid ${GOLD_BORDER}`,
+                                color: GOLD_BRIGHT,
+                            }}
                         >
                             Iniciar sessão <ArrowRight size={14} />
                         </button>
@@ -331,37 +409,89 @@ export default function Trophies() {
         <>
             <DashBoardHeader user={user} layout="sidebar" />
 
-            <main className="min-h-screen bg-neutral-950 text-neutral-100 md:ml-64">
-                <div className="ml-20 w-full max-w-6xl px-4 py-8 md:ml-0 md:px-8">
+            <main className="relative min-h-screen pb-16 text-neutral-100 md:ml-64" style={{ background: "#07100c" }}>
+                <style>{`
+                    @keyframes trophyEmblem {
+                        0%, 100% { box-shadow: 0 0 0 3px rgba(0,0,0,0.5), 0 0 18px rgba(196,168,120,0.28); }
+                        50%      { box-shadow: 0 0 0 3px rgba(0,0,0,0.5), 0 0 30px rgba(196,168,120,0.55); }
+                    }
+                    .trophy-emblem { animation: trophyEmblem 4s ease-in-out infinite; }
+                `}</style>
 
-                    <header className="flex flex-col gap-4 border-b border-neutral-800 pb-6 sm:flex-row sm:items-center sm:justify-between">
-                        <div className="flex items-center gap-3">
-                            <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl border border-amber-500/30 bg-amber-500/10 text-amber-400">
-                                <Award size={22} />
-                            </span>
-                            <div className="min-w-0">
-                                <h1 className="text-2xl font-bold tracking-tight text-white">
-                                    Troféus &amp; Conquistas
-                                </h1>
-                                <p className="truncate text-xs text-neutral-500">
-                                    {user?.nome ? `Progresso de ${user.nome}` : "O teu progresso nesta jornada"}
-                                </p>
+                {/* textura de fundo */}
+                <div
+                    className="pointer-events-none absolute inset-0"
+                    style={{
+                        backgroundImage:
+                            "radial-gradient(circle at 15% 0%, rgba(196,168,120,0.10), transparent 45%), radial-gradient(circle at 85% 10%, rgba(143,196,106,0.07), transparent 40%), radial-gradient(rgba(255,255,255,0.035) 1px, transparent 1px)",
+                        backgroundSize: "auto, auto, 26px 26px",
+                    }}
+                />
+
+                <div className="relative ml-20 w-full max-w-6xl px-4 py-8 md:ml-0 md:px-8">
+
+                    {/* CABEÇALHO / SALÃO */}
+                    <header
+                        className="relative overflow-hidden rounded-3xl p-6"
+                        style={{
+                            background: "linear-gradient(160deg, rgba(24, 44, 33, 0.95) 0%, rgba(7, 16, 12, 0.98) 100%)",
+                            border: `1px solid ${GOLD_BORDER}`,
+                            boxShadow: "inset 0 1px 0 rgba(255,255,255,0.06), 0 20px 40px -30px #000",
+                        }}
+                    >
+                        <span
+                            className="pointer-events-none absolute -right-16 -top-20 h-56 w-56 rounded-full opacity-20"
+                            style={{ background: "radial-gradient(circle, #c4a878, transparent 70%)" }}
+                        />
+
+                        <div className="relative flex flex-wrap items-center justify-between gap-5">
+                            <div className="flex items-center gap-4">
+                                <span
+                                    className="trophy-emblem flex h-16 w-16 shrink-0 items-center justify-center rounded-full"
+                                    style={{
+                                        background: "radial-gradient(circle at 32% 26%, #c4a87866 0%, #182418 58%, #08110d 100%)",
+                                        border: "2px solid #c4a878",
+                                        color: GOLD_BRIGHT,
+                                    }}
+                                >
+                                    <Trophy size={30} strokeWidth={1.5} />
+                                </span>
+
+                                <div className="min-w-0">
+                                    <p className="text-[10px] font-bold uppercase tracking-[0.32em] text-[#c4a878]/70">
+                                        Salão dos troféus
+                                    </p>
+                                    <h1 className="mt-0.5 text-2xl leading-tight text-[#f3ead6] md:text-3xl">
+                                        Troféus &amp; Conquistas
+                                    </h1>
+                                    <p className="truncate text-xs text-neutral-400">
+                                        {user?.nome ? `Jogador: ${user.nome}` : "O teu progresso nesta jornada"}
+                                    </p>
+                                </div>
                             </div>
-                        </div>
 
-                        <div className="flex items-center gap-2 rounded-xl border border-neutral-800 bg-neutral-900/60 px-3 py-2 text-xs text-neutral-400">
-                            <Trophy size={14} className="text-amber-400" />
-                            <span>
-                                <strong className="text-white">{stats.completed}</strong> de {stats.total} conquistadas
-                            </span>
+                            <div
+                                className="flex items-center gap-3 rounded-2xl px-4 py-2.5"
+                                style={{ background: "rgba(0,0,0,0.35)", border: `1px solid ${GOLD_BORDER}` }}
+                            >
+                                <Star size={16} style={{ color: GOLD_BRIGHT }} />
+                                <div>
+                                    <p className="text-[9px] font-bold uppercase tracking-[0.18em] text-[#c4a878]/60">
+                                        Medalhas
+                                    </p>
+                                    <p className="text-sm font-bold leading-tight text-[#f3ead6]">
+                                        {stats.completed} <span className="text-neutral-500">/ {stats.total}</span>
+                                    </p>
+                                </div>
+                            </div>
                         </div>
                     </header>
 
-                    <div className="mt-6 grid grid-cols-2 gap-3 lg:grid-cols-4">
-                        <SummaryCard icon={Trophy} label="Troféus" value={stats.total} color="#eab308" />
-                        <SummaryCard icon={Check} label="Conquistados" value={stats.completed} color="#22c55e" />
-                        <SummaryCard icon={Target} label="Em progresso" value={stats.inProgress} color="#22d3ee" />
-                        <SummaryCard icon={Star} label="XP ganho" value={stats.xp.toLocaleString("pt-PT")} color="#a855f7" />
+                    <div className="mt-5 grid grid-cols-2 gap-3 lg:grid-cols-4">
+                        <RuneStat icon={Trophy} label="Troféus" value={stats.total} color={GOLD} />
+                        <RuneStat icon={Check} label="Conquistados" value={stats.completed} color="#8fc46a" />
+                        <RuneStat icon={Target} label="Em progresso" value={stats.inProgress} color="#7ec8d8" />
+                        <RuneStat icon={Star} label="XP ganho" value={stats.xp.toLocaleString("pt-PT")} color={GOLD_BRIGHT} />
                     </div>
 
                     <nav className="mt-6 flex flex-wrap gap-2" aria-label="Filtrar conquistas por categoria">
@@ -375,18 +505,28 @@ export default function Trophies() {
                                     type="button"
                                     aria-pressed={active}
                                     onClick={() => setCat(c.id)}
-                                    className={`flex items-center gap-2 rounded-xl border px-3 py-2 text-xs font-semibold transition-colors ${
-                                        active
-                                            ? "border-cyan-500/40 bg-cyan-500/10 text-cyan-300"
-                                            : "border-neutral-800 bg-neutral-900/50 text-neutral-400 hover:border-neutral-700 hover:text-neutral-200"
-                                    }`}
+                                    className="flex items-center gap-2 rounded-xl px-3 py-2 text-[11px] font-bold uppercase tracking-wider transition-all duration-150"
+                                    style={active
+                                        ? {
+                                            background: "linear-gradient(180deg, rgba(196,168,120,0.24) 0%, rgba(196,168,120,0.08) 100%)",
+                                            border: `1px solid rgba(196, 168, 120, 0.6)`,
+                                            color: GOLD_BRIGHT,
+                                            boxShadow: "0 0 14px rgba(196,168,120,0.2)",
+                                        }
+                                        : {
+                                            background: "rgba(10, 20, 16, 0.75)",
+                                            border: "1px solid rgba(255,255,255,0.07)",
+                                            color: "rgba(196, 168, 120, 0.6)",
+                                        }}
                                 >
-                                    <Icon size={14} />
+                                    <Icon size={14} strokeWidth={1.8} />
                                     {c.label}
                                     <span
-                                        className={`rounded-md px-1.5 py-0.5 text-[10px] ${
-                                            active ? "bg-cyan-500/15 text-cyan-200" : "bg-white/5 text-neutral-500"
-                                        }`}
+                                        className="rounded-md px-1.5 py-0.5 text-[10px]"
+                                        style={{
+                                            background: active ? "rgba(196,168,120,0.2)" : "rgba(255,255,255,0.05)",
+                                            color: active ? GOLD_BRIGHT : "rgba(255,255,255,0.35)",
+                                        }}
                                     >
                                         {counts[c.id]}
                                     </span>
@@ -402,12 +542,16 @@ export default function Trophies() {
                     </div>
 
                     {list.length === 0 && (
-                        <div className="mt-5 rounded-2xl border border-dashed border-neutral-800 bg-neutral-900/30 px-6 py-12 text-center">
+                        <div
+                            className="mt-5 rounded-2xl px-6 py-12 text-center"
+                            style={{ background: "rgba(6, 14, 11, 0.6)", border: `1px dashed ${GOLD_BORDER}` }}
+                        >
                             <p className="text-sm text-neutral-400">Ainda não há conquistas nesta categoria.</p>
                             <button
                                 type="button"
                                 onClick={() => navigate("/Maps")}
-                                className="mt-3 inline-flex items-center gap-1.5 text-xs font-semibold text-cyan-300 transition-colors hover:text-cyan-200"
+                                className="mt-3 inline-flex items-center gap-1.5 text-xs font-bold uppercase tracking-wider transition-colors hover:brightness-110"
+                                style={{ color: GOLD_BRIGHT }}
                             >
                                 Explora os mapas e começa esta jornada <ArrowRight size={14} />
                             </button>
