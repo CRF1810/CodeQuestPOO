@@ -1,4 +1,4 @@
-import { useState, useEffect } from "react";
+import { useState, useEffect, useRef } from "react";
 
 import { getProgresso } from "../../Services/users/userStatsService";
 
@@ -35,6 +35,10 @@ const ILHAS = [
 
 const ROTA_FLORESTA_VILA = "M 18.5 34 C 29 45, 38 57, 52 57";
 const ROTA_VILA_CASTELO = "M 52 57 C 66 57, 77 38, 86 24";
+
+// Dimensões reais do MapasMundo.jpg, usadas para a imagem cobrir a área toda.
+const LARGURA_MUNDO = 5504;
+const ALTURA_MUNDO = 3072;
 
 
 
@@ -158,7 +162,7 @@ function MapIlha({ mapaData, imgSrc, route, navigate, onBlockedClick, left, top 
                 }`}
             >
                 <div
-                    className={`relative w-[126px] origin-center transition-transform duration-300 ease-out sm:w-[148px] lg:w-[168px] ${
+                    className={`relative w-[132px] origin-center transition-transform duration-300 ease-out sm:w-[176px] lg:w-[208px] ${
                         locked ? "" : "group-hover:scale-[1.075]"
                     }`}
                 >
@@ -191,7 +195,7 @@ function MapIlha({ mapaData, imgSrc, route, navigate, onBlockedClick, left, top 
                     <div className="mt-1.5 flex flex-col gap-1 px-0.5">
                         <div className="flex items-center justify-between gap-1.5">
                             <span
-                                className={`truncate text-[10px] font-black uppercase leading-tight tracking-[0.1em] [text-shadow:0_1px_4px_rgba(0,0,0,0.95)] sm:text-[11px] ${
+                                className={`truncate text-[10px] font-black uppercase leading-tight tracking-[0.1em] [text-shadow:0_1px_4px_rgba(0,0,0,0.95)] sm:text-xs ${
                                     locked ? "text-neutral-300" : "text-white"
                                 }`}
                             >
@@ -232,6 +236,46 @@ export default function Maps() {
     const navigate = useNavigate();
 
     const semMentor = !user?.mentor_id && user?.mentor === null;
+
+    // Área disponível ao lado da sidebar. A imagem do mundo é escalada para a
+    // cobrir por inteiro (comportamento cover) e as ilhas vivem dentro dessa
+    // caixa, por isso continuam sempre alinhadas com a arte.
+    const areaMapaRef = useRef(null);
+    const [areaMapa, setAreaMapa] = useState({ w: 0, h: 0 });
+
+    useEffect(() => {
+
+        const el = areaMapaRef.current;
+
+        if (!el) return;
+
+        const medir = () => {
+
+            const { width, height } = el.getBoundingClientRect();
+
+            setAreaMapa((atual) => (
+                atual.w === width && atual.h === height ? atual : { w: width, h: height }
+            ));
+
+        };
+
+        medir();
+
+        const observer = new ResizeObserver(medir);
+
+        observer.observe(el);
+
+        window.addEventListener("resize", medir);
+
+        return () => {
+
+            observer.disconnect();
+
+            window.removeEventListener("resize", medir);
+
+        };
+
+    }, [loading]);
 
     useEffect(() => {
 
@@ -369,11 +413,15 @@ export default function Maps() {
 
     const mapas = [mapa1, mapa2, mapa3];
 
+    const escalaMapa = areaMapa.w && areaMapa.h
+        ? Math.max(areaMapa.w / LARGURA_MUNDO, areaMapa.h / ALTURA_MUNDO)
+        : 0;
+
 
 
     return (
 
-        <div className="maps min-h-screen bg-[#08080a] flex flex-col">
+        <div className="maps flex h-screen flex-col overflow-hidden bg-[#08080a]">
 
             <DashBoardHeader user={user} layout="sidebar" />
 
@@ -384,16 +432,25 @@ export default function Maps() {
                 />
             )}
 
-            <div className="ml-20 flex-1 flex flex-col px-4 pb-8 pt-6 md:ml-64 md:px-6">
+            <div
+                ref={areaMapaRef}
+                className="relative ml-20 min-h-0 min-w-0 flex-1 overflow-hidden md:ml-64"
+            >
 
-                <div className="mx-auto w-full max-w-[1400px]">
+                {escalaMapa > 0 && (
 
-                    <div className="relative w-full rounded-2xl border border-amber-900/40 shadow-[0_25px_60px_-20px_rgba(0,0,0,0.9)]">
+                    <div
+                        className="absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2"
+                        style={{
+                            width: LARGURA_MUNDO * escalaMapa,
+                            height: ALTURA_MUNDO * escalaMapa,
+                        }}
+                    >
 
                         <img
                             src={mundoMapa}
                             alt="Mapa do mundo: floresta, vila e castelo"
-                            className="block w-full select-none rounded-2xl"
+                            className="block h-full w-full select-none"
                             draggable={false}
                         />
 
@@ -432,7 +489,7 @@ export default function Maps() {
 
                     </div>
 
-                </div>
+                )}
 
             </div>
 
