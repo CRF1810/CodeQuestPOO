@@ -13,13 +13,28 @@ import map2 from "../../Assets/Maps/SecondMap.png";
 
 import map3 from "../../Assets/Maps/ThirdMap.png";
 
+import mundoMapa from "../../Assets/Maps/MapasMundo.jpg";
+
 import { useNavigate } from "react-router-dom";
 
-import { Lock, Swords, X } from "lucide-react";
+import { Lock, Play, Swords, X } from "lucide-react";
 
 import { getMe } from "../../Services/users/userService";
 
 import loadingVideo from "../../Assets/Loading/loading.webm";
+
+
+
+// Posição de cada ilha no mapa do mundo (percentagem da largura/altura da imagem).
+// Floresta à esquerda, vila ao centro e castelo em cima à direita.
+const ILHAS = [
+    { rota: "/FlorestaDosAlgoritmos", img: map1, left: 18.5, top: 34 },
+    { rota: "/VilaDaLogica", img: map2, left: 52, top: 57 },
+    { rota: "/CasteloDoCaos", img: map3, left: 86, top: 24 },
+];
+
+const ROTA_FLORESTA_VILA = "M 18.5 34 C 29 45, 38 57, 52 57";
+const ROTA_VILA_CASTELO = "M 52 57 C 66 57, 77 38, 86 24";
 
 
 
@@ -72,7 +87,44 @@ function SemMentorModal({ onClose, onEscolher }) {
 
 
 
-function MapCard({ mapaData, imgSrc, route, imgClass = "", navigate, onBlockedClick }) {
+function RotaMapa({ d, destino, desbloqueada }) {
+
+    const cor = desbloqueada ? "#f2c75c" : "rgba(120,120,120,0.55)";
+
+    return (
+        <>
+            <path
+                d={d}
+                fill="none"
+                stroke="rgba(0,0,0,0.55)"
+                strokeWidth={7}
+                strokeLinecap="round"
+                vectorEffect="non-scaling-stroke"
+            />
+            <path
+                d={d}
+                fill="none"
+                stroke={cor}
+                strokeWidth={3}
+                strokeLinecap="round"
+                strokeDasharray="9 9"
+                vectorEffect="non-scaling-stroke"
+            />
+            <path
+                d={`M ${destino.x} ${destino.y} l 0 0`}
+                fill="none"
+                stroke={cor}
+                strokeWidth={9}
+                strokeLinecap="round"
+                vectorEffect="non-scaling-stroke"
+            />
+        </>
+    );
+}
+
+
+
+function MapIlha({ mapaData, imgSrc, route, navigate, onBlockedClick, left, top }) {
 
     const locked = mapaData?.locked ?? true;
 
@@ -82,112 +134,89 @@ function MapCard({ mapaData, imgSrc, route, imgClass = "", navigate, onBlockedCl
 
     const nome = mapaData?.nome ?? "";
 
-
+    const entrar = () => {
+        if (locked) return;
+        if (onBlockedClick) onBlockedClick();
+        else navigate(route);
+    };
 
     return (
-
-        <div className="flex flex-col items-center gap-2">
-
-            <div className="relative">
-
-                <img
-
-                    src={imgSrc}
-
-                    alt={nome}
-
-                    className={`transition-transform duration-300 ${imgClass} ${locked ? "grayscale opacity-50" : "hover:scale-105 cursor-pointer"}`}
-
-                />
-
-
-
-                {!locked && (
-
-                    <button
-
-                        className="absolute left-1/2 -translate-x-1/2 bg-green-600 text-white px-6 py-2 rounded-full hover:bg-green-700 transition-colors duration-200 animate-bounce border-2 border-black font-semibold"
-
-                        style={{ bottom: "10rem" }}
-
-                        onClick={() => onBlockedClick ? onBlockedClick() : navigate(route)}
-
-                    >
-
-                        jogar
-
-                    </button>
-
-                )}
-
-
-
-                {locked && (
-
-                    <div className="absolute inset-0 flex flex-col items-center justify-center gap-2">
-
-                        <div className="bg-black/70 rounded-2xl p-4 flex flex-col items-center gap-1 border border-gray-700">
-
-                            <Lock size={36} className="text-gray-400" />
-
-                            <span className="text-gray-400 text-xs font-semibold tracking-widest uppercase">Bloqueado</span>
-
-                        </div>
-
-                    </div>
-
-                )}
-
-            </div>
-
-
-
-            <div className="w-full flex flex-col gap-1 px-2">
-
-                <div className="flex justify-between items-center">
-
-                    <span className="text-gray-400 text-[10px] font-semibold truncate">{nome}</span>
-
-                    {locked ? (
-
-                        <span className="text-gray-600 text-[10px]">🔒</span>
-
-                    ) : done ? (
-
-                        <span className="text-[10px] font-bold text-white bg-green-600 rounded px-1.5 py-0.5">Completo</span>
-
-                    ) : (
-
-                        <span className="text-[10px] font-bold text-green-400">{pct.toFixed(0)}%</span>
-
-                    )}
-
-                </div>
-
-                <div className="h-1.5 bg-gray-800 rounded-full overflow-hidden">
-
-                    <div
-
-                        className="h-1.5 rounded-full transition-all duration-1000"
-
-                        style={{
-
-                            width: `${pct}%`,
-
-                            backgroundColor: locked ? "#4b5563" : done ? "#16a34a" : "#22c55e"
-
-                        }}
-
+        <div
+            className="absolute z-20 flex -translate-x-1/2 -translate-y-1/2 flex-col items-center gap-1.5"
+            style={{ left: `${left}%`, top: `${top}%` }}
+        >
+            <button
+                type="button"
+                onClick={entrar}
+                disabled={locked}
+                title={locked ? `${nome} — bloqueado` : `Jogar ${nome}`}
+                aria-label={locked ? `${nome} (bloqueado)` : `Jogar ${nome}`}
+                className={`group relative flex h-[76px] w-[76px] items-center justify-center rounded-full transition-transform duration-300 sm:h-[98px] sm:w-[98px] lg:h-[120px] lg:w-[120px] ${
+                    locked ? "cursor-not-allowed" : "cursor-pointer hover:scale-110"
+                }`}
+            >
+                <span
+                    className={`absolute inset-0 overflow-hidden rounded-full border-[3px] shadow-[0_10px_30px_-6px_rgba(0,0,0,0.9)] ${
+                        locked
+                            ? "border-neutral-600/70"
+                            : done
+                                ? "border-emerald-400/80"
+                                : "border-amber-300/80"
+                    }`}
+                    style={{
+                        boxShadow: locked
+                            ? "0 0 0 4px rgba(0,0,0,0.45), 0 10px 26px -8px rgba(0,0,0,0.95)"
+                            : "0 0 0 4px rgba(0,0,0,0.45), 0 0 26px -4px rgba(242,199,92,0.55)",
+                    }}
+                >
+                    <img
+                        src={imgSrc}
+                        alt={nome}
+                        className={`h-full w-full object-cover object-top transition-transform duration-500 ${
+                            locked ? "opacity-55 grayscale" : "group-hover:scale-110"
+                        }`}
                     />
+                </span>
 
+                <span
+                    className={`absolute -bottom-1 -right-1 flex h-7 w-7 items-center justify-center rounded-full border-2 sm:h-8 sm:w-8 ${
+                        locked
+                            ? "border-neutral-950 bg-neutral-800 text-neutral-400"
+                            : "border-neutral-950 bg-green-600 text-white"
+                    }`}
+                >
+                    {locked ? <Lock size={13} /> : <Play size={13} />}
+                </span>
+            </button>
+
+            <div
+                className="flex min-w-[104px] flex-col items-center gap-1 rounded-xl border px-2.5 py-1 backdrop-blur-sm sm:min-w-[132px]"
+                style={{
+                    background: "rgba(8,8,10,0.78)",
+                    borderColor: locked ? "rgba(120,120,120,0.35)" : "rgba(242,199,92,0.45)",
+                }}
+            >
+                <span className="max-w-[150px] truncate text-center text-[10px] font-bold uppercase tracking-wider text-white sm:text-[11px]">
+                    {nome}
+                </span>
+
+                <div className="flex w-full items-center gap-1.5">
+                    <div className="h-1 flex-1 overflow-hidden rounded-full bg-white/15">
+                        <div
+                            className="h-1 rounded-full transition-all duration-1000"
+                            style={{
+                                width: `${pct}%`,
+                                backgroundColor: locked ? "#525252" : done ? "#10b981" : "#eab308",
+                            }}
+                        />
+                    </div>
+                    <span className="text-[9px] font-bold tabular-nums text-neutral-300">
+                        {locked ? "🔒" : `${pct.toFixed(0)}%`}
+                    </span>
                 </div>
-
             </div>
-
         </div>
-
     );
-
 }
 
 
@@ -339,11 +368,13 @@ export default function Maps() {
 
     const mapa3 = mapasProgresso[2];
 
+    const mapas = [mapa1, mapa2, mapa3];
+
 
 
     return (
 
-        <div className="maps min-h-screen bg-black flex flex-col">
+        <div className="maps min-h-screen bg-[#08080a] flex flex-col">
 
             <DashBoardHeader user={user} layout="sidebar" />
 
@@ -356,37 +387,51 @@ export default function Maps() {
 
             <div className="ml-20 flex-1 flex flex-col px-4 pb-8 pt-6 md:ml-64 md:px-6">
 
-                <div className="flex justify-center mt-3">
+                <div className="mx-auto w-full max-w-[1400px]">
 
-                    {mapa1 && (
+                    <div className="relative w-full overflow-hidden rounded-2xl border border-amber-900/40 shadow-[0_25px_60px_-20px_rgba(0,0,0,0.9)]">
 
-                        <MapCard mapaData={mapa1} imgSrc={map1} route="/FlorestaDosAlgoritmos" imgClass="w-100 h-145" navigate={navigate}
-                            onBlockedClick={semMentor ? () => setShowSemMentor(true) : null}
+                        <img
+                            src={mundoMapa}
+                            alt="Mapa do mundo: floresta, vila e castelo"
+                            className="block w-full select-none"
+                            draggable={false}
                         />
 
-                    )}
+                        <svg
+                            className="pointer-events-none absolute inset-0 h-full w-full"
+                            viewBox="0 0 100 100"
+                            preserveAspectRatio="none"
+                            aria-hidden="true"
+                        >
+                            <RotaMapa
+                                d={ROTA_FLORESTA_VILA}
+                                destino={{ x: 52, y: 57 }}
+                                desbloqueada={!mapa2?.locked}
+                            />
+                            <RotaMapa
+                                d={ROTA_VILA_CASTELO}
+                                destino={{ x: 86, y: 24 }}
+                                desbloqueada={!mapa3?.locked}
+                            />
+                        </svg>
 
-                </div>
+                        {ILHAS.map((ilha, i) => (
+                            mapas[i] && (
+                                <MapIlha
+                                    key={ilha.rota}
+                                    mapaData={mapas[i]}
+                                    imgSrc={ilha.img}
+                                    route={ilha.rota}
+                                    left={ilha.left}
+                                    top={ilha.top}
+                                    navigate={navigate}
+                                    onBlockedClick={semMentor ? () => setShowSemMentor(true) : null}
+                                />
+                            )
+                        ))}
 
-
-
-                <div className="flex flex-row justify-center gap-40 mt-5">
-
-                    {mapa2 && (
-
-                        <MapCard mapaData={mapa2} imgSrc={map2} route="/VilaDaLogica" imgClass="w-100 h-145" navigate={navigate}
-                            onBlockedClick={semMentor ? () => setShowSemMentor(true) : null}
-                        />
-
-                    )}
-
-                    {mapa3 && (
-
-                        <MapCard mapaData={mapa3} imgSrc={map3} route="/CasteloDoCaos" imgClass="w-100 h-145" navigate={navigate}
-                            onBlockedClick={semMentor ? () => setShowSemMentor(true) : null}
-                        />
-
-                    )}
+                    </div>
 
                 </div>
 
