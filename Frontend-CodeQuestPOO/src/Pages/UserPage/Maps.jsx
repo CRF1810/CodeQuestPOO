@@ -17,7 +17,7 @@ import mundoMapa from "../../Assets/Maps/MapasMundo.jpg";
 
 import { useNavigate } from "react-router-dom";
 
-import { Lock, Play, Swords, X } from "lucide-react";
+import { Lock, Swords, X } from "lucide-react";
 
 import { getMe } from "../../Services/users/userService";
 
@@ -124,8 +124,8 @@ function RotaMapa({ d, destino, desbloqueada }) {
 
 
 
-// Cartão retrato com a arte do mapa. Fica compacto no mapa e cresce até ao
-// tamanho antigo (400x580) quando o rato passa por cima, se estiver desbloqueado.
+// Cartão retrato com a arte do mapa: sem caixa visível, só a imagem assenta no
+// mapa. No hover a imagem cresce apenas 7,5%, se estiver desbloqueada.
 function MapIlha({ mapaData, imgSrc, route, navigate, onBlockedClick, left, top }) {
 
     const locked = mapaData?.locked ?? true;
@@ -153,70 +153,63 @@ function MapIlha({ mapaData, imgSrc, route, navigate, onBlockedClick, left, top 
                 disabled={locked}
                 title={locked ? `${nome} — bloqueado` : `Jogar ${nome}`}
                 aria-label={locked ? `${nome} (bloqueado)` : `Jogar ${nome}`}
-                className={`group block rounded-2xl focus:outline-none ${
+                className={`group block focus:outline-none ${
                     locked ? "cursor-not-allowed" : "cursor-pointer"
                 }`}
             >
                 <div
-                    className={`relative overflow-hidden rounded-2xl border-2 bg-neutral-950 transition-all duration-500 ease-out w-[126px] sm:w-[148px] lg:w-[168px] ${
-                        locked
-                            ? "border-neutral-700/80 shadow-[0_18px_40px_-16px_rgba(0,0,0,0.95)]"
-                            : `border-amber-400/70 shadow-[0_18px_40px_-14px_rgba(0,0,0,0.95)] ${
-                                done ? "hover:border-emerald-300/90" : "hover:border-amber-200"
-                            } lg:group-hover:w-[400px] lg:group-hover:shadow-[0_0_50px_-8px_rgba(242,199,92,0.6)]`
+                    className={`relative w-[126px] origin-center transition-transform duration-300 ease-out sm:w-[148px] lg:w-[168px] ${
+                        locked ? "" : "group-hover:scale-[1.075]"
                     }`}
                 >
-                    <div className="relative aspect-[2/3] w-full overflow-hidden">
+                    <div
+                        className={`relative aspect-[2/3] w-full overflow-hidden rounded-xl drop-shadow-[0_16px_26px_rgba(0,0,0,0.75)] transition-[filter,opacity] duration-300 ${
+                            locked
+                                ? "opacity-60 grayscale"
+                                : done
+                                    ? "group-hover:drop-shadow-[0_18px_30px_rgba(16,185,129,0.55)]"
+                                    : "group-hover:drop-shadow-[0_18px_30px_rgba(242,199,92,0.55)]"
+                        }`}
+                    >
                         <img
                             src={imgSrc}
                             alt={nome}
                             draggable={false}
-                            className={`h-full w-full select-none object-cover object-top transition-transform duration-700 ${
-                                locked ? "opacity-45 grayscale" : "group-hover:scale-105"
-                            }`}
+                            className="h-full w-full select-none object-cover object-top"
                         />
 
-                        <div className="pointer-events-none absolute inset-0 bg-gradient-to-t from-black/95 via-black/20 to-black/40" />
-
-                        <span
-                            className={`absolute left-2 top-2 flex h-7 w-7 items-center justify-center rounded-full border backdrop-blur-sm transition-colors ${
-                                locked
-                                    ? "border-white/15 bg-black/60 text-neutral-400"
-                                    : "border-amber-300/40 bg-black/55 text-amber-200"
-                            }`}
-                        >
-                            {locked ? <Lock size={12} /> : <Play size={12} className="translate-x-[1px]" />}
-                        </span>
-
-                        {!locked && (
-                            <span className="pointer-events-none absolute right-2 top-2 rounded-full border border-white/15 bg-black/55 px-2 py-[3px] text-[9px] font-black uppercase tracking-[0.18em] text-neutral-200 opacity-0 backdrop-blur-sm transition-opacity duration-300 group-hover:opacity-100">
-                                {done ? "Rejogar" : "Jogar"}
+                        {locked && (
+                            <span className="absolute inset-0 flex items-center justify-center">
+                                <span className="flex h-8 w-8 items-center justify-center rounded-full bg-black/55 text-neutral-200 backdrop-blur-sm">
+                                    <Lock size={14} />
+                                </span>
                             </span>
                         )}
+                    </div>
 
-                        <div className="absolute inset-x-0 bottom-0 flex flex-col gap-1.5 px-2.5 pb-2.5 pt-2">
+                    {/* Nome e progresso soltos sob a imagem, sem caixa à volta. */}
+                    <div className="mt-1.5 flex flex-col gap-1 px-0.5">
+                        <div className="flex items-center justify-between gap-1.5">
                             <span
-                                className={`truncate text-[10px] font-black uppercase leading-tight tracking-[0.12em] drop-shadow sm:text-[11px] lg:text-xs ${
-                                    locked ? "text-neutral-400" : "text-white"
+                                className={`truncate text-[10px] font-black uppercase leading-tight tracking-[0.1em] [text-shadow:0_1px_4px_rgba(0,0,0,0.95)] sm:text-[11px] ${
+                                    locked ? "text-neutral-300" : "text-white"
                                 }`}
                             >
                                 {nome}
                             </span>
+                            <span className="shrink-0 text-[9px] font-bold tabular-nums text-neutral-100 [text-shadow:0_1px_4px_rgba(0,0,0,0.95)]">
+                                {pct.toFixed(0)}%
+                            </span>
+                        </div>
 
-                            <div className="flex items-center gap-1.5">
-                                <div className="h-1 flex-1 overflow-hidden rounded-full bg-white/20">
-                                    <div
-                                        className="h-1 rounded-full transition-all duration-1000"
-                                        style={{
-                                            width: `${pct}%`,
-                                            backgroundColor: locked ? "#6b7280" : done ? "#34d399" : "#f2c75c",
-                                        }}
-                                    />
-                                </div>
-                                <span className="text-[9px] font-bold tabular-nums text-neutral-200 lg:text-[10px]">
-                                    {pct.toFixed(0)}%
-                                </span>
-                            </div>
+                        <div className="h-1 overflow-hidden rounded-full bg-black/60">
+                            <div
+                                className="h-1 rounded-full transition-all duration-1000"
+                                style={{
+                                    width: `${pct}%`,
+                                    backgroundColor: locked ? "#6b7280" : done ? "#34d399" : "#f2c75c",
+                                }}
+                            />
                         </div>
                     </div>
                 </div>
