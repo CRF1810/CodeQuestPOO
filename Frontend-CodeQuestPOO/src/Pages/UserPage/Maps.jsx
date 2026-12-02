@@ -130,7 +130,7 @@ function RotaMapa({ d, destino, desbloqueada }) {
 
 // Cartão retrato com a arte do mapa: sem caixa visível, só a imagem assenta no
 // mapa. No hover a imagem cresce apenas 7,5%, se estiver desbloqueada.
-function MapIlha({ mapaData, imgSrc, route, navigate, onBlockedClick, left, top }) {
+function MapIlha({ mapaData, imgSrc, route, navigate, onBlockedClick, left, top, estatico = false }) {
 
     const locked = mapaData?.locked ?? true;
 
@@ -148,8 +148,12 @@ function MapIlha({ mapaData, imgSrc, route, navigate, onBlockedClick, left, top 
 
     return (
         <div
-            className="absolute z-20 -translate-x-1/2 -translate-y-1/2 hover:z-40"
-            style={{ left: `${left}%`, top: `${top}%` }}
+            className={
+                estatico
+                    ? "z-20"
+                    : "absolute z-20 -translate-x-1/2 -translate-y-1/2 hover:z-40"
+            }
+            style={estatico ? undefined : { left: `${left}%`, top: `${top}%` }}
         >
             <button
                 type="button"
@@ -162,9 +166,9 @@ function MapIlha({ mapaData, imgSrc, route, navigate, onBlockedClick, left, top 
                 }`}
             >
                 <div
-                    className={`relative w-[132px] origin-center transition-transform duration-300 ease-out sm:w-[176px] lg:w-[208px] ${
-                        locked ? "" : "group-hover:scale-[1.075]"
-                    }`}
+                    className={`relative origin-center transition-transform duration-300 ease-out ${
+                        estatico ? "w-[150px]" : "w-[132px] sm:w-[176px] lg:w-[208px]"
+                    } ${locked ? "" : "group-hover:scale-[1.075]"}`}
                 >
                     <div
                         className={`relative aspect-[2/3] w-full overflow-hidden rounded-xl drop-shadow-[0_16px_26px_rgba(0,0,0,0.75)] transition-[filter,opacity] duration-300 ${
@@ -417,6 +421,10 @@ export default function Maps() {
         ? Math.max(areaMapa.w / LARGURA_MUNDO, areaMapa.h / ALTURA_MUNDO)
         : 0;
 
+    // Com a área estreita o mapa-mundo só mostraria o centro, por isso as ilhas
+    // passam a lista vertical (telemóvel e tablet em pé).
+    const mapaEmLista = areaMapa.w > 0 && areaMapa.h > 0 && areaMapa.w / areaMapa.h < 1.2;
+
 
 
     return (
@@ -437,7 +445,28 @@ export default function Maps() {
                 className="relative ml-20 min-h-0 min-w-0 flex-1 overflow-hidden md:ml-64"
             >
 
-                {escalaMapa > 0 && (
+                {/* Em ecrãs estreitos o mapa-mundo não cabe: as ilhas passam a lista. */}
+                {mapaEmLista && (
+
+                <div className="flex h-full flex-col items-center gap-7 overflow-y-auto px-4 py-6">
+                    {ILHAS.map((ilha, i) => (
+                        mapas[i] && (
+                            <MapIlha
+                                key={ilha.rota}
+                                mapaData={mapas[i]}
+                                imgSrc={ilha.img}
+                                route={ilha.rota}
+                                navigate={navigate}
+                                onBlockedClick={semMentor ? () => setShowSemMentor(true) : null}
+                                estatico
+                            />
+                        )
+                    ))}
+                </div>
+
+                )}
+
+                {!mapaEmLista && escalaMapa > 0 && (
 
                     <div
                         className="absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2"

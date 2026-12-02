@@ -35,6 +35,14 @@ export default function AnswerOptions({
                 setDraggingId(null);
                 onDragEnd?.(item, e);
               }}
+              onClick={() => {
+                // Em ecrãs táteis não existe arrastar: o toque escolhe a opção.
+                if (typeof window === "undefined") return;
+                if (!window.matchMedia?.("(pointer: coarse)").matches) return;
+                window.dispatchEvent(
+                  new CustomEvent("cq:resposta-escolhida", { detail: item })
+                );
+              }}
               className={`
                 group relative
                 min-w-[140px] max-w-full

@@ -151,7 +151,7 @@ function LevelPanel({ nivel, titulo, xpTotal, xpAtualNivel, xpProximoNivel, prog
             </div>
 
             <div className="mt-4 flex flex-col items-center">
-                <div className="relative h-[196px] w-[196px]">
+                <div className="relative h-[168px] w-[168px] sm:h-[196px] sm:w-[196px]">
                     <svg viewBox="0 0 200 200" className="h-full w-full -rotate-90">
                         <circle cx="100" cy="100" r={raio} fill="none" stroke="#1b1b1b" strokeWidth="9" />
 

@@ -5,7 +5,7 @@ import mapImg3 from "../../..../../../Assets/Maps/Map3.png";
 import { getLevelsByMap } from "../../../Services/maps/levelService";
 import { getProgresso } from "../../../Services/users/userStatsService";
 
-import { CheckSquare, Lightbulb, Lock, Timer, X } from "lucide-react";
+import { CheckSquare, Info, Lightbulb, Lock, Timer, X } from "lucide-react";
 
 import Button1 from "../../..../../../Assets/Buttons/1.png"
 import Button2 from "../../..../../../Assets/Buttons/2.png"
@@ -256,6 +256,7 @@ export default function RightSideBar({ time, attempts, wrong = 0, mapaId = 1, hi
     const [desafiosCompletos, setDesafiosCompletos] = useState(0);
     const [progressoMapa, setProgressoMapa] = useState(0);
     const [levels, setLevels] = useState([]);
+    const [aberto, setAberto] = useState(false);
 
     const objetivo = OBJETIVO;
 
@@ -352,7 +353,32 @@ export default function RightSideBar({ time, attempts, wrong = 0, mapaId = 1, hi
     }, [mapaId]);
 
     return (
-        <aside className="fixed right-0 top-[72px] bottom-0 z-40 hidden w-[320px] flex-col lg:flex xl:w-[340px]">
+        <>
+            <button
+                type="button"
+                aria-expanded={aberto}
+                aria-controls="painel-desafio"
+                onClick={() => setAberto((valor) => !valor)}
+                className="fixed bottom-4 right-3 z-[46] flex items-center gap-1.5 rounded-full px-3 py-2 text-[11px] font-bold text-white shadow-lg lg:hidden"
+                style={{ background: PANEL_BG, border: `1px solid ${GOLD_SOFT}`, backdropFilter: "blur(8px)" }}
+            >
+                <Info size={14} style={{ color: GOLD }} />
+                {aberto ? "Fechar" : "Desafio"}
+            </button>
+
+            {aberto && (
+                <button
+                    type="button"
+                    aria-label="Fechar informação do desafio"
+                    onClick={() => setAberto(false)}
+                    className="fixed inset-0 z-[44] bg-black/60 lg:hidden"
+                />
+            )}
+
+        <aside
+            id="painel-desafio"
+            className={`fixed right-0 top-[72px] bottom-0 z-[45] flex w-[320px] max-w-[86vw] flex-col transition-transform duration-300 lg:z-40 lg:translate-x-0 lg:transition-none xl:w-[340px] ${aberto ? "translate-x-0" : "translate-x-full"}`}
+        >
             <div className="flex h-full flex-col gap-3 overflow-y-auto px-4 py-5 [scrollbar-width:none]">
                 {loading ? (
                     <RailSkeleton />
@@ -397,5 +423,6 @@ export default function RightSideBar({ time, attempts, wrong = 0, mapaId = 1, hi
                 )}
             </div>
         </aside>
+        </>
     );
 }

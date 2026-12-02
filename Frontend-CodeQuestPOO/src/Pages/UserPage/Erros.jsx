@@ -140,7 +140,7 @@ function DesafioCard({ d }) {
 
       {open && (
         <div className="px-5 pb-4 pt-3 border-t border-neutral-900 bg-neutral-950/40">
-          <div className="grid grid-cols-4 gap-3 mb-4">
+          <div className="mb-4 grid grid-cols-2 gap-3 sm:grid-cols-4">
             {[
               { label: "Certas", val: d.respostas_certas ?? 0, color: "#22c55e" },
               { label: "Erradas", val: d.respostas_erradas ?? 0, color: "#ef4444" },

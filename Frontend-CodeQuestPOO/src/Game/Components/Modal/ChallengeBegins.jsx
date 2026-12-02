@@ -147,7 +147,7 @@ export default function ModalChallenge({ isOpen, onClose, onPlay, challenge }) {
       `}</style>
 
             <div
-                className={`fixed inset-0 z-100 flex items-center justify-center
+                className={`fixed inset-0 z-100 flex items-center justify-center overflow-y-auto p-2
           ${animatingOut ? "cq-backdrop-out" : "cq-backdrop-in"}`}
                 onClick={handleClose}
             >
@@ -161,18 +161,18 @@ export default function ModalChallenge({ isOpen, onClose, onPlay, challenge }) {
                     <div
                         className="relative flex flex-col items-center"
                         style={{
-                            width: 700,
-                            minHeight: 850,
+                            width: "min(700px, calc(100vw - 1rem))",
+                            minHeight: "min(850px, calc(100dvh - 1rem))",
                             backgroundImage: `url(${BgModal})`,
                             backgroundSize: "100% 100%",
                             backgroundRepeat: "no-repeat",
                         }}
                     >
-                        <div className="flex flex-col items-center w-full px-35 pt-18 pb-20 gap-5">
+                        <div className="flex w-full flex-col items-center gap-5 px-6 pb-12 pt-10 sm:px-16 sm:pt-14 md:px-35 md:pt-18 md:pb-20">
 
                             {challenge?.dificuldade && (
                                 <span
-                                    className={`cq-body mt-20 text-base font-semibold tracking-widest uppercase
+                                    className={`cq-body mt-6 text-sm font-semibold tracking-widest uppercase sm:mt-10 sm:text-base md:mt-20
                     ${dificuldadeColor[challenge.dificuldade] ?? "text-amber-800"}`}
                                 >
                                     ✦ {challenge.dificuldade} ✦

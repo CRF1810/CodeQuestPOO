@@ -275,7 +275,7 @@ export default function Mentores() {
 
                                 <div
                                     className="relative flex-shrink-0 flex items-end justify-center overflow-hidden"
-                                    style={{ width: 300 }}
+                                    style={{ width: "min(300px, 100%)" }}
                                 >
                                     <div
                                         className="absolute bottom-0 left-1/2 -translate-x-1/2 w-48 h-24 rounded-full blur-2xl opacity-40 pointer-events-none"

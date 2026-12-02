@@ -9,14 +9,13 @@ export default function Objectives({ items = [] }) {
 
   const totalPages = Math.max(1, Math.ceil(items.length / ITEMS_PER_PAGE));
 
-  const currentItems = useMemo(() => {
-    const start = page * ITEMS_PER_PAGE;
-    return items.slice(start, start + ITEMS_PER_PAGE);
-  }, [items, page]);
+  // Se a lista de objetivos encolher, recomeça na primeira página.
+  const paginaAtual = page >= totalPages ? 0 : page;
 
-  useEffect(() => {
-    if (page >= totalPages) setPage(0);
-  }, [totalPages, page]);
+  const currentItems = useMemo(() => {
+    const start = paginaAtual * ITEMS_PER_PAGE;
+    return items.slice(start, start + ITEMS_PER_PAGE);
+  }, [items, paginaAtual]);
 
   useEffect(() => {
     if (totalPages <= 1) return;
@@ -53,7 +52,7 @@ export default function Objectives({ items = [] }) {
               <FiChevronLeft size={12} />
             </button>
             <span className="font-mono text-[10px] tabular-nums text-gray-500">
-              {page + 1}/{totalPages}
+              {paginaAtual + 1}/{totalPages}
             </span>
             <button
               onClick={goNext}
@@ -67,7 +66,7 @@ export default function Objectives({ items = [] }) {
       </div>
 
       <div
-        key={page}
+        key={paginaAtual}
         className="mt-2 flex min-h-0 flex-1 flex-col gap-1.5 overflow-y-auto [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
       >
         {currentItems.map((item, i) => (
@@ -106,7 +105,7 @@ export default function Objectives({ items = [] }) {
             <button
               key={i}
               onClick={() => setPage(i)}
-              className={`h-1.5 w-1.5 rounded-full transition-colors ${i === page ? "bg-gray-300" : "bg-gray-700"}`}
+              className={`h-1.5 w-1.5 rounded-full transition-colors ${i === paginaAtual ? "bg-gray-300" : "bg-gray-700"}`}
               aria-label={`Ir para página ${i + 1}`}
             />
           ))}

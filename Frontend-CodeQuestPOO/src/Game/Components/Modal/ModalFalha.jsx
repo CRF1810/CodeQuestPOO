@@ -54,12 +54,16 @@ export default function ModalFalha({
     const fmt = (n) => n.toString().padStart(2, "0");
 
     useEffect(() => {
-        if (isOpen) {
-            setVisible(true);
-            requestAnimationFrame(() => setAnimatingOut(false));
-        } else {
-            setAnimatingOut(true);
-        }
+        const id = setTimeout(() => {
+            if (isOpen) {
+                setVisible(true);
+                setAnimatingOut(false);
+            } else {
+                setAnimatingOut(true);
+            }
+        }, 0);
+
+        return () => clearTimeout(id);
     }, [isOpen]);
 
     const handleClose = () => {
@@ -84,12 +88,12 @@ export default function ModalFalha({
 
     return createPortal(
         <div
-            className={`fixed inset-0 z-[100] flex items-center justify-center backdrop-blur-sm bg-black/75 transition-opacity duration-300 ${animatingOut ? "opacity-0" : "opacity-100"}`}
+            className={`fixed inset-0 z-[100] flex items-center justify-center overflow-y-auto p-4 backdrop-blur-sm bg-black/75 transition-opacity duration-300 ${animatingOut ? "opacity-0" : "opacity-100"}`}
             onClick={handleClose}
         >
             <div
                 onClick={(e) => e.stopPropagation()}
-                className="relative bg-neutral-950 border border-neutral-800 rounded-3xl px-8 py-8 w-[360px] text-center shadow-2xl"
+                className="relative my-auto w-full max-w-[360px] rounded-3xl border border-neutral-800 bg-neutral-950 px-6 py-7 text-center shadow-2xl sm:px-8 sm:py-8"
                 style={{
                     boxShadow: "0 0 60px -20px rgba(239,68,68,0.2)",
                     transform: animatingOut ? "scale(0.95) translateY(8px)" : "scale(1) translateY(0)",

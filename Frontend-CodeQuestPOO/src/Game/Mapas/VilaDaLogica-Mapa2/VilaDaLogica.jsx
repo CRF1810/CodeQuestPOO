@@ -115,7 +115,8 @@ const Color = {
   },
 };
 
-const NODE_SIZE = 56;
+// Tamanho dos nós: encolhe em ecrãs pequenos para não se sobreporem.
+const NODE_TAMANHO = "clamp(40px, 7.5vw, 56px)";
 
 async function fetchLevels(mapaId, token) {
   const [niveisDB, progressoTotal] = await Promise.all([
@@ -238,7 +239,7 @@ function PulseRings({ color }) {
       {[0, 0.55, 1.1].map(delay => (
         <div key={delay} style={{
           position: "absolute",
-          width: NODE_SIZE + 28, height: NODE_SIZE + 28,
+          width: `calc(${NODE_TAMANHO} + 28px)`, height: `calc(${NODE_TAMANHO} + 28px)`,
           borderRadius: "50%",
           border: `1.5px solid ${color}`,
           animation: `pulseRing 2.2s ease-out infinite ${delay}s`,
@@ -258,19 +259,13 @@ function NodeTooltip({ challenge, onPlay }) {
   return (
     <div
       onMouseEnter={e => e.stopPropagation()}
+      className="pointer-events-auto absolute bottom-[calc(100%+18px)] left-1/2 z-50 w-[210px] max-w-[calc(100vw-2rem)] -translate-x-1/2 max-sm:fixed max-sm:inset-x-3 max-sm:bottom-3 max-sm:w-auto max-sm:translate-x-0"
       style={{
-        position: "absolute",
-        bottom: "calc(100% + 18px)",
-        left: "50%",
-        transform: "translateX(-50%)",
         background: "linear-gradient(160deg, #140d04, #0b0804)",
         border: `1.5px solid ${accentColor}`,
         borderRadius: 12,
         padding: "12px 15px",
-        width: 210,
         boxShadow: "0 12px 40px rgba(0,0,0,0.97), 0 0 0 1px rgba(255,255,255,0.04)",
-        zIndex: 50,
-        pointerEvents: "auto",
       }}
     >
       <div style={{
@@ -280,7 +275,7 @@ function NodeTooltip({ challenge, onPlay }) {
           : "linear-gradient(90deg, transparent, #4fc3f7, transparent)",
       }} />
 
-      <div style={{
+      <div className="max-sm:hidden" style={{
         position: "absolute", bottom: -7, left: "50%",
         transform: "translateX(-50%)",
         width: 13, height: 7,
@@ -411,10 +406,18 @@ function ChallengeNode({ challenge, onHover, hoveredId, navigate }) {
     hoverTimeout.current = setTimeout(() => onHover(null), 400);
   };
 
+  // Em ecrãs táteis não existe hover: o toque abre e fecha o painel do desafio.
+  const handleToggle = () => {
+    clearTimeout(hoverTimeout.current);
+    if (isLocked) return;
+    onHover(isHovered ? null : challenge.id);
+  };
+
   return (
     <div
       onMouseEnter={handleMouseEnter}
       onMouseLeave={handleMouseLeave}
+      onClick={handleToggle}
       style={{
         position: "absolute",
         left: `${challenge.x}%`,
@@ -440,8 +443,8 @@ function ChallengeNode({ challenge, onHover, hoveredId, navigate }) {
 
       <div
         style={{
-          width: NODE_SIZE,
-          height: NODE_SIZE,
+          width: NODE_TAMANHO,
+          height: NODE_TAMANHO,
           borderRadius: "50%",
           position: "relative",
           transition: "transform 0.3s ease, filter 0.3s ease",
@@ -802,6 +805,7 @@ export default function VilaDaLogica() {
   function onPointerDown(e) {
     if (e.target.closest("button")) return;
     setDragging(true);
+    setHoveredId(null);
     dragStartY.current = e.clientY;
     dragStartTrans.current = translateY;
     e.currentTarget.setPointerCapture(e.pointerId);
@@ -897,7 +901,7 @@ export default function VilaDaLogica() {
           <div style={{ position: "absolute", left: "50%", transform: "translateX(-50%)", textAlign: "center" }}>
             <div style={{ position: "relative", display: "inline-block" }}>
               <img src={Banner} alt="Banner" style={{
-                width: 250, height: "auto", display: "block",
+                width: "min(250px, 44vw)", height: "auto", display: "block",
                 borderRadius: 10, opacity: 0.9, marginTop: 4,
               }} />
               <div style={{
@@ -908,7 +912,7 @@ export default function VilaDaLogica() {
               }}>
                 <h1 style={{
                   fontFamily: "'IM Fell English',Georgia,serif",
-                  fontSize: 16, fontWeight: "bold", color: "#f5c878",
+                  fontSize: "clamp(11px, 2.6vw, 16px)", fontWeight: "bold", color: "#f5c878",
                   textShadow: "0 0 20px rgba(255,180,0,0.5),0 2px 4px rgba(0,0,0,0.8)",
                   letterSpacing: "0.05em",
                 }}>
@@ -925,7 +929,7 @@ export default function VilaDaLogica() {
             </div>
           </div>
 
-          <div style={{ display: "flex", alignItems: "center" }}>
+          <div className="hidden shrink-0 items-center sm:flex">
             <div className="flex items-center gap-3">
               {[
                 {

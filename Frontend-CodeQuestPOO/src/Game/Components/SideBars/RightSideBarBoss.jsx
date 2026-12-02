@@ -3,7 +3,7 @@ import BossBannerImgMap1 from "../../..../../../Assets/Maps/BannerBoss-Map1.png"
 import BossBannerImgMap2 from "../../..../../../Assets/Maps/BannerBoss-Map2.png";
 import BossBannerImgMap3 from "../../..../../../Assets/Maps/BannerBoss-Map3.png";
 
-import { CheckSquare, Lightbulb, Timer, X } from "lucide-react";
+import { CheckSquare, Info, Lightbulb, Timer, X } from "lucide-react";
 
 // ─── PALETA ────────────────────────────────────────────────────────────────
 
@@ -166,15 +166,22 @@ function BossBanner({ correct = 0, totalFases = 5, mapaId = 1 }) {
 
     useEffect(() => {
         if (correct > prevCorrect.current) {
-            setFlashing(false);
-            setShaking(false);
+            // Reinicia a animação no frame seguinte, fora do corpo do efeito.
+            const id = setTimeout(() => {
+                setFlashing(false);
+                setShaking(false);
 
-            requestAnimationFrame(() => {
-                setFlashing(true);
-                setShaking(true);
-                setTimeout(() => setShaking(false), 1000);
-                setTimeout(() => setFlashing(false), 1100);
-            });
+                requestAnimationFrame(() => {
+                    setFlashing(true);
+                    setShaking(true);
+                    setTimeout(() => setShaking(false), 1000);
+                    setTimeout(() => setFlashing(false), 1100);
+                });
+            }, 0);
+
+            prevCorrect.current = correct;
+
+            return () => clearTimeout(id);
         }
         prevCorrect.current = correct;
     }, [correct]);
@@ -285,6 +292,7 @@ function RailSkeleton() {
 export default function RightSideBarBoss({ time, attempts, wrong = 0, correct = 0, totalFases = 8, mapaId = 1, hints }) {
     const [loading, setLoading] = useState(true);
     const [erro, setErro] = useState(null);
+    const [aberto, setAberto] = useState(false);
 
     const objetivo = OBJETIVO;
 
@@ -305,13 +313,41 @@ export default function RightSideBarBoss({ time, attempts, wrong = 0, correct = 
         const token = localStorage.getItem("cq_token");
         const storedUser = localStorage.getItem("cq_user");
 
-        if (!storedUser || !token) setErro("Utilizador não autenticado");
+        const id = setTimeout(() => {
+            if (!storedUser || !token) setErro("Utilizador não autenticado");
+            setLoading(false);
+        }, 0);
 
-        setLoading(false);
+        return () => clearTimeout(id);
     }, [mapaId]);
 
     return (
-        <aside className="fixed right-0 top-[72px] bottom-0 z-40 hidden w-[320px] flex-col lg:flex xl:w-[340px]">
+        <>
+            <button
+                type="button"
+                aria-expanded={aberto}
+                aria-controls="painel-boss"
+                onClick={() => setAberto((valor) => !valor)}
+                className="fixed bottom-4 right-3 z-[46] flex items-center gap-1.5 rounded-full px-3 py-2 text-[11px] font-bold text-white shadow-lg lg:hidden"
+                style={{ background: PANEL_BG, border: `1px solid ${GOLD_SOFT}`, backdropFilter: "blur(8px)" }}
+            >
+                <Info size={14} style={{ color: GOLD }} />
+                {aberto ? "Fechar" : "Desafio"}
+            </button>
+
+            {aberto && (
+                <button
+                    type="button"
+                    aria-label="Fechar informação do desafio"
+                    onClick={() => setAberto(false)}
+                    className="fixed inset-0 z-[44] bg-black/60 lg:hidden"
+                />
+            )}
+
+        <aside
+            id="painel-boss"
+            className={`fixed right-0 top-[72px] bottom-0 z-[45] flex w-[320px] max-w-[86vw] flex-col transition-transform duration-300 lg:z-40 lg:translate-x-0 lg:transition-none xl:w-[340px] ${aberto ? "translate-x-0" : "translate-x-full"}`}
+        >
             <div className="flex h-full flex-col gap-3 overflow-y-auto px-4 py-5 [scrollbar-width:none]">
                 {loading ? (
                     <RailSkeleton />
@@ -350,5 +386,6 @@ export default function RightSideBarBoss({ time, attempts, wrong = 0, correct = 
                 )}
             </div>
         </aside>
+        </>
     );
 }

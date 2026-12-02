@@ -125,6 +125,13 @@ export default function QuestionCard({
     }
   }, []);
 
+  // Em ecrãs táteis a opção vem por toque (não há drag & drop).
+  useEffect(() => {
+    const aoEscolher = (evento) => onDrop?.(evento.detail);
+    window.addEventListener("cq:resposta-escolhida", aoEscolher);
+    return () => window.removeEventListener("cq:resposta-escolhida", aoEscolher);
+  }, [onDrop]);
+
   const isCorrect = dropped?.isCorrect ?? null;
   const droppedItem = dropped?.item ?? null;
 

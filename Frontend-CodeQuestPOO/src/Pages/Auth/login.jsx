@@ -17,8 +17,8 @@ const Toast = ({ message, type, onClose }) => {
   }, [onClose]);
 
   return (
-    <div className="fixed top-4 right-4 z-50 animate-toast-impact">
-      <div className={`flex flex-col min-w-[320px] max-w-md rounded-2xl shadow-2xl backdrop-blur-md border overflow-hidden ${isSuccess
+    <div className="fixed inset-x-4 top-4 z-50 animate-toast-impact sm:inset-x-auto sm:right-4">
+      <div className={`flex w-full max-w-md flex-col rounded-2xl border shadow-2xl backdrop-blur-md overflow-hidden ${isSuccess
         ? 'bg-gradient-to-r from-emerald-500/95 to-emerald-600/95 border-emerald-400/50'
         : 'bg-gradient-to-r from-rose-500/95 to-rose-600/95 border-rose-400/50'
         }`}>

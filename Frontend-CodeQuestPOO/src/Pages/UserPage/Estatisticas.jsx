@@ -180,7 +180,7 @@ function MapCard({ mapa, niveis = [], tempoNivel = [], user }) {
                         return (
                             <div
                                 key={i}
-                                className="flex items-center justify-between px-6 py-3.5 hover:bg-neutral-900/40 transition-colors group/level"
+                                className="group/level flex flex-col gap-3 px-4 py-3.5 transition-colors hover:bg-neutral-900/40 sm:flex-row sm:items-center sm:justify-between sm:px-6"
                             >
                                 <div className="flex items-center gap-4">
                                     <div
@@ -205,10 +205,10 @@ function MapCard({ mapa, niveis = [], tempoNivel = [], user }) {
                                     </div>
                                 </div>
 
-                                <div className="flex items-center gap-5 text-right flex-shrink-0">
+                                <div className="flex flex-shrink-0 flex-wrap items-center gap-3 text-right sm:gap-5">
                                     {concluido ? (
                                         <>
-                                            <div className="grid grid-cols-3 gap-4 text-center">
+                                            <div className="grid grid-cols-3 gap-2 text-center sm:gap-4">
                                                 <div className="bg-neutral-900/80 px-2.5 py-1 rounded-xl border border-neutral-800/40">
                                                     <p className="text-neutral-500 text-[9px] uppercase tracking-wider font-semibold">Melhor</p>
                                                     <p className="text-yellow-400 text-xs font-bold mt-0.5">
