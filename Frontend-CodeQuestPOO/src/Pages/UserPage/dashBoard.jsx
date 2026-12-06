@@ -215,91 +215,89 @@ function XPBar({ current = 0, total = 0 }) {
 // ============================================================
 // 🔷 MainCard
 // ============================================================
-function MainCard({ player, calculoXp, currentDayOfWeek, navigate }) {
-    console.log("Desempenho recebido no MainCard:", calculoXp);
+function MiniStat({ label, value, color }) {
+    return (
+        <div className="rounded-xl border border-white/[0.05] bg-white/[0.02] px-3 py-2.5">
+            <p className="text-[9px] font-semibold uppercase tracking-wider text-gray-500">{label}</p>
+            <p className="mt-1 text-lg font-black leading-none" style={{ color }}>{value}</p>
+        </div>
+    );
+}
 
+function MainCard({ player, calculoXp, currentDayOfWeek, navigate }) {
     const progressaoXp = calculoXp?.progressao || {};
+    const nivel = progressaoXp.nivel ?? player.level ?? 1;
 
     return (
-        <div className="relative h-full bg-[#151414] rounded-3xl border border-gray-800 overflow-hidden animate-slideInLeft">
-
-            {/* Topo: título + badge */}
-            <div className="flex justify-between items-center px-4 pt-5 pb-2 md:px-6">
-                <h2 className="text-white font-bold text-xl tracking-wide md:text-2xl">
-                    Bem-vindo, {player.name}!
-                </h2>
-                <span className="hidden text-xs text-gray-500 border border-gray-700 rounded px-2 py-0.5 md:block">
-                    {progressaoXp.titulo}
-                </span>
-            </div>
-
-            <div className="relative z-10 flex flex-col gap-5 px-4 pb-6 md:flex-row md:gap-0 md:px-6">
-
-                <div className="flex w-full flex-col gap-4 md:w-58 md:flex-shrink-0">
-                    <AccuracyChart accuracy={player.accuracy} errors={player.errors} />
-                    <div className="border-t border-gray-800" />
-
-                    <div className="bg-[#1a1a1a] rounded-2xl border border-gray-800 p-3">
-                        <div className="flex items-center justify-between">
-                            <div>
-                                <p className="text-gray-500 text-[10px]">Semana reseta em</p>
-                                <p className="text-white font-bold text-xl mt-0.5">
-                                    {player.diasAteReset} {player.diasAteReset === 1 ? "dia" : "dias"}
-                                </p>
-                            </div>
-                            <div className="text-right">
-                                <p className="text-gray-600 text-[10px]">Semana Iniciada    </p>
-                                <p className="text-gray-400 text-xs mt-0.5">
-                                    {player.ultimaAtualizado
-                                        ? new Date(player.ultimaAtualizado).toLocaleDateString("pt-PT")
-                                        : "-"}
-                                </p>
-                            </div>
-                        </div>
-                        <div className="mt-2 h-1.5 bg-gray-800 rounded-full overflow-hidden">
-                            <div
-                                style={{ width: `${((7 - player.diasAteReset) / 7) * 100}%` }}
-                                className="h-1.5 bg-gradient-to-r from-yellow-500 to-green-400 transition-all duration-500"
-                            />
-                        </div>
-                    </div>
-                    <div className="flex items-center justify-between pb-1">
-                        <button
-                            onClick={() => navigate("/HistoricoSemanal")}
-                            className="flex items-center gap-1.5 text-[11px] text-gray-400 border border-gray-700 rounded-lg px-3 py-1.5 hover:border-yellow-600 hover:text-yellow-500 transition-colors"
-                        >
-                            Ver histórico semanal
-                        </button>
-                    </div>
-                </div>
-
-                <div className="hidden w-px bg-gray-800 mx-6 self-stretch md:block" />
-
-                <div className="flex flex-col gap-4 md:mt-10 md:flex-1">
-                    <WeeklyBars activity={player.weekActivity} currentDayOfWeek={currentDayOfWeek} />
-                    <div className="border-t border-gray-800" />
-                    <XPBar current={progressaoXp.xpTotal} total={progressaoXp.xpProximoNivel} />
-                    <div className="grid grid-cols-2 gap-2 text-xs mt-1">
-                        <div className="bg-gray-800/50 rounded-lg p-2 text-center border border-gray-700/30">
-                            <p className="text-white font-bold text-base">{player.desafios}</p>
-                            <p className="text-gray-500 text-[10px]">Desafios</p>
-                        </div>
-                        <div className="bg-gray-800/50 rounded-lg p-2 text-center border border-gray-700/30">
-                            <p className="text-white font-bold text-base">{player.dicasUsadas}</p>
-                            <p className="text-gray-500 text-[10px]">Dicas Usadas</p>
-                        </div>
-                    </div>
-                </div>
-            </div>
+        <div className="relative h-full overflow-hidden rounded-3xl border border-gray-800 bg-[#151414] animate-slideInLeft">
+            <div
+                className="pointer-events-none absolute inset-0"
+                style={{ background: "radial-gradient(circle at 88% 12%, rgba(212,160,23,0.10), transparent 55%)" }}
+            />
 
             <div
-                className="pointer-events-none absolute inset-y-0 right-0 z-0 hidden w-72 opacity-30 xl:block 2xl:w-80"
+                className="pointer-events-none absolute inset-y-0 right-0 z-0 hidden w-64 opacity-20 xl:block 2xl:w-72"
                 style={{
-                    WebkitMaskImage: "linear-gradient(to right, transparent 0%, black 28%)",
-                    maskImage: "linear-gradient(to right, transparent 0%, black 28%)",
+                    WebkitMaskImage: "linear-gradient(to right, transparent 0%, black 45%)",
+                    maskImage: "linear-gradient(to right, transparent 0%, black 45%)",
                 }}
             >
                 <img src={mago} alt="" className="animate-float h-full w-full object-contain object-right-bottom" />
+            </div>
+
+            <div className="relative z-10 flex h-full flex-col gap-5 p-4 md:p-6">
+                <div className="flex flex-wrap items-start justify-between gap-3">
+                    <div>
+                        <p className="text-[10px] font-semibold uppercase tracking-[0.22em] text-gray-500">
+                            Bem-vindo de volta
+                        </p>
+                        <h2 className="mt-1 text-xl font-black tracking-tight text-white md:text-2xl">
+                            {player.name}
+                        </h2>
+                    </div>
+
+                    <div className="flex items-center gap-2">
+                        <span className="rounded-lg border border-yellow-500/25 bg-yellow-500/10 px-2.5 py-1 text-[10px] font-bold uppercase tracking-wider text-yellow-400">
+                            {progressaoXp.titulo ?? "Aprendiz"}
+                        </span>
+                        <span className="rounded-lg border border-gray-700 px-2.5 py-1 text-[10px] font-bold text-gray-400">
+                            Nível {nivel}
+                        </span>
+                    </div>
+                </div>
+
+                <div className="grid gap-5 md:grid-cols-[auto_1fr] md:items-center">
+                    <AccuracyChart accuracy={player.accuracy} errors={player.errors} />
+
+                    <div className="flex flex-col gap-2">
+                        <div className="flex items-center justify-between">
+                            <span className="text-[10px] font-semibold uppercase tracking-wider text-gray-500">
+                                Atividade da semana
+                            </span>
+                            <button
+                                onClick={() => navigate("/HistoricoSemanal")}
+                                className="text-[10px] font-semibold text-gray-500 transition-colors hover:text-yellow-400"
+                            >
+                                Ver histórico
+                            </button>
+                        </div>
+
+                        <WeeklyBars activity={player.weekActivity} currentDayOfWeek={currentDayOfWeek} />
+
+                        <p className="text-[10px] text-gray-600">
+                            {player.hoursThisWeek} esta semana · reseta em {player.diasAteReset} {player.diasAteReset === 1 ? "dia" : "dias"}
+                        </p>
+                    </div>
+                </div>
+
+                <XPBar current={progressaoXp.xpTotal} total={progressaoXp.xpProximoNivel} />
+
+                <div className="mt-auto grid grid-cols-2 gap-2 sm:grid-cols-4">
+                    <MiniStat label="Desafios" value={player.desafios} color="#3b82f6" />
+                    <MiniStat label="Dicas usadas" value={player.dicasUsadas} color="#f59e0b" />
+                    <MiniStat label="Sequência" value={`${player.diasSeguidos ?? 0}d`} color="#f97316" />
+                    <MiniStat label="Melhor dia" value={player.maxPerDay} color="#22c55e" />
+                </div>
             </div>
         </div>
     );
@@ -314,7 +312,14 @@ function MapRing({ mapa, indice, cresceu, onOpen }) {
     const pct = mapa.total > 0 ? Math.min((mapa.desafios / mapa.total) * 100, 100) : 0;
     const raio = 34;
     const circunferencia = 2 * Math.PI * raio;
-    const cor = mapa.locked ? "#3f3f46" : "#22c55e";
+
+    const cor = mapa.locked ? "#3f3f46" : mapa.done ? "#22c55e" : "#d4a017";
+    const estado = mapa.locked ? "Bloqueado" : mapa.done ? "Completo" : "Em curso";
+    const estadoClasse = mapa.locked
+        ? "border-gray-700 text-gray-600"
+        : mapa.done
+            ? "border-green-500/25 bg-green-500/10 text-green-400"
+            : "border-yellow-500/25 bg-yellow-500/10 text-yellow-400";
 
     return (
         <button
@@ -322,9 +327,9 @@ function MapRing({ mapa, indice, cresceu, onOpen }) {
             onClick={onOpen}
             title={mapa.locked ? `${mapa.nome} — bloqueado` : `Abrir ${mapa.nome}`}
             aria-label={mapa.locked ? `${mapa.nome} (bloqueado)` : `Abrir ${mapa.nome}`}
-            className="group flex flex-col items-center gap-2 rounded-2xl p-2 transition-colors duration-200 hover:bg-white/[0.04] focus:outline-none focus-visible:ring-1 focus-visible:ring-green-500/60"
+            className="group flex flex-1 flex-col items-center gap-2 rounded-2xl border border-white/[0.05] bg-white/[0.02] px-1.5 py-3 transition-colors duration-200 hover:border-white/[0.12] hover:bg-white/[0.04] focus:outline-none focus-visible:ring-1 focus-visible:ring-yellow-500/60 sm:px-2 sm:py-4"
         >
-            <div className="relative h-[86px] w-[86px]">
+            <div className="relative h-[78px] w-[78px] sm:h-[92px] sm:w-[92px]">
                 <svg viewBox="0 0 80 80" className="h-full w-full -rotate-90">
                     <circle cx="40" cy="40" r={raio} fill="none" stroke="#1f1f1f" strokeWidth="6" />
                     <circle
@@ -343,23 +348,28 @@ function MapRing({ mapa, indice, cresceu, onOpen }) {
                     />
                 </svg>
 
-                <div className="absolute inset-0 flex items-center justify-center">
+                <div className="absolute inset-0 flex flex-col items-center justify-center">
                     {mapa.locked ? (
-                        <Lock size={15} className="text-neutral-500" />
+                        <Lock size={16} className="text-neutral-500" />
                     ) : (
-                        <span className="text-sm font-black leading-none text-white">
-                            {Math.round(pct)}%
-                        </span>
+                        <>
+                            <span className="text-base font-black leading-none text-white">
+                                {Math.round(pct)}%
+                            </span>
+                            <span className="mt-1 text-[9px] text-neutral-500">
+                                {mapa.desafios}/{mapa.total}
+                            </span>
+                        </>
                     )}
                 </div>
             </div>
 
-            <span
-                className={`line-clamp-2 px-1 text-center text-[10px] font-semibold leading-tight ${
-                    mapa.locked ? "text-neutral-600" : "text-neutral-300"
-                }`}
-            >
+            <span className="line-clamp-2 px-1 text-center text-[10px] font-semibold leading-tight text-neutral-300">
                 {mapa.nome}
+            </span>
+
+            <span className={`rounded-full border px-2 py-0.5 text-[9px] font-bold uppercase tracking-wider ${estadoClasse}`}>
+                {estado}
             </span>
         </button>
     );
@@ -384,8 +394,28 @@ function MapsPanel({ maps }) {
         navigate(destino);
     };
 
+    const comProgresso = maps.filter(mapa => (mapa.total ?? 0) > 0);
+    const desafiosFeitos = comProgresso.reduce((soma, mapa) => soma + (mapa.desafios ?? 0), 0);
+    const desafiosTotais = comProgresso.reduce((soma, mapa) => soma + (mapa.total ?? 0), 0);
+    const pctGlobal = desafiosTotais > 0
+        ? Math.round((desafiosFeitos / desafiosTotais) * 100)
+        : 0;
+
+    const mapaAtual = maps.find(mapa => !mapa.locked && !mapa.done)
+        ?? maps.find(mapa => !mapa.locked)
+        ?? maps[0];
+
+    const continuar = () => {
+        if (!mapaAtual || mapaAtual.locked) {
+            navigate("/Maps");
+            return;
+        }
+
+        navigate(ROTAS_MAPA[(mapaAtual.id ?? 1) - 1] ?? "/Maps");
+    };
+
     return (
-        <div className="bg-[#151414] rounded-4xl border border-gray-800 p-4 flex flex-col gap-3 flex-1 animate-slideInDown">
+        <div className="bg-[#151414] rounded-4xl border border-gray-800 p-4 flex flex-col gap-4 flex-1 animate-slideInDown">
             <div className="flex justify-between items-center">
                 <h3 className="text-white text-sm font-semibold flex items-center gap-1">
                     <MapIcon size={18} />
@@ -393,28 +423,59 @@ function MapsPanel({ maps }) {
                 </h3>
                 <button
                     onClick={() => navigate("/Maps")}
-                    className="text-[10px] text-gray-500 transition-colors duration-200 hover:text-white"
+                    className="text-[10px] font-semibold text-gray-500 transition-colors duration-200 hover:text-white"
                 >
                     Ver todos
                 </button>
             </div>
 
             {maps.length === 0 ? (
-                <p className="flex flex-1 items-center justify-center py-8 text-[11px] text-gray-600">
+                <p className="flex flex-1 items-center justify-center py-10 text-[11px] text-gray-600">
                     A carregar mapas…
                 </p>
             ) : (
-                <div className="flex flex-1 items-center justify-around gap-2">
-                    {maps.slice(0, 3).map((mapa, indice) => (
-                        <MapRing
-                            key={mapa.id ?? indice}
-                            mapa={mapa}
-                            indice={indice}
-                            cresceu={cresceu}
-                            onOpen={() => abrirMapa(mapa, indice)}
-                        />
-                    ))}
-                </div>
+                <>
+                    <div className="flex flex-1 items-stretch gap-2.5">
+                        {maps.slice(0, 3).map((mapa, indice) => (
+                            <MapRing
+                                key={mapa.id ?? indice}
+                                mapa={mapa}
+                                indice={indice}
+                                cresceu={cresceu}
+                                onOpen={() => abrirMapa(mapa, indice)}
+                            />
+                        ))}
+                    </div>
+
+                    <div className="rounded-2xl border border-white/[0.05] bg-white/[0.02] p-3">
+                        <div className="flex items-center justify-between text-[10px]">
+                            <span className="font-semibold uppercase tracking-wider text-gray-500">
+                                Progresso total
+                            </span>
+                            <span className="font-bold text-gray-300">
+                                {desafiosFeitos}/{desafiosTotais} desafios · {pctGlobal}%
+                            </span>
+                        </div>
+
+                        <div className="mt-2 h-1.5 overflow-hidden rounded-full bg-gray-900">
+                            <div
+                                className="h-full rounded-full"
+                                style={{
+                                    width: cresceu ? `${pctGlobal}%` : "0%",
+                                    background: "linear-gradient(to right, #d4a017, #84cc16)",
+                                    transition: "width 900ms cubic-bezier(0.22, 1, 0.36, 1) 200ms",
+                                }}
+                            />
+                        </div>
+
+                        <button
+                            onClick={continuar}
+                            className="mt-3 w-full rounded-xl border border-yellow-500/20 bg-yellow-500/10 py-2 text-[11px] font-bold text-yellow-400 transition-colors duration-200 hover:bg-yellow-500/20"
+                        >
+                            Continuar a aventura
+                        </button>
+                    </div>
+                </>
             )}
         </div>
     );
