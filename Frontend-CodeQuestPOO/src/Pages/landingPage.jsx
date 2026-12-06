@@ -9,6 +9,12 @@ import evoluir from "../Assets/landpage/Evoluir.jpg";
 import explorar from "../Assets/landpage/Explorar.jpg";
 import aprender from "../Assets/landpage/Aprender.jpg";
 import FinalBg from "../Assets/landpage/FinalBg.png";
+import aureliaImage from "../Assets/Aurelia.png";
+import brommImage from "../Assets/Bromm.png";
+import eldrinImage from "../Assets/Eldrin.png";
+import lyraImage from "../Assets/Lyra.png";
+import tharokImage from "../Assets/Tharok.png";
+import vaelgrimImage from "../Assets/Vaelgrim.png";
 import Footer from "../Components/footer/FooterLandPage";
 import { getAllMentores } from "../Services/mentores/mentores";
 import { ChevronLeft, ChevronRight, RotateCcw, Sparkles } from "lucide-react";
@@ -17,7 +23,18 @@ import "../css/landingPage.css";
 const API_URL = import.meta.env.VITE_API_URL;
 const SERVER_URL = API_URL ? API_URL.replace(/\/api\/?$/, "") : "";
 
+const MENTOR_IMAGES = {
+    Aurelia: aureliaImage,
+    Bromm: brommImage,
+    Eldrin: eldrinImage,
+    Lyra: lyraImage,
+    Tharok: tharokImage,
+    Vaelgrim: vaelgrimImage,
+};
+
 function getImageUrl(path, mentorName) {
+    const localImage = MENTOR_IMAGES[mentorName];
+    if (localImage) return localImage;
     const imagePath = path || `/uploads/${mentorName}/${mentorName}.png`;
     if (imagePath.startsWith("http")) return imagePath;
     return `${SERVER_URL}/${imagePath.replace(/^\/+/, "")}`;
