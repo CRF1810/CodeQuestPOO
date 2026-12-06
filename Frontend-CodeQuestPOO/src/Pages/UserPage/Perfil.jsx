@@ -448,7 +448,7 @@ export default function Perfil() {
             <div className="perfil-bg pointer-events-none absolute inset-0" aria-hidden="true" />
 
             <main className="relative ml-20 px-4 pt-6 pb-10 md:ml-64 md:px-6">
-                <div className="mx-auto w-full max-w-5xl">
+                <div className="mx-auto w-full max-w-5xl 2xl:max-w-6xl">
                     <div className="perfil-enter mb-6 flex flex-wrap items-center gap-3">
                         <button
                             type="button"

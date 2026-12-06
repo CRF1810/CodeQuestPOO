@@ -122,7 +122,7 @@ export default function Amigos() {
       <DashBoardHeader user={user} layout="sidebar" />
 
       <main className="ml-20 pt-6 px-4 pb-20 flex justify-center md:ml-64 md:px-6">
-        <div className="w-full max-w-3xl">
+        <div className="w-full max-w-3xl 2xl:max-w-4xl">
           <div className="flex items-center gap-4 mb-8">
             <button
               onClick={() => navigate(-1)}

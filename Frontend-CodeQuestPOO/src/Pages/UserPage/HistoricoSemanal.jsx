@@ -60,7 +60,7 @@ function BarChart({ semanas }) {
     const max = Math.max(...semanas.map(s => s.tempo_semana), 1);
 
     return (
-        <div className="flex items-end gap-2 mt-2" style={{ height: "192px" }}>
+        <div className="flex items-end gap-2 mt-2 h-48 2xl:h-56">
             {semanas.map((s, i) => {
                 const pct = (s.tempo_semana / max) * 100;
                 const isBest = s.tempo_semana === max;
@@ -213,7 +213,7 @@ export default function HistoricoSemanal() {
             <DashBoardHeader user={user} layout="sidebar" />
 
             <main className="ml-20 pt-6 px-4 pb-16 md:ml-64 md:px-8">
-                <div className="w-full max-w-5xl mx-auto">
+                <div className="w-full max-w-5xl 2xl:max-w-6xl mx-auto">
 
                     {/* Header */}
                     <div className="flex items-center gap-4 mb-8">
@@ -318,7 +318,7 @@ export default function HistoricoSemanal() {
                             </div>
 
                             {/* Right sidebar */}
-                            <div className="flex flex-col gap-4 w-64 flex-shrink-0">
+                            <div className="flex flex-col gap-4 w-56 xl:w-64 2xl:w-72 flex-shrink-0">
                                 <div className="bg-neutral-900/40 border border-neutral-800 rounded-2xl p-4">
                                     <h3 className="text-white text-sm font-bold mb-3 flex items-center gap-2">
                                         <Layers size={14} className="text-yellow-500" />

@@ -535,7 +535,7 @@ export default function LeaderBoard() {
             <DashBoardHeader user={user} layout="sidebar" />
 
             <main className="ml-20 pt-6 px-4 sm:px-8 pb-20 flex justify-center relative z-10 md:ml-64">
-                <div className="w-full max-w-3xl">
+                <div className="w-full max-w-3xl 2xl:max-w-4xl">
                     <div className="flex flex-col md:flex-row md:items-center justify-between gap-6 mb-1 p-6 rounded-3xl backdrop-blur-md shadow-xl">
                         <div className="flex items-center gap-4">
                             <button

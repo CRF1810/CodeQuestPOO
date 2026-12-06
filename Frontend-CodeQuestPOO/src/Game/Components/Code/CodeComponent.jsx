@@ -78,7 +78,7 @@ export default function CodeComponent({
           />
         </div>
 
-        <div className="grid shrink-0 grid-cols-1 gap-3 sm:grid-cols-2 h-[196px] md:h-[188px]">
+        <div className="grid shrink-0 grid-cols-1 gap-3 sm:grid-cols-2 h-[clamp(150px,24vh,196px)] md:h-[clamp(150px,24vh,188px)]">
           <MentorBox
             status={mentorStatus}
             aiFeedback={aiFeedback}
@@ -93,7 +93,7 @@ export default function CodeComponent({
           <Objectives items={objectives} />
         </div>
 
-        <div className="h-[148px] shrink-0 md:h-[156px]">
+        <div className="h-[clamp(120px,18vh,148px)] shrink-0 md:h-[clamp(120px,18vh,156px)]">
           <ConsoleBox
             logs={logs}
             loading={loading || transitioning}

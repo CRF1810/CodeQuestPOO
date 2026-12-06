@@ -254,7 +254,7 @@ function MainCard({ player, calculoXp, currentDayOfWeek, navigate }) {
                 <img src={mago} alt="" className="animate-float h-full w-full object-contain object-right-bottom" />
             </div>
 
-            <div className="relative z-10 flex h-full flex-col gap-4 p-4 md:p-6">
+            <div className="relative z-10 flex h-full flex-col gap-4 p-4 md:p-6 2xl:p-7">
                 <div className="flex flex-wrap items-start justify-between gap-3">
                     <h2 className="text-xl font-black uppercase tracking-tight text-white md:text-2xl">
                         Bem-vindo, {player.name}!
@@ -265,7 +265,7 @@ function MainCard({ player, calculoXp, currentDayOfWeek, navigate }) {
                     </span>
                 </div>
 
-                <div className="grid gap-4 md:grid-cols-[minmax(0,248px)_1fr]">
+                <div className="grid gap-4 md:grid-cols-[minmax(0,248px)_1fr] 2xl:grid-cols-[minmax(0,280px)_1fr]">
                     <div className="flex flex-col gap-3">
                         <AccuracyChart accuracy={player.accuracy} errors={player.errors} />
 
@@ -366,7 +366,7 @@ function MapRing({ mapa, indice, cresceu, onOpen }) {
             aria-label={mapa.locked ? `${mapa.nome} (bloqueado)` : `Abrir ${mapa.nome}`}
             className="group flex flex-1 flex-col items-center gap-2 rounded-2xl border border-white/[0.05] bg-white/[0.02] px-1.5 py-3 transition-colors duration-200 hover:border-white/[0.12] hover:bg-white/[0.04] focus:outline-none focus-visible:ring-1 focus-visible:ring-yellow-500/60 sm:px-2 sm:py-4"
         >
-            <div className="relative h-[78px] w-[78px] sm:h-[92px] sm:w-[92px]">
+            <div className="relative h-[78px] w-[78px] sm:h-[92px] sm:w-[92px] 2xl:h-[104px] 2xl:w-[104px]">
                 <svg viewBox="0 0 80 80" className="h-full w-full -rotate-90">
                     <circle cx="40" cy="40" r={raio} fill="none" stroke="#1f1f1f" strokeWidth="6" />
                     <circle
@@ -909,7 +909,7 @@ export function DashBoard() {
 
             <main className="ml-20 p-4 md:ml-64 md:p-6">
 
-                <div className="grid grid-cols-1 items-stretch gap-4 xl:grid-cols-[minmax(0,3fr)_minmax(0,1fr)]">
+                <div className="grid grid-cols-1 items-stretch gap-4 xl:grid-cols-[minmax(0,3fr)_minmax(260px,1fr)]">
                     {progresso && progressaoXp && (
                         <MainCard
                             player={{

@@ -104,7 +104,7 @@ export default function Login() {
         <div className="w-full lg:w-1/2 flex items-center justify-center p-8">
           <div className="w-full max-w-md">
             <div className="text-center mb-8">
-              <img src={logo} alt="CodeQuestPOO RP Logo" className="mx-auto w-150 h-55 mb-4" />
+              <img src={logo} alt="CodeQuestPOO RP Logo" className="relative left-1/2 mb-4 block h-auto w-[clamp(260px,42vw,600px)] -translate-x-1/2" />
             </div>
 
             <div className="bg-slate-800/50 backdrop-blur-sm rounded-2xl shadow-2xl p-10 border border-slate-700/50">
@@ -213,7 +213,7 @@ export default function Login() {
             <img
               src={HeroSection}
               alt="Hero Section"
-              className="relative w-auto h-auto max-h-[750px] object-contain drop-shadow-2xl"
+              className="relative w-auto h-auto max-h-[75vh] 2xl:max-h-[750px] object-contain drop-shadow-2xl"
             />
           </div>
         </div>

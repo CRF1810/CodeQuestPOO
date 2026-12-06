@@ -508,7 +508,7 @@ export default function Landingpage() {
             </section>
 
             <section
-                className="hero-art-transition relative w-full py-80 px-20 overflow-hidden"
+                className="hero-art-transition relative w-full overflow-hidden py-[clamp(4rem,12vh,20rem)] px-[clamp(1.5rem,5vw,5rem)]"
                 style={{
                     backgroundImage: `url(${herois})`,
                     backgroundSize: "cover",
@@ -595,7 +595,7 @@ export default function Landingpage() {
             </section>
 
             <section
-                className="relative w-full py-70 px-60 overflow-hidden"
+                className="relative w-full overflow-hidden py-[clamp(4rem,14vh,17.5rem)] px-[clamp(1.5rem,8vw,15rem)]"
                 style={{
                     backgroundImage: `url(${FinalBg})`,
                     backgroundSize: "cover",

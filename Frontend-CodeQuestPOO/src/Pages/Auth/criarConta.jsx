@@ -384,7 +384,7 @@ export default function CriarConta() {
         <div className="w-full lg:w-1/2 flex items-center justify-center p-4 lg:p-6">
           <div className="w-full max-w-md">
             <div className="text-center mb-4 animate-fade-in">
-              <img src={logo} alt="CodeQuestPOO RP Logo" className=" w-150 h-40 mb-2 object-contain" />
+              <img src={logo} alt="CodeQuestPOO RP Logo" className="relative left-1/2 block w-[clamp(260px,42vw,600px)] h-auto mb-2 -translate-x-1/2 object-contain" />
             </div>
 
             <div className={`backdrop-blur-2xl rounded-3xl shadow-2xl border animate-fade-in-up transition-all duration-500 overflow-hidden ${step === 1

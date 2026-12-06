@@ -418,7 +418,7 @@ export default function Estatisticas() {
                     </button>
                 </div>
 
-                <div className="ml-35 mt-10">
+                <div className="mt-8 2xl:mt-10">
                     <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 mb-8">
                         <StatCard icon={Clock} label="Tempo Total de Jogo" value={formatTempo(totalTempo)} color="#06b6d4" />
                         <StatCard icon={Star} label="XP" value={`${totalXp.toLocaleString()} XP`} color="#eab308" />

@@ -28,7 +28,20 @@ body,
   width: 100%;
   min-height: 100%;
   background-color: #111111;
+}
 
+/* Em monitores grandes a interface cresce de forma uniforme (rem), mantendo
+   as mesmas proporções que tem num portátil. Até aos 1920px nada muda. */
+@media (min-width: 1920px) {
+  html {
+    font-size: 17px;
+  }
+}
+
+@media (min-width: 2560px) {
+  html {
+    font-size: 18px;
+  }
 }
 
 .logo {

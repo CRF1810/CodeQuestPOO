@@ -371,7 +371,7 @@ export default function Trophies() {
                     }}
                 />
 
-                <div className="relative mx-auto w-full max-w-6xl">
+                <div className="relative mx-auto w-full max-w-6xl 2xl:max-w-7xl">
 
                     {/* TABLETE DO MAPA */}
                     <header

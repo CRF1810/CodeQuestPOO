@@ -168,7 +168,7 @@ export default function Mentores() {
             />
 
             <main className="ml-20 pt-6 pb-12 flex justify-center min-h-screen md:ml-64">
-            <div className="w-full max-w-6xl px-6 flex flex-col">
+            <div className="w-full max-w-6xl 2xl:max-w-7xl px-6 flex flex-col">
 
                 <div className="flex items-center gap-4 mb-10 mt-4">
                     <button
