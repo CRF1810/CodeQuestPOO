@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useEffect, useId, useMemo, useState } from "react";
 
 const CORES = {
     sintaxe: "#ef4444",
@@ -7,6 +7,7 @@ const CORES = {
 };
 
 const CORES_FALLBACK = ["#ef4444", "#f59e0b", "#8b5cf6"];
+
 const CX = 110;
 const CY = 110;
 const RAIO = 86;
@@ -28,15 +29,58 @@ function arco(inicio, fim) {
     return `M ${a.x.toFixed(2)} ${a.y.toFixed(2)} A ${RAIO} ${RAIO} 0 ${grande} 1 ${b.x.toFixed(2)} ${b.y.toFixed(2)}`;
 }
 
-export default function SemicircleErrorChart({ categorias = [], total = 0, semClassificacao = 0 }) {
-    const [cresceu, setCresceu] = useState(false);
+function clarear(hex, quantidade) {
+    const valor = hex.replace("#", "");
+    const canais = [0, 2, 4].map(inicio => parseInt(valor.slice(inicio, inicio + 2), 16));
+    const mistos = canais.map(canal => Math.round(canal + (255 - canal) * quantidade));
+    return `rgb(${mistos[0]}, ${mistos[1]}, ${mistos[2]})`;
+}
 
-    useEffect(() => {
-        const timer = setTimeout(() => setCresceu(true), 150);
-        return () => clearTimeout(timer);
-    }, []);
+function prefereMenosMovimento() {
+    if (typeof window === "undefined" || !window.matchMedia) return false;
+    return window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+}
+
+export default function SemicircleErrorChart({ categorias = [], total = 0, semClassificacao = 0 }) {
+    const idBase = useId().replace(/[^a-zA-Z0-9]/g, "");
+    const [cresceu, setCresceu] = useState(false);
+    const [ativo, setAtivo] = useState(null);
+    const [totalAnimado, setTotalAnimado] = useState(0);
+    const menosMovimento = useMemo(prefereMenosMovimento, []);
 
     const totalSeguro = Number.isFinite(total) && total > 0 ? total : 0;
+
+    useEffect(() => {
+        if (menosMovimento) {
+            setCresceu(true);
+            return;
+        }
+
+        const timer = setTimeout(() => setCresceu(true), 140);
+        return () => clearTimeout(timer);
+    }, [menosMovimento]);
+
+    useEffect(() => {
+        if (menosMovimento) {
+            setTotalAnimado(totalSeguro);
+            return;
+        }
+
+        let frame;
+        const inicio = performance.now();
+        const duracao = 900;
+
+        const passo = (agora) => {
+            const progresso = Math.min((agora - inicio) / duracao, 1);
+            const suavizado = 1 - Math.pow(1 - progresso, 3);
+            setTotalAnimado(Math.round(totalSeguro * suavizado));
+            if (progresso < 1) frame = requestAnimationFrame(passo);
+        };
+
+        frame = requestAnimationFrame(passo);
+        return () => cancelAnimationFrame(frame);
+    }, [totalSeguro, menosMovimento]);
+
     let cursor = 180;
 
     const segmentos = categorias.map((categoria, indice) => {
@@ -53,8 +97,11 @@ export default function SemicircleErrorChart({ categorias = [], total = 0, semCl
 
         return {
             ...categoria,
+            indice,
             quantidade,
+            percentagem: categoria.percentagem ?? 0,
             cor,
+            corClara: clarear(cor, 0.35),
             d: angulo > 0.01
                 ? arco(
                     comIntervalo ? inicio + INTERVALO / 2 : inicio,
@@ -64,38 +111,84 @@ export default function SemicircleErrorChart({ categorias = [], total = 0, semCl
         };
     });
 
+    const emFoco = ativo !== null ? segmentos[ativo] : null;
+    const descricao = segmentos
+        .map(segmento => `${segmento.nome}: ${segmento.quantidade} (${segmento.percentagem}%)`)
+        .join(", ");
+
     return (
         <div className="flex flex-col gap-4">
-            <div className="relative mx-auto w-full max-w-[260px]">
+            <div className="relative mx-auto w-full max-w-[268px]">
+                <div
+                    className="pointer-events-none absolute inset-0"
+                    style={{
+                        background: "radial-gradient(circle at 50% 92%, rgba(255,255,255,0.07), transparent 62%)",
+                    }}
+                />
+
                 <svg
                     viewBox="0 0 220 122"
-                    className="w-full h-auto"
+                    className="relative h-auto w-full"
                     role="img"
-                    aria-label="Distribuição dos erros por categoria"
+                    aria-label={`Distribuição dos erros. ${descricao || "Sem erros classificados."}`}
                 >
+                    <defs>
+                        {segmentos.map(segmento => (
+                            <linearGradient
+                                key={`grad-${segmento.id ?? segmento.indice}`}
+                                id={`${idBase}-g${segmento.indice}`}
+                                gradientUnits="userSpaceOnUse"
+                                x1={CX}
+                                y1={CY - RAIO}
+                                x2={CX}
+                                y2={CY}
+                            >
+                                <stop offset="0%" stopColor={segmento.corClara} />
+                                <stop offset="100%" stopColor={segmento.cor} />
+                            </linearGradient>
+                        ))}
+                    </defs>
+
                     <path
                         d={arco(180, 360)}
                         fill="none"
-                        stroke="#1f1f1f"
+                        stroke="#191919"
                         strokeWidth={ESPESSURA}
-                        strokeLinecap="round"
+                        strokeLinecap="butt"
                     />
 
-                    {segmentos.map((segmento, indice) => (
+                    {totalSeguro === 0 && (
+                        <path
+                            d={arco(180, 360)}
+                            fill="none"
+                            stroke="#2c2c2c"
+                            strokeWidth={5}
+                            strokeLinecap="round"
+                            strokeDasharray="5 9"
+                            className="animate-pulse"
+                        />
+                    )}
+
+                    {segmentos.map(segmento => (
                         segmento.d ? (
                             <path
-                                key={segmento.id ?? indice}
+                                key={segmento.id ?? segmento.indice}
                                 d={segmento.d}
                                 fill="none"
-                                stroke={segmento.cor}
-                                strokeWidth={ESPESSURA}
+                                stroke={`url(#${idBase}-g${segmento.indice})`}
+                                strokeWidth={ativo === segmento.indice ? ESPESSURA + 5 : ESPESSURA}
                                 strokeLinecap="butt"
                                 pathLength={1}
                                 strokeDasharray={1}
                                 strokeDashoffset={cresceu ? 0 : 1}
+                                onMouseEnter={() => setAtivo(segmento.indice)}
+                                onMouseLeave={() => setAtivo(null)}
                                 style={{
-                                    transition: `stroke-dashoffset 700ms cubic-bezier(0.22, 1, 0.36, 1) ${indice * 140}ms`,
-                                    filter: `drop-shadow(0 0 6px ${segmento.cor}44)`,
+                                    opacity: ativo === null || ativo === segmento.indice ? 1 : 0.3,
+                                    transition: menosMovimento
+                                        ? "none"
+                                        : `stroke-dashoffset 750ms cubic-bezier(0.22, 1, 0.36, 1) ${segmento.indice * 130}ms, stroke-width 220ms ease, opacity 220ms ease`,
+                                    filter: `drop-shadow(0 0 ${ativo === segmento.indice ? 12 : 6}px ${segmento.cor}${ativo === segmento.indice ? "99" : "44"})`,
                                 }}
                             />
                         ) : null
@@ -103,48 +196,82 @@ export default function SemicircleErrorChart({ categorias = [], total = 0, semCl
 
                     <text
                         x={CX}
-                        y={94}
+                        y={emFoco ? 92 : 96}
                         textAnchor="middle"
-                        fontSize="30"
+                        fontSize={emFoco ? 26 : 32}
                         fontWeight="800"
-                        fill="#ffffff"
+                        fill={emFoco ? emFoco.cor : "#ffffff"}
+                        style={{ transition: menosMovimento ? "none" : "fill 200ms ease" }}
                     >
-                        {totalSeguro}
+                        {emFoco ? `${emFoco.percentagem}%` : totalAnimado}
                     </text>
                     <text
                         x={CX}
-                        y={112}
+                        y={emFoco ? 110 : 114}
                         textAnchor="middle"
-                        fontSize="10"
+                        fontSize="9.5"
+                        fontWeight="600"
                         letterSpacing="1.6"
-                        fill="#737373"
+                        fill={emFoco ? "#a3a3a3" : "#737373"}
                     >
-                        ERROS
+                        {emFoco ? (emFoco.nome ?? "").toUpperCase() : "ERROS"}
                     </text>
                 </svg>
             </div>
 
-            <div className="flex flex-col gap-2">
-                {segmentos.map((segmento, indice) => (
-                    <div key={segmento.id ?? indice} className="flex items-center gap-2">
-                        <span
-                            className="w-2.5 h-2.5 rounded-full flex-shrink-0"
-                            style={{ backgroundColor: segmento.cor }}
-                        />
-                        <span className="text-xs text-gray-300 flex-1 truncate">
-                            {segmento.nome}
-                        </span>
-                        <span className="text-[10px] text-gray-500 tabular-nums">
-                            {segmento.percentagem ?? 0}%
-                        </span>
-                        <span
-                            className="text-xs font-bold tabular-nums w-8 text-right"
-                            style={{ color: segmento.quantidade > 0 ? segmento.cor : "#4b4b4b" }}
+            <div className="flex flex-col gap-1">
+                {segmentos.map(segmento => {
+                    const selecionado = ativo === segmento.indice;
+
+                    return (
+                        <div
+                            key={segmento.id ?? segmento.indice}
+                            onMouseEnter={() => setAtivo(segmento.indice)}
+                            onMouseLeave={() => setAtivo(null)}
+                            className="rounded-xl px-2 py-1.5 transition-colors duration-200"
+                            style={{ backgroundColor: selecionado ? `${segmento.cor}14` : "transparent" }}
                         >
-                            {segmento.quantidade}×
-                        </span>
-                    </div>
-                ))}
+                            <div className="flex items-center gap-2">
+                                <span
+                                    className="h-2.5 w-2.5 flex-shrink-0 rounded-full"
+                                    style={{
+                                        backgroundColor: segmento.cor,
+                                        boxShadow: `0 0 ${selecionado ? 10 : 6}px ${segmento.cor}${selecionado ? "cc" : "77"}`,
+                                    }}
+                                />
+                                <span
+                                    className="flex-1 truncate text-xs transition-colors duration-200"
+                                    style={{ color: selecionado ? "#ffffff" : "#d4d4d4" }}
+                                >
+                                    {segmento.nome}
+                                </span>
+                                <span className="text-[10px] tabular-nums" style={{ color: segmento.cor }}>
+                                    {segmento.percentagem}%
+                                </span>
+                                <span
+                                    className="w-8 text-right text-xs font-bold tabular-nums"
+                                    style={{ color: segmento.quantidade > 0 ? segmento.cor : "#525252" }}
+                                >
+                                    {segmento.quantidade}×
+                                </span>
+                            </div>
+
+                            <div className="mt-1.5 h-[3px] overflow-hidden rounded-full bg-neutral-900">
+                                <div
+                                    className="h-full rounded-full"
+                                    style={{
+                                        width: cresceu ? `${segmento.percentagem}%` : "0%",
+                                        backgroundColor: segmento.cor,
+                                        boxShadow: `0 0 6px ${segmento.cor}66`,
+                                        transition: menosMovimento
+                                            ? "none"
+                                            : `width 850ms cubic-bezier(0.22, 1, 0.36, 1) ${320 + segmento.indice * 120}ms`,
+                                    }}
+                                />
+                            </div>
+                        </div>
+                    );
+                })}
             </div>
 
             {totalSeguro === 0 && (
