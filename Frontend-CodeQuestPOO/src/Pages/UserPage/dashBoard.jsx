@@ -7,9 +7,6 @@ import { getDesempenhoCodigo } from "../../Services/users/performaceService";
 import { getUserTempo } from "../../Services/users/jogTemService";
 import { obterXPAluno } from "../../Services/gameplay/xpProgressService";
 import { getMapas } from "../../Services/maps/mapasService";
-import map1 from "../../Assets/Maps/FirstMap.png";
-import map2 from "../../Assets/Maps/SecondMap.png";
-import map3 from "../../Assets/Maps/ThirdMap.png";
 import { useState, useEffect } from "react";
 import mago from "../../Assets/DashBoard/mago.png";
 import loadingVideo from "../../Assets/Loading/loading.webm";
@@ -18,8 +15,6 @@ import {
     ChartNoAxesCombined,
     Map as MapIcon,
     Lock,
-    Skull,
-    CheckCircle2,
     Target,
     BookOpen,
     Flame,
@@ -311,16 +306,83 @@ function MainCard({ player, calculoXp, currentDayOfWeek, navigate }) {
 }
 
 // ============================================================
-// 🔷 MapsPanel
+// 🔷 MapsPanel — três anéis de progresso, clicáveis
 // ============================================================
+const ROTAS_MAPA = ["/FlorestaDosAlgoritmos", "/VilaDaLogica", "/CasteloDoCaos"];
+
+function MapRing({ mapa, indice, cresceu, onOpen }) {
+    const pct = mapa.total > 0 ? Math.min((mapa.desafios / mapa.total) * 100, 100) : 0;
+    const raio = 34;
+    const circunferencia = 2 * Math.PI * raio;
+    const cor = mapa.locked ? "#3f3f46" : "#22c55e";
+
+    return (
+        <button
+            type="button"
+            onClick={onOpen}
+            title={mapa.locked ? `${mapa.nome} — bloqueado` : `Abrir ${mapa.nome}`}
+            aria-label={mapa.locked ? `${mapa.nome} (bloqueado)` : `Abrir ${mapa.nome}`}
+            className="group flex flex-col items-center gap-2 rounded-2xl p-2 transition-colors duration-200 hover:bg-white/[0.04] focus:outline-none focus-visible:ring-1 focus-visible:ring-green-500/60"
+        >
+            <div className="relative h-[86px] w-[86px]">
+                <svg viewBox="0 0 80 80" className="h-full w-full -rotate-90">
+                    <circle cx="40" cy="40" r={raio} fill="none" stroke="#1f1f1f" strokeWidth="6" />
+                    <circle
+                        cx="40"
+                        cy="40"
+                        r={raio}
+                        fill="none"
+                        stroke={cor}
+                        strokeWidth="6"
+                        strokeLinecap="round"
+                        strokeDasharray={`${circunferencia * (cresceu ? pct / 100 : 0)} ${circunferencia}`}
+                        style={{
+                            transition: "stroke-dasharray 900ms cubic-bezier(0.22, 1, 0.36, 1)",
+                            transitionDelay: `${indice * 100}ms`,
+                        }}
+                    />
+                </svg>
+
+                <div className="absolute inset-0 flex items-center justify-center">
+                    {mapa.locked ? (
+                        <Lock size={15} className="text-neutral-500" />
+                    ) : (
+                        <span className="text-sm font-black leading-none text-white">
+                            {Math.round(pct)}%
+                        </span>
+                    )}
+                </div>
+            </div>
+
+            <span
+                className={`line-clamp-2 px-1 text-center text-[10px] font-semibold leading-tight ${
+                    mapa.locked ? "text-neutral-600" : "text-neutral-300"
+                }`}
+            >
+                {mapa.nome}
+            </span>
+        </button>
+    );
+}
 
 function MapsPanel({ maps }) {
+    const navigate = useNavigate();
     const [cresceu, setCresceu] = useState(false);
 
     useEffect(() => {
         const timer = setTimeout(() => setCresceu(true), 200);
         return () => clearTimeout(timer);
     }, []);
+
+    const abrirMapa = (mapa, indice) => {
+        if (mapa.locked) {
+            navigate("/Maps");
+            return;
+        }
+
+        const destino = ROTAS_MAPA[(mapa.id ?? indice + 1) - 1] ?? "/Maps";
+        navigate(destino);
+    };
 
     return (
         <div className="bg-[#151414] rounded-4xl border border-gray-800 p-4 flex flex-col gap-3 flex-1 animate-slideInDown">
@@ -329,84 +391,31 @@ function MapsPanel({ maps }) {
                     <MapIcon size={18} />
                     Mapas de Aprendizado
                 </h3>
+                <button
+                    onClick={() => navigate("/Maps")}
+                    className="text-[10px] text-gray-500 transition-colors duration-200 hover:text-white"
+                >
+                    Ver todos
+                </button>
             </div>
 
-            {maps.map((m, i) => {
-                const pct = m.total > 0 ? Math.min((m.desafios / m.total) * 100, 100) : 0;
-
-                return (
-                    <div
-                        key={i}
-                        className="flex flex-col gap-2 hover:scale-105 transition-transform duration-300 mt-3 animate-fadeIn"
-                        style={{ animationDelay: `${i * 90}ms` }}
-                    >
-                        <div
-                            className="rounded-lg h-14 flex items-center justify-between px-3 mt-3"
-                        >
-                            <div className="flex items-center gap-2">
-                                <div className="relative w-18 h-22 mb-4 flex-shrink-0">
-                                    <img
-                                        src={m.mapImg}
-                                        alt={m.nome}
-                                        className={`w-full h-full rounded-2xl mb-2 transition-all duration-300 ${m.locked ? "grayscale opacity-40" : ""
-                                            }`}
-                                    />
-                                    {m.locked && (
-                                        <div className="absolute inset-0 flex items-center justify-center mb-2">
-                                            <Lock size={14} className="text-gray-400" />
-                                        </div>
-                                    )}
-                                </div>
-
-                                <div>
-                                    <p className={`text-xs font-semibold leading-none ${m.locked ? "text-gray-600" : "text-white"}`}>
-                                        {m.nome}
-                                    </p>
-                                    <p className="text-gray-500 text-[10px] mt-0.5 flex items-center gap-1">
-                                        <Skull size={10} />
-                                        Boss: {m.boss}
-                                    </p>
-                                </div>
-                            </div>
-
-                            {m.locked ? (
-                                <div className="flex items-center gap-1 text-gray-600">
-                                    <Lock size={13} />
-                                    <span className="text-[10px] font-semibold">Bloqueado</span>
-                                </div>
-                            ) : m.done ? (
-                                <div className="flex items-center gap-1 text-green-400">
-                                    <CheckCircle2 size={13} />
-                                    <span className="text-[10px] font-bold">Completo</span>
-                                </div>
-                            ) : (
-                                <span className="text-[10px] font-bold" style={{ color: m.color }}>
-                                    {pct.toFixed(0)}%
-                                </span>
-                            )}
-                        </div>
-
-                        <div className="flex justify-between text-[10px] text-gray-500">
-                            <span>Progresso</span>
-                            <span className={m.locked ? "text-gray-700" : "text-gray-400"}>
-                                {m.locked ? "— / —" : `${m.desafios}/${m.total} Desafios`}
-                            </span>
-                        </div>
-
-                        <div className="h-1 bg-gray-800 rounded-full">
-                            <div
-                                className="h-1 rounded-full transition-all duration-1000"
-                                style={{
-                                    width: `${cresceu && !m.locked ? pct : 0}%`,
-                                    backgroundColor: m.locked ? "#374151" : m.color,
-                                    boxShadow: (!m.locked && pct > 0) ? `0 0 6px ${m.color}66` : "none",
-                                    animation: m.done ? "glow 2s ease-in-out infinite" : "none",
-                                }}
-                            />
-                        </div>
-                    </div>
-                );
-            })}
+            {maps.length === 0 ? (
+                <p className="flex flex-1 items-center justify-center py-8 text-[11px] text-gray-600">
+                    A carregar mapas…
+                </p>
+            ) : (
+                <div className="flex flex-1 items-center justify-around gap-2">
+                    {maps.slice(0, 3).map((mapa, indice) => (
+                        <MapRing
+                            key={mapa.id ?? indice}
+                            mapa={mapa}
+                            indice={indice}
+                            cresceu={cresceu}
+                            onOpen={() => abrirMapa(mapa, indice)}
+                        />
+                    ))}
+                </div>
+            )}
         </div>
     );
 }
@@ -431,7 +440,7 @@ function ErrorTypesPanel({ resumo }) {
                 </h3>
                 <button
                     onClick={() => navigate("/Erros")}
-                    className="w-20 h-5 p-3 rounded-lg border border-gray-700 flex items-center justify-center text-gray-500 text-xs hover:text-white"
+                    className="w-20 h-5 p-3 rounded-lg border border-gray-700 flex items-center justify-center text-gray-500 text-xs transition-colors duration-200 hover:text-white"
                 >
                     Ver mais
                 </button>
@@ -679,17 +688,15 @@ export function DashBoard() {
 
     useEffect(() => {
         const token = localStorage.getItem("cq_token");
-        const MAP_IMAGES = [map1, map2, map3];
         try {
             getMapas()
                 .then(mapas => getProgresso(token).then(progresso => ({ mapas, progresso })))
                 .then(({ mapas, progresso }) => {
 
-                    const combinados = mapas.map((m, index) => {
+                    const combinados = mapas.map((m) => {
                         const prog = progresso.find(p => p.mapa === m.id) || {};
                         return {
                             ...m,
-                            mapImg: MAP_IMAGES[index] || map1,
                             desafios: prog.desafios_completos || 0,
                             total: prog.total_desafios || 0,
                             locked: !prog.desbloqueado,

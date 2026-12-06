@@ -111,7 +111,6 @@ export default function SemicircleErrorChart({ categorias = [], total = 0, semCl
         };
     });
 
-    const emFoco = ativo !== null ? segmentos[ativo] : null;
     const descricao = segmentos
         .map(segmento => `${segmento.nome}: ${segmento.quantidade} (${segmento.percentagem}%)`)
         .join(", ");
@@ -176,7 +175,7 @@ export default function SemicircleErrorChart({ categorias = [], total = 0, semCl
                                 d={segmento.d}
                                 fill="none"
                                 stroke={`url(#${idBase}-g${segmento.indice})`}
-                                strokeWidth={ativo === segmento.indice ? ESPESSURA + 5 : ESPESSURA}
+                                strokeWidth={ESPESSURA}
                                 strokeLinecap="butt"
                                 pathLength={1}
                                 strokeDasharray={1}
@@ -184,11 +183,10 @@ export default function SemicircleErrorChart({ categorias = [], total = 0, semCl
                                 onMouseEnter={() => setAtivo(segmento.indice)}
                                 onMouseLeave={() => setAtivo(null)}
                                 style={{
-                                    opacity: ativo === null || ativo === segmento.indice ? 1 : 0.3,
                                     transition: menosMovimento
                                         ? "none"
-                                        : `stroke-dashoffset 750ms cubic-bezier(0.22, 1, 0.36, 1) ${segmento.indice * 130}ms, stroke-width 220ms ease, opacity 220ms ease`,
-                                    filter: `drop-shadow(0 0 ${ativo === segmento.indice ? 12 : 6}px ${segmento.cor}${ativo === segmento.indice ? "99" : "44"})`,
+                                        : `stroke-dashoffset 750ms cubic-bezier(0.22, 1, 0.36, 1) ${segmento.indice * 130}ms, filter 200ms ease`,
+                                    filter: `drop-shadow(0 0 ${ativo === segmento.indice ? 9 : 6}px ${segmento.cor}${ativo === segmento.indice ? "77" : "44"})`,
                                 }}
                             />
                         ) : null
@@ -196,25 +194,24 @@ export default function SemicircleErrorChart({ categorias = [], total = 0, semCl
 
                     <text
                         x={CX}
-                        y={emFoco ? 92 : 96}
+                        y={96}
                         textAnchor="middle"
-                        fontSize={emFoco ? 26 : 32}
+                        fontSize="32"
                         fontWeight="800"
-                        fill={emFoco ? emFoco.cor : "#ffffff"}
-                        style={{ transition: menosMovimento ? "none" : "fill 200ms ease" }}
+                        fill="#ffffff"
                     >
-                        {emFoco ? `${emFoco.percentagem}%` : totalAnimado}
+                        {totalAnimado}
                     </text>
                     <text
                         x={CX}
-                        y={emFoco ? 110 : 114}
+                        y={114}
                         textAnchor="middle"
                         fontSize="9.5"
                         fontWeight="600"
                         letterSpacing="1.6"
-                        fill={emFoco ? "#a3a3a3" : "#737373"}
+                        fill="#737373"
                     >
-                        {emFoco ? (emFoco.nome ?? "").toUpperCase() : "ERROS"}
+                        ERROS
                     </text>
                 </svg>
             </div>
@@ -234,10 +231,7 @@ export default function SemicircleErrorChart({ categorias = [], total = 0, semCl
                             <div className="flex items-center gap-2">
                                 <span
                                     className="h-2.5 w-2.5 flex-shrink-0 rounded-full"
-                                    style={{
-                                        backgroundColor: segmento.cor,
-                                        boxShadow: `0 0 ${selecionado ? 10 : 6}px ${segmento.cor}${selecionado ? "cc" : "77"}`,
-                                    }}
+                                    style={{ backgroundColor: segmento.cor }}
                                 />
                                 <span
                                     className="flex-1 truncate text-xs transition-colors duration-200"

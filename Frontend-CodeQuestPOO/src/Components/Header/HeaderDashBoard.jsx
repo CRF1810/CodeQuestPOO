@@ -337,11 +337,6 @@ export default function DashBoardHeader({ user, layout = "sidebar" }) {
   return (
     <>
       <style>{`
-        @keyframes statPop {
-          0% { transform: scale(1); }
-          50% { transform: scale(1.08); }
-          100% { transform: scale(1); }
-        }
         @keyframes fadeSlideIn {
           from { opacity: 0; transform: translateY(-8px); }
           to { opacity: 1; transform: translateY(0); }
@@ -355,10 +350,8 @@ export default function DashBoardHeader({ user, layout = "sidebar" }) {
           animation: fadeSlideIn 0.4s ease both;
         }
         .stat-pill:hover {
-          animation: statPop 0.3s ease;
           background: rgba(6,182,212,0.12) !important;
           border-color: rgba(6,182,212,0.35) !important;
-          transform: translateY(-1px);
         }
         .stat-pill:hover span {
           color: #67e8f9 !important;
@@ -381,7 +374,7 @@ export default function DashBoardHeader({ user, layout = "sidebar" }) {
           <img
             src={logo}
             alt="CodeQuest POO Logo"
-            className="h-14 w-auto hover:scale-105 transition-transform duration-300"
+            className="h-14 w-auto transition-opacity duration-200 hover:opacity-85"
           />
         </div>
 
@@ -458,7 +451,7 @@ export default function DashBoardHeader({ user, layout = "sidebar" }) {
 
             <button
               type="button"
-              className="w-10 h-10 rounded-full flex items-center justify-center font-bold text-white transition-all duration-200 hover:scale-105"
+              className="w-10 h-10 rounded-full flex items-center justify-center font-bold text-white transition-colors duration-200 hover:brightness-110"
               style={{
                 background: "linear-gradient(135deg, #06b6d4, #0891b2)",
                 border: "2px solid rgba(255,255,255,0.1)",
