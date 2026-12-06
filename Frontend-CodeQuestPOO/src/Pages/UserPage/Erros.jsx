@@ -13,7 +13,7 @@ import {
 } from "lucide-react";
 import loadingVideo from "../../Assets/Loading/loading.webm";
 
-const ERRO_COLORS = ["#7c3aed", "#3b82f6", "#f59e0b", "#ef4444", "#06b6d4", "#22c55e"];
+const ERRO_COLORS = { 1: "#ef4444", 2: "#f59e0b", 3: "#8b5cf6" };
 const PAGE_SIZE = 5;
 
 function formatDate(d) {
@@ -89,10 +89,10 @@ function ErrosBars({ erros = [] }) {
   if (!erros.length) return (
     <p className="text-neutral-500 text-sm">Ainda não há dados de erros classificados.</p>
   );
-  const max = erros[0].count;
+  const max = Math.max(...erros.map(e => e.count), 1);
   return (
     <div className="flex flex-col gap-3">
-      {erros.map((e, i) => (
+      {erros.map((e) => (
         <div key={e.id} className="flex items-center gap-3">
           <span className="text-sm text-neutral-300 w-40 flex-shrink-0">{e.nome}</span>
           <div className="flex-1 h-2 bg-neutral-900 rounded-full overflow-hidden border border-neutral-800">
@@ -100,7 +100,7 @@ function ErrosBars({ erros = [] }) {
               className="h-full rounded-full transition-all duration-700"
               style={{
                 width: `${Math.round((e.count / max) * 100)}%`,
-                backgroundColor: ERRO_COLORS[i % ERRO_COLORS.length]
+                backgroundColor: ERRO_COLORS[e.id] ?? "#8b5cf6"
               }}
             />
           </div>

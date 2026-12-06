@@ -1,5 +1,6 @@
 import { DesempenhoAluno } from '../../Utils/types.js';
 import { handleError } from '../../Utils/error.js';
+import { ErrosService } from '../erros/erros.service.js';
 import DesempenhoDesafio from '../../Models/DesempenhoDesafio/desempenhoDesafio.js';
 import {
   Aluno,
@@ -83,31 +84,19 @@ export class DesempenhoService {
       const taxaAcerto = totalRespostas > 0
         ? Math.round((totalCertas / totalRespostas) * 100)
         : 0;
-      const contagemErros: Record<string, {
-        id: number,
-        nome: string,
-        descricao: string | null,
-        count: number
-      }> = {};
-      for (const d of desempenhos) {
-        if (d.tipoErro) {
-          const key = String(d.tipoErro.id);
-          if (!contagemErros[key]) {
-            contagemErros[key] = {
-              id: d.tipoErro.id,
-              nome: d.tipoErro.nome,
-              descricao: d.tipoErro.descricao,
-              count: 0,
-            };
-          }
-          contagemErros[key].count += d.respostas_erradas ?? 0;
-        }
-      }
+      const resumoErros = await ErrosService.getResumoCategorias(alunoId);
 
-      const errosMaisFrequentes = Object.values(contagemErros)
+      const errosMaisFrequentes = resumoErros.categorias
+        .map(categoria => ({
+          id: categoria.id,
+          nome: categoria.nome,
+          descricao: categoria.descricao,
+          count: categoria.quantidade,
+          percentagem: categoria.percentagem,
+        }))
         .sort((a, b) => b.count - a.count);
 
-      const tipoErroMaisComum = errosMaisFrequentes[0] ?? null;
+      const tipoErroMaisComum = errosMaisFrequentes.find(erro => erro.count > 0) ?? null;
 
       const porDesafio = desempenhos.map(d => ({
         desempenho_id: d.id,

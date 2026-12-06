@@ -7,7 +7,6 @@ import Desafio from '../../Models/Desafio/desafio.js';
 import Nivel from '../../Models/Nivel/nivel.js';
 import DesempenhoDesafio from '../../Models/DesempenhoDesafio/desempenhoDesafio.js';
 import { TempoService } from '../tempo/tempo.service.js';
-import { ErroJogador } from '../../Models/index.js';
 
 export class DesafiosService {
 
@@ -156,17 +155,6 @@ export class DesafiosService {
                 },
                 { where: { aluno_id: alunoId } }
             );
-
-            if (tipo_erro_id !== null) {
-                const [erroJogador, created] = await ErroJogador.findOrCreate({
-                    where: { aluno_id: alunoId, tipo_erro_id },
-                    defaults: { aluno_id: alunoId, tipo_erro_id, quantidade: 1 }
-                });
-
-                if (!created) {
-                    await erroJogador.increment('quantidade', { by: 1 });
-                }
-            }
 
             const progresso = await ProgressoAluno.findOne(
                 {

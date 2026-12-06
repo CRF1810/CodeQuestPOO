@@ -26,10 +26,7 @@ const INSTRUCOES_FEEDBACK: Record<number, string> = {
 const NOMES_TIPO_ERRO: Record<number, string> = {
   1: "Sintaxe",
   2: "Lógica",
-  3: "Conceito de POO",
-  4: "Encapsulamento",
-  5: "Herança",
-  6: "Polimorfismo",
+  3: "Compreensão",
 };
 
 const limitarFeedback = (texto: string): string => {

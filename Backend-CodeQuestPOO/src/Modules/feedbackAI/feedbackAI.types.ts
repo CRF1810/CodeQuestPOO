@@ -1,6 +1,6 @@
 export interface FeedbackInput {
   tipo_feedback_id: 1 | 2 | 3;
-  tipo_erro_id?: 1 | 2 | 3 | 4 | 5 | 6 | null;
+  tipo_erro_id?: 1 | 2 | 3 | null;
   titulo?: string;
   objetivos?: string[];
   codigo?: string;

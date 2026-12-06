@@ -3,6 +3,8 @@ import verificarToken, { type AuthRequest } from "../../Middlewares/auth.middlew
 import JogadorSessao from "../../Models/Sessoes/sessoes.js";
 import ResearchEvent from "../../Models/ResearchEvent/researchEvent.js";
 import Desafio from "../../Models/Desafio/desafio.js";
+import ErroJogador from "../../Models/ErroJogador/erroJogador.js";
+import sequelize from "../../Config/sequelize.js";
 
 const router = Router();
 const EVENT_TYPES = new Set(["execution", "feedback", "hint_request", "challenge_complete", "challenge_failed", "challenge_abandoned"]);
@@ -41,20 +43,46 @@ router.post("/sessions/:sessionId/events", verificarToken, async (req: AuthReque
     }
 
     const body = req.body ?? {};
-    const event = await ResearchEvent.create({
-      aluno_id: alunoId,
-      sessao_id: sessionId,
-      desafio_id: desafioId,
-      event_type,
-      execution_success: typeof body.execution_success === "boolean" ? body.execution_success : null,
-      correct_solution: typeof body.correct_solution === "boolean" ? body.correct_solution : null,
-      completion_time_ms: Number.isFinite(body.completion_time_ms) ? Math.max(0, Math.round(body.completion_time_ms)) : null,
-      score: Number.isFinite(body.score) ? Math.max(0, Math.min(100, Math.round(body.score))) : null,
-      tipo_erro_id: Number.isInteger(body.tipo_erro_id) ? body.tipo_erro_id : null,
-      tipo_feedback_id: Number.isInteger(body.tipo_feedback_id) ? body.tipo_feedback_id : null,
-      feedback_text: typeof body.feedback_text === "string" ? body.feedback_text.slice(0, 2000) : null,
-      hint_key: typeof body.hint_key === "string" ? body.hint_key.slice(0, 64) : null,
+    const event = await sequelize.transaction(async (transaction) => {
+      const criado = await ResearchEvent.create({
+        aluno_id: alunoId,
+        sessao_id: sessionId,
+        desafio_id: desafioId,
+        event_type,
+        execution_success: typeof body.execution_success === "boolean" ? body.execution_success : null,
+        correct_solution: typeof body.correct_solution === "boolean" ? body.correct_solution : null,
+        completion_time_ms: Number.isFinite(body.completion_time_ms) ? Math.max(0, Math.round(body.completion_time_ms)) : null,
+        score: Number.isFinite(body.score) ? Math.max(0, Math.min(100, Math.round(body.score))) : null,
+        tipo_erro_id: Number.isInteger(body.tipo_erro_id) ? body.tipo_erro_id : null,
+        tipo_feedback_id: Number.isInteger(body.tipo_feedback_id) ? body.tipo_feedback_id : null,
+        feedback_text: typeof body.feedback_text === "string" ? body.feedback_text.slice(0, 2000) : null,
+        hint_key: typeof body.hint_key === "string" ? body.hint_key.slice(0, 64) : null,
+      }, { transaction });
+
+      // O agregado por aluno passa a ser mantido no exato momento em que a
+      // ocorrência é registada: uma execução falhada = +1 na categoria.
+      const contaParaAgregado =
+        criado.event_type === "execution" &&
+        criado.correct_solution === false &&
+        criado.tipo_erro_id !== null;
+
+      if (contaParaAgregado) {
+        const tipoErroId = criado.tipo_erro_id as number;
+
+        const [registro, criadoAgora] = await ErroJogador.findOrCreate({
+          where: { aluno_id: alunoId, tipo_erro_id: tipoErroId },
+          defaults: { aluno_id: alunoId, tipo_erro_id: tipoErroId, quantidade: 1 },
+          transaction,
+        });
+
+        if (!criadoAgora) {
+          await registro.increment("quantidade", { by: 1, transaction });
+        }
+      }
+
+      return criado;
     });
+
     res.status(201).json({ event_id: event.id });
   } catch (error) {
     console.error("Erro ao registar evento de investigação:", error);

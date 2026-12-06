@@ -1,8 +1,14 @@
 import { Router } from "express";
-import { getErrosPorAluno } from "./erros.controller.js"
+import { getErrosPorAluno, getResumoErros } from "./erros.controller.js"
 import verificarToken from '../../Middlewares/auth.middleware.js';
 
 const router = Router()
+
+router.get(
+    "/resumo",
+    verificarToken,
+    getResumoErros
+);
 
 router.get(
     "/",

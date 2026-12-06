@@ -1,63 +1,37 @@
+// Categorias alinhadas com a tabela tipos_erro:
+//   1 = Sintaxe      2 = Lógica      3 = Compreensão
+//
+// A ordem dos testes importa: um TypeError causado por um método chamado com
+// o número errado de argumentos é uma dificuldade de compreensão de POO,
+// enquanto um TypeError de operação inválida entre tipos é um problema de
+// lógica. Por isso a compreensão é testada antes da lógica genérica.
 export default function classifyError(rawError) {
     if (!rawError) return null
 
     const err = String(rawError)
 
-    // --- Sintaxe (id 1) ---
-    if (
-        err.includes("SyntaxError") ||
-        err.includes("IndentationError") ||
-        err.includes("TabError")
-    ) {
+    // 1. Sintaxe — o código nem chega a executar
+    if (/SyntaxError|IndentationError|TabError/.test(err)) {
         return 1
     }
 
-    // --- Herança (id 5) ---
-    // super() mal usado, MRO, classes base erradas
+    // 3. Compreensão — classes, atributos, métodos, herança e estrutura
     if (
-        err.includes("super(") ||
-        err.includes("MRO") ||
-        err.includes("cannot unpack") ||
-        err.includes("__bases__")
+        /AttributeError|has no attribute/.test(err) ||
+        /super\(|MRO|__bases__|__init__|__str__|__repr__|__eq__/.test(err) ||
+        /takes .*argument|unexpected keyword argument|positional argument|missing .*required positional/.test(err) ||
+        /NameError: name '(self|cls)' is not defined/.test(err) ||
+        /must be an instance of|object is not an instance/.test(err)
     ) {
-        return 5
+        return 3
     }
 
-    // --- Encapsulamento (id 4) ---
-    // Acesso a atributos privados, self mal usado
+    // 2. Lógica — executa, mas o raciocínio ou o fluxo de controlo falham
     if (
-        err.includes("AttributeError") ||
-        err.includes("'NoneType' object has no attribute") ||
-        err.includes("object has no attribute")
-    ) {
-        return 4
-    }
-
-    // --- Polimorfismo (id 6) ---
-    // Métodos com assinatura errada, override indevido
-    if (
-        err.includes("takes") && err.includes("argument") ||
-        err.includes("unexpected keyword argument") ||
-        err.includes("positional argument")
-    ) {
-        return 6
-    }
-
-    // --- Lógica (id 2) ---
-    // Erros de execução: variáveis, tipos, índices, divisão
-    if (
-        err.includes("NameError") ||
-        err.includes("TypeError") ||
-        err.includes("ValueError") ||
-        err.includes("ZeroDivisionError") ||
-        err.includes("IndexError") ||
-        err.includes("KeyError") ||
-        err.includes("RecursionError") ||
-        err.includes("StopIteration")
+        /NameError|TypeError|ValueError|ZeroDivisionError|IndexError|KeyError|RecursionError|StopIteration|UnboundLocalError|OverflowError|ArithmeticError|FileNotFoundError|EOFError/.test(err)
     ) {
         return 2
     }
 
     return 2
-
 }

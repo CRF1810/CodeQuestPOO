@@ -1,0 +1,93 @@
+-- ============================================================
+-- CodeQuestPOO — Backup e restauro
+-- Migração: 6 tipos de erro -> 3 categorias (Sintaxe / Lógica / Compreensão)
+-- Data: 2026-12-06
+-- Projeto Supabase: gunhsyjupgjxakrkjtqc
+-- ============================================================
+--
+-- ANTES de qualquer alteração foram criadas cópias completas dentro da
+-- própria base de dados, na schema public:
+--
+--   backup_20261206_alunos              (12 linhas)
+--   backup_20261206_tipos_erro          (6 linhas)
+--   backup_20261206_erros_jogador       (10 linhas)
+--   backup_20261206_desempenho_desafio  (76 linhas)
+--   backup_20261206_research_events     (283 linhas)
+--
+-- Estas tabelas mantêm-se na base de dados e incluem TODAS as colunas,
+-- incluindo as passwords (hash bcrypt) dos alunos. Não apagar sem antes
+-- confirmar que a aplicação está estável.
+--
+-- ------------------------------------------------------------
+-- RESTAURO DE EMERGÊNCIA
+-- ------------------------------------------------------------
+-- Executar por esta ordem (os filhos primeiro, para não violar as FKs):
+--
+--   DELETE FROM research_events;
+--   DELETE FROM erros_jogador;
+--   DELETE FROM desempenho_desafio;
+--   DELETE FROM tipos_erro;
+--
+--   INSERT INTO tipos_erro          SELECT * FROM backup_20261206_tipos_erro;
+--   INSERT INTO research_events     SELECT * FROM backup_20261206_research_events;
+--   INSERT INTO erros_jogador       SELECT * FROM backup_20261206_erros_jogador;
+--   INSERT INTO desempenho_desafio  SELECT * FROM backup_20261206_desempenho_desafio;
+--
+--   DROP INDEX IF EXISTS desempenho_desafio_aluno_desafio_key;
+--   DROP INDEX IF EXISTS erros_jogador_aluno_tipo_key;
+--   DROP INDEX IF EXISTS tipos_erro_codigo_key;
+--   ALTER TABLE tipos_erro DROP COLUMN IF EXISTS codigo;
+--   SELECT setval('tipos_erro_id_seq', (SELECT MAX(id) FROM tipos_erro), true);
+--
+-- A tabela alunos nunca é alterada; o restauro acima não lhe toca.
+--
+-- ------------------------------------------------------------
+-- RESUMO DA MIGRAÇÃO APLICADA
+-- ------------------------------------------------------------
+-- 1. Cópia de segurança das 5 tabelas (acima).
+-- 2. Deduplicação de desempenho_desafio: 5 pares duplicados no desafio 7
+--    (alunos 1, 3, 4, 5, 12). Manteve-se a linha mais recente, somando as
+--    tentativas das duas; as linhas originais continuam em
+--    backup_20261206_desempenho_desafio. 76 -> 71 linhas.
+-- 3. tipos_erro passa a ter 3 linhas, com uma coluna codigo estável:
+--      1 sintaxe       | Sintaxe
+--      2 logica        | Lógica
+--      3 compreensao   | Compreensão
+--    As linhas 4 (Encapsulamento), 5 (Herança) e 6 (Polimorfismo) foram
+--    removidas depois de todas as referências passarem para 3.
+-- 4. Remapeamento de tipo_erro_id 4/5/6 -> 3 em research_events (6 linhas),
+--    desempenho_desafio (0) e erros_jogador (0).
+-- 5. Índices únicos adicionados:
+--      tipos_erro(codigo)
+--      erros_jogador(aluno_id, tipo_erro_id)
+--      desempenho_desafio(aluno_id, desafio_id)
+-- 6. Preenchimento do tipo predominante em desempenho_desafio onde existiam
+--    eventos mas o campo estava NULL.
+--
+-- ------------------------------------------------------------
+-- VERIFICAÇÃO PÓS-MIGRAÇÃO
+-- ------------------------------------------------------------
+--   SELECT id, codigo, nome FROM tipos_erro ORDER BY id;            -- 3 linhas
+--   SELECT COUNT(*) FROM alunos;                                     -- 12
+--   SELECT COUNT(*) FROM research_events WHERE tipo_erro_id IN (4,5,6); -- 0
+--   SELECT COUNT(*) FROM desempenho_desafio;                         -- 71
+--
+-- ------------------------------------------------------------
+-- ROSTER DE ALUNOS (sem passwords) — referência rápida
+-- ------------------------------------------------------------
+-- A cópia completa, com hashes, está em backup_20261206_alunos.
+--
+--  id | email                        | nome
+-- ----+------------------------------+----------------------------------
+--   1 | a25210@alunos.aepbs.net      | Anthony Lopez
+--   2 | a27056@alunos.aepbs.net      | Jose Henrique
+--   3 | a21890@alunos.aepbs.net      | Daniel Fernandes
+--   4 | a27055@alunos.aepbs.net      | Francisco Rafael
+--   5 | a22659@alunos.aepbs.net      | Kayke
+--   6 | 27058@alunos.aepbs.net       | miguel ferreira
+--   7 | a22302@alunos.aepbs.net      | José Machado
+--   8 | a26788@alunos.aepbs.net      | Lara Vivian Holanda Morais Melo
+--   9 | crf.estp@gmail.com           | Cristiano
+--  10 | ...@a.com                    | ∞., ± joao 𝖙𝖊𝖘𝖙𝖊
+--  11 | crf.consultor@gmail.com      | crf
+--  12 | titof5.rafael@gmail.com      | Francisco Rafael
