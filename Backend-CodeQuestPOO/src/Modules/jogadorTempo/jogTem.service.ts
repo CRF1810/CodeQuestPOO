@@ -1,4 +1,4 @@
-import { JogadorTempo, Aluno, Sessoes, HistoricoTempoSemanal } from "../../Models/index.js"
+import { JogadorTempo, Aluno, HistoricoTempoSemanal, DesempenhoDesafio } from "../../Models/index.js"
 import { Op } from "sequelize";
 import { handleError } from "../../Utils/error.js"
 
@@ -37,10 +37,12 @@ export class JogadorTempoService {
 
             const atividade_semana = await this.calcularAtividadeSemanal(alunoId);
             const diasAte = this.diasAteReset(getTempo?.ultima_semana_reset || new Date());
+            const minutosAtividade = this.minutosDeAtividade(atividade_semana);
 
             return {
                 getTempo: {
                     horas_semana: getTempo?.horas_semana || 0,
+                    tempo_semana_minutos: Math.max(getTempo?.horas_semana || 0, minutosAtividade),
                     max_tempo_dia: getTempo?.max_tempo_dia || 0,
                     tempo_total: getTempo?.tempo_total || 0,
                     ultimoAtualizado: getTempo?.ultima_semana_reset || null,
@@ -55,29 +57,66 @@ export class JogadorTempoService {
         }
     }
 
+    private static inicioSemanaAtual(): Date {
+        const agora = new Date();
+        const diasDesdeSegunda = (agora.getDay() + 6) % 7;
+        const inicio = new Date(agora);
+        inicio.setDate(agora.getDate() - diasDesdeSegunda);
+        inicio.setHours(0, 0, 0, 0);
+        return inicio;
+    }
+
+    private static minutosDeAtividade(atividade: number[]): number {
+        const segundos = atividade.reduce(
+            (total, valor) => total + Math.max(0, Number(valor) || 0),
+            0
+        );
+        return Math.ceil(segundos / 60);
+    }
+
+    private static async calcularMinutosPeriodo(
+        alunoId: number,
+        inicio: Date,
+        fim: Date
+    ): Promise<number> {
+        const segundos = await DesempenhoDesafio.sum("tempo_desafio", {
+            where: {
+                aluno_id: alunoId,
+                data_execucao: {
+                    [Op.gte]: inicio,
+                    [Op.lte]: fim
+                }
+            }
+        });
+
+        return Math.ceil(Math.max(0, Number(segundos) || 0) / 60);
+    }
+
     private static async calcularAtividadeSemanal(alunoId: number) {
         try {
-            const umaSemanaAtras = new Date();
-            umaSemanaAtras.setDate(umaSemanaAtras.getDate() - 7);
+            const inicioSemana = this.inicioSemanaAtual();
 
-            const sessoes = await Sessoes.findAll({
+            // O tempo dos desafios fica registado em desempenho_desafio assim que
+            // o exercício termina. É a fonte fiável para a atividade da semana,
+            // em vez das sessões de login (que ficam abertas até ao logout).
+            const desempenhos = await DesempenhoDesafio.findAll({
                 where: {
                     aluno_id: alunoId,
-                    created_at: {
-                        [Op.gte]: umaSemanaAtras
+                    data_execucao: {
+                        [Op.gte]: inicioSemana
                     }
                 },
+                attributes: ["tempo_desafio", "data_execucao"],
                 raw: true
             });
 
             const atividade = [0, 0, 0, 0, 0, 0, 0];
 
-            // agrupa por dia da semana
-            sessoes.forEach(sessao => {
-                const date = new Date(sessao.created_at);
-                const dayOfWeek = date.getDay(); // 0=dom, 1=seg, etc
+            desempenhos.forEach(desempenho => {
+                const data = new Date((desempenho as any).data_execucao);
+                const dayOfWeek = data.getDay(); // 0=dom, 1=seg, etc
+                const duracao = Math.max(0, Number((desempenho as any).tempo_desafio) || 0);
 
-                const duracao = sessao.duracao || 0;
                 atividade[dayOfWeek] += duracao;
             });
 
@@ -109,19 +148,33 @@ export class JogadorTempoService {
 
             // Se passou 7 dias, reseta e guarda historico na tabela HistoricoTempoSemanal
             if (this.passouSemana(tempo.ultima_semana_reset)) {
+                const agora = new Date();
+                const inicioSemanaFechada = new Date(tempo.ultima_semana_reset);
+
+                // O tempo dos desafios é a fonte fiável: mesmo sem logout, a
+                // semana fechada fica com os minutos realmente jogados.
+                const minutosDesafios = await this.calcularMinutosPeriodo(
+                    alunoId,
+                    inicioSemanaFechada,
+                    agora
+                );
+                const tempoSemana = Math.max(
+                    Number(tempo.horas_semana || 0),
+                    minutosDesafios
+                );
 
                 await HistoricoTempoSemanal.create({
                     aluno_id: alunoId,
-                    tempo_semana: tempo.horas_semana,
-                    semana_inicio: tempo.ultima_semana_reset,
-                    semana_fim: new Date()
+                    tempo_semana: tempoSemana,
+                    semana_inicio: inicioSemanaFechada,
+                    semana_fim: agora
                 });
 
-                console.log(`Histórico guardado para aluno ${alunoId}: ${tempo.horas_semana} minutos`)
+                console.log(`Histórico guardado para aluno ${alunoId}: ${tempoSemana} minutos`)
 
                 await tempo.update({
                     horas_semana: 0,
-                    ultima_semana_reset: new Date()
+                    ultima_semana_reset: agora
                 });
 
                 console.log(`✅ Reset semanal para aluno ${alunoId}`);
@@ -130,9 +183,9 @@ export class JogadorTempoService {
                     resetado: true,
                     message: "Semana resetada",
                     historico_guardado: {
-                        tempo: tempo.horas_semana,
-                        inicio: tempo.ultima_semana_reset,
-                        fim: new Date()
+                        tempo: tempoSemana,
+                        inicio: inicioSemanaFechada,
+                        fim: agora
                     }
                 };
             }
@@ -202,7 +255,41 @@ export class JogadorTempoService {
                     ['semana_inicio', 'DESC']
                 ],
                 raw: true,
-            })
+            }) as any[]
+
+            // A semana atual ainda não foi fechada, por isso não existe na tabela.
+            // É calculada em tempo real para a página e o dashboard mostrarem
+            // sempre a semana em curso.
+            const inicioSemana = this.inicioSemanaAtual();
+            const inicioMs = inicioSemana.getTime();
+            const fimMs = inicioMs + 7 * 24 * 60 * 60 * 1000;
+
+            const jaTemSemanaAtual = historico.some(entrada => {
+                const inicio = new Date(entrada.semana_inicio).getTime();
+                return inicio >= inicioMs && inicio < fimMs;
+            });
+
+            if (!jaTemSemanaAtual) {
+                const atividade = await this.calcularAtividadeSemanal(alunoId);
+                const tempo = await JogadorTempo.findOne({
+                    where: { aluno_id: alunoId },
+                    attributes: ["horas_semana"]
+                });
+
+                const minutosAtuais = Math.max(
+                    Number(tempo?.horas_semana || 0),
+                    this.minutosDeAtividade(atividade)
+                );
+
+                if (historico.length > 0 || minutosAtuais > 0) {
+                    historico.unshift({
+                        tempo_semana: minutosAtuais,
+                        semana_inicio: inicioSemana,
+                        semana_fim: new Date(),
+                        atual: true
+                    });
+                }
+            }
 
             return historico
         } catch (error) {

@@ -290,6 +290,11 @@ export default function HistoricoSemanal() {
                                                         <tr key={i} className="border-b border-neutral-900 hover:bg-neutral-800/20 transition-colors">
                                                             <td className="py-3 text-neutral-300">
                                                                 {formatarPeriodo(s.semana_inicio, s.semana_fim)}
+                                                                {s.atual && (
+                                                                    <span className="ml-2 text-[9px] bg-cyan-500/10 text-cyan-300 border border-cyan-500/20 rounded px-1.5 py-0.5 inline-flex items-center gap-0.5">
+                                                                        em curso
+                                                                    </span>
+                                                                )}
                                                                 {isBest && (
                                                                     <span className="ml-2 text-[9px] bg-green-500/10 text-green-400 border border-green-500/20 rounded px-1.5 py-0.5 inline-flex items-center gap-0.5">
                                                                         <Star size={8} />

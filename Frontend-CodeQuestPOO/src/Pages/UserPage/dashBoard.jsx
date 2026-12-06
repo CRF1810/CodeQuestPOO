@@ -698,9 +698,13 @@ function mapTempoToUI(apiTempo) {
         };
     }
 
+    const minutosSemana = Number(
+        tempo.tempo_semana_minutos ?? tempo.horas_semana ?? 0
+    );
+
     return {
-        hoursThisWeek: formatTempo(tempo.horas_semana || 0),
-        minutosSemana: tempo.horas_semana || 0,
+        hoursThisWeek: formatTempo(minutosSemana),
+        minutosSemana,
         maxPerDay: formatTempo(tempo.max_tempo_dia || 0),
         tempoTotal: formatTempo(tempo.tempo_total || 0),
         weekActivity: tempo.atividade_semana || [0, 0, 0, 0, 0, 0, 0],
