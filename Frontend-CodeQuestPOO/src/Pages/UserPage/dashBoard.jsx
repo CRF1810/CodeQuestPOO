@@ -132,7 +132,7 @@ function WeeklyBars({ activity, currentDayOfWeek }) {
     }, []);
 
     return (
-        <div className="flex items-end gap-1.5 h-32">
+        <div className="flex h-full min-h-[120px] items-end gap-1.5">
             {activity.map((val, i) => {
                 const h = (val / max) * 100;
                 const active = i === currentDayOfWeek;
@@ -215,28 +215,35 @@ function XPBar({ current = 0, total = 0 }) {
 // ============================================================
 // 🔷 MainCard
 // ============================================================
-function MiniStat({ label, value, color }) {
+function StatBox({ label, value }) {
     return (
-        <div className="rounded-xl border border-white/[0.05] bg-white/[0.02] px-3 py-2.5">
-            <p className="text-[9px] font-semibold uppercase tracking-wider text-gray-500">{label}</p>
-            <p className="mt-1 text-lg font-black leading-none" style={{ color }}>{value}</p>
+        <div className="rounded-xl border border-gray-800 bg-[#1a1a1a] px-4 py-3 text-center">
+            <p className="text-lg font-bold leading-none text-white">{value}</p>
+            <p className="mt-1 text-[10px] text-gray-500">{label}</p>
         </div>
     );
 }
 
+function getInicioSemana(diaSemana) {
+    const hoje = new Date();
+    const offset = diaSemana >= 0 ? (diaSemana + 6) % 7 : 0;
+    hoje.setDate(hoje.getDate() - offset);
+    return hoje.toLocaleDateString("pt-PT", { day: "2-digit", month: "2-digit", year: "numeric" });
+}
+
 function MainCard({ player, calculoXp, currentDayOfWeek, navigate }) {
     const progressaoXp = calculoXp?.progressao || {};
-    const nivel = progressaoXp.nivel ?? player.level ?? 1;
+
+    const diasAtivos = (player.weekActivity ?? []).filter(valor => valor > 0).length;
+    const pctDias = Math.round((diasAtivos / 7) * 100);
+    const minutosSemana = player.minutosSemana ?? 0;
+    const pctHoras = Math.min(Math.round((minutosSemana / 600) * 100), 100);
+    const reseta = player.diasAteReset ?? 7;
 
     return (
         <div className="relative h-full overflow-hidden rounded-3xl border border-gray-800 bg-[#151414] animate-slideInLeft">
             <div
-                className="pointer-events-none absolute inset-0"
-                style={{ background: "radial-gradient(circle at 88% 12%, rgba(212,160,23,0.10), transparent 55%)" }}
-            />
-
-            <div
-                className="pointer-events-none absolute inset-y-0 right-0 z-0 hidden w-64 opacity-20 xl:block 2xl:w-72"
+                className="pointer-events-none absolute inset-y-0 right-0 z-0 hidden w-64 opacity-60 xl:block 2xl:w-72"
                 style={{
                     WebkitMaskImage: "linear-gradient(to right, transparent 0%, black 45%)",
                     maskImage: "linear-gradient(to right, transparent 0%, black 45%)",
@@ -245,58 +252,86 @@ function MainCard({ player, calculoXp, currentDayOfWeek, navigate }) {
                 <img src={mago} alt="" className="animate-float h-full w-full object-contain object-right-bottom" />
             </div>
 
-            <div className="relative z-10 flex h-full flex-col gap-5 p-4 md:p-6">
+            <div className="relative z-10 flex h-full flex-col gap-4 p-4 md:p-6">
                 <div className="flex flex-wrap items-start justify-between gap-3">
-                    <div>
-                        <p className="text-[10px] font-semibold uppercase tracking-[0.22em] text-gray-500">
-                            Bem-vindo de volta
-                        </p>
-                        <h2 className="mt-1 text-xl font-black tracking-tight text-white md:text-2xl">
-                            {player.name}
-                        </h2>
-                    </div>
+                    <h2 className="text-xl font-black uppercase tracking-tight text-white md:text-2xl">
+                        Bem-vindo, {player.name}!
+                    </h2>
 
-                    <div className="flex items-center gap-2">
-                        <span className="rounded-lg border border-yellow-500/25 bg-yellow-500/10 px-2.5 py-1 text-[10px] font-bold uppercase tracking-wider text-yellow-400">
-                            {progressaoXp.titulo ?? "Aprendiz"}
-                        </span>
-                        <span className="rounded-lg border border-gray-700 px-2.5 py-1 text-[10px] font-bold text-gray-400">
-                            Nível {nivel}
-                        </span>
-                    </div>
+                    <span className="rounded-lg border border-gray-700 bg-[#1a1a1a] px-2.5 py-1 text-[10px] font-semibold text-gray-300">
+                        {progressaoXp.titulo ?? "Aprendiz"}
+                    </span>
                 </div>
 
-                <div className="grid gap-5 md:grid-cols-[auto_1fr] md:items-center">
-                    <AccuracyChart accuracy={player.accuracy} errors={player.errors} />
+                <div className="grid gap-4 md:grid-cols-[minmax(0,248px)_1fr]">
+                    <div className="flex flex-col gap-3">
+                        <AccuracyChart accuracy={player.accuracy} errors={player.errors} />
 
-                    <div className="flex flex-col gap-2">
-                        <div className="flex items-center justify-between">
-                            <span className="text-[10px] font-semibold uppercase tracking-wider text-gray-500">
-                                Atividade da semana
-                            </span>
+                        <div className="rounded-2xl border border-gray-800 bg-[#1a1a1a] p-3">
+                            <div className="flex items-start justify-between gap-3">
+                                <div>
+                                    <p className="text-[10px] text-gray-500">Semana reseta em</p>
+                                    <p className="mt-0.5 text-xl font-bold leading-none text-white">
+                                        {reseta} {reseta === 1 ? "dia" : "dias"}
+                                    </p>
+                                </div>
+                                <div className="text-right">
+                                    <p className="text-[10px] text-gray-500">Semana iniciada</p>
+                                    <p className="mt-1 text-[11px] font-semibold text-gray-300">
+                                        {getInicioSemana(currentDayOfWeek)}
+                                    </p>
+                                </div>
+                            </div>
+
+                            <div className="mt-3 flex flex-col gap-2.5">
+                                <div>
+                                    <div className="h-1.5 overflow-hidden rounded-full bg-gray-900">
+                                        <div
+                                            className="h-full rounded-full transition-all duration-700"
+                                            style={{ width: `${pctDias}%`, background: "#d4a017" }}
+                                        />
+                                    </div>
+                                    <p className="mt-1 text-[9px] text-gray-500">
+                                        {diasAtivos}/7 dias ativos
+                                    </p>
+                                </div>
+                                <div>
+                                    <div className="h-1.5 overflow-hidden rounded-full bg-gray-900">
+                                        <div
+                                            className="h-full rounded-full transition-all duration-700"
+                                            style={{ width: `${pctHoras}%`, background: "#2dd4bf" }}
+                                        />
+                                    </div>
+                                    <p className="mt-1 text-[9px] text-gray-500">
+                                        {player.hoursThisWeek} esta semana
+                                    </p>
+                                </div>
+                            </div>
+
                             <button
                                 onClick={() => navigate("/HistoricoSemanal")}
-                                className="text-[10px] font-semibold text-gray-500 transition-colors hover:text-yellow-400"
+                                className="mt-3 w-full rounded-lg border border-gray-700 py-1.5 text-[10px] font-medium text-gray-300 transition-colors duration-200 hover:border-gray-600 hover:text-white"
                             >
-                                Ver histórico
+                                Ver histórico semanal
                             </button>
                         </div>
+                    </div>
 
-                        <WeeklyBars activity={player.weekActivity} currentDayOfWeek={currentDayOfWeek} />
-
-                        <p className="text-[10px] text-gray-600">
-                            {player.hoursThisWeek} esta semana · reseta em {player.diasAteReset} {player.diasAteReset === 1 ? "dia" : "dias"}
-                        </p>
+                    <div className="flex min-h-[190px] flex-col gap-2">
+                        <span className="text-[10px] font-semibold uppercase tracking-wider text-gray-500">
+                            Atividade da semana
+                        </span>
+                        <div className="flex-1">
+                            <WeeklyBars activity={player.weekActivity} currentDayOfWeek={currentDayOfWeek} />
+                        </div>
                     </div>
                 </div>
 
                 <XPBar current={progressaoXp.xpTotal} total={progressaoXp.xpProximoNivel} />
 
-                <div className="mt-auto grid grid-cols-2 gap-2 sm:grid-cols-4">
-                    <MiniStat label="Desafios" value={player.desafios} color="#3b82f6" />
-                    <MiniStat label="Dicas usadas" value={player.dicasUsadas} color="#f59e0b" />
-                    <MiniStat label="Sequência" value={`${player.diasSeguidos ?? 0}d`} color="#f97316" />
-                    <MiniStat label="Melhor dia" value={player.maxPerDay} color="#22c55e" />
+                <div className="mt-auto grid grid-cols-2 gap-3">
+                    <StatBox label="Desafios" value={player.desafios} />
+                    <StatBox label="Dicas usadas" value={player.dicasUsadas} />
                 </div>
             </div>
         </div>
@@ -339,7 +374,7 @@ function MapRing({ mapa, indice, cresceu, onOpen }) {
                         fill="none"
                         stroke={cor}
                         strokeWidth="6"
-                        strokeLinecap="round"
+                        strokeLinecap={pct > 0 ? "round" : "butt"}
                         strokeDasharray={`${circunferencia * (cresceu ? pct / 100 : 0)} ${circunferencia}`}
                         style={{
                             transition: "stroke-dasharray 900ms cubic-bezier(0.22, 1, 0.36, 1)",
@@ -629,6 +664,7 @@ function mapProgressToPlayer(userData, data, tempo) {
 
         weekActivity: tempo?.weekActivity || [0, 0, 0, 0, 0, 0, 0],
         hoursThisWeek: tempo?.hoursThisWeek || "0 H 0 M",
+        minutosSemana: tempo?.minutosSemana || 0,
         maxPerDay: tempo?.maxPerDay || "0 H 0 M",
         diasAteReset: tempo?.diasAteReset || 7,
         ultimaAtualizado: tempo?.ultimaAtualizado || null,
@@ -653,6 +689,7 @@ function mapTempoToUI(apiTempo) {
     if (!tempo) {
         return {
             hoursThisWeek: "0 H 0 M",
+            minutosSemana: 0,
             maxPerDay: "0 H 0 M",
             tempoTotal: "0 H 0 M",
             weekActivity: [0, 0, 0, 0, 0, 0, 0],
@@ -663,6 +700,7 @@ function mapTempoToUI(apiTempo) {
 
     return {
         hoursThisWeek: formatTempo(tempo.horas_semana || 0),
+        minutosSemana: tempo.horas_semana || 0,
         maxPerDay: formatTempo(tempo.max_tempo_dia || 0),
         tempoTotal: formatTempo(tempo.tempo_total || 0),
         weekActivity: tempo.atividade_semana || [0, 0, 0, 0, 0, 0, 0],
