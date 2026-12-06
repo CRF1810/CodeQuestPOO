@@ -105,6 +105,10 @@ export class ProgressoService {
         col: 'desafio_id'
       });
 
+      const dicasUsadas = await DesempenhoDesafio.sum('ajudas_usadas', {
+        where: { aluno_id: alunoId }
+      });
+
       return {
         xp_total: Number(progress.xp || 0),
         nivel_atual: Number(progress.nivel_atual || 1),
@@ -114,6 +118,7 @@ export class ProgressoService {
         streak_dias: Number(progress.streak_dias || 0),
         ultimo_dia_streak: progress.ultimo_dia_streak || null,
         desafios_completos: desafiosCompletos,
+        dicas_usadas: Number(dicasUsadas || 0),
         total_desafios: totalDesafios,
         porcentagem_completa: totalDesafios === 0 ? 0 : Math.min((desafiosCompletos / totalDesafios) * 100, 100),
       };

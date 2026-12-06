@@ -136,18 +136,20 @@ function WeeklyBars({ activity, currentDayOfWeek }) {
             {activity.map((val, i) => {
                 const h = (val / max) * 100;
                 const active = i === currentDayOfWeek;
-                const past = i < currentDayOfWeek;
+                const hasActivity = val > 0;
 
+                // Dias com atividade ficam sempre coloridos. O índice do dia não
+                // serve para isto porque a semana começa na segunda-feira.
                 const barClass = active
                     ? "bg-gradient-to-t from-yellow-500 to-green-400 shadow-md shadow-green-500/40"
-                    : past
-                        ? "bg-gradient-to-t from-yellow-600/70 to-green-500/50"
+                    : hasActivity
+                        ? "bg-gradient-to-t from-yellow-600/80 to-green-500/60"
                         : "bg-gray-700/40 hover:bg-gray-600/50";
 
                 const labelClass = active
                     ? "text-green-400"
-                    : past
-                        ? "text-gray-600"
+                    : hasActivity
+                        ? "text-gray-400"
                         : "text-gray-600";
 
                 return (
