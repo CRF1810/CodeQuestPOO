@@ -233,7 +233,7 @@ export async function getAlunos(turmaParam?: unknown, pesquisaParam?: unknown) {
             COALESCE(NULLIF(p.tempo_total_jogo, 0), jt.tempo_total * 60, 0)::int AS tempo_total,
             COALESCE(dd.desafios, 0)::int AS desafios_concluidos,
             COALESCE(dd.media_score, 0)::int AS media_score,
-            COALESCE(er.total, 0)::int AS erros_registados
+            COALESCE(er.total, 0)::int AS erros_registrados
        FROM alunos a
        LEFT JOIN progresso_aluno p ON p.aluno_id = a.id
        LEFT JOIN jogador_tempo jt ON jt.aluno_id = a.id
