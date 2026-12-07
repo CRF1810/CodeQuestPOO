@@ -78,7 +78,7 @@ function AccuracyChart({ accuracy, errors }) {
 
     return (
         <div className="flex min-w-0 items-center gap-3 sm:gap-5">
-            <div className="relative h-20 w-20 flex-shrink-0 sm:h-24 sm:w-24 2xl:h-28 2xl:w-28">
+            <div className="relative h-20 w-20 flex-shrink-0">
                 <svg viewBox="0 0 130 130" className="w-full h-full -rotate-90">
                     <circle cx="65" cy="65" r={r} fill="none" stroke="#1a1a1a" strokeWidth="11" />
                     <circle
@@ -219,7 +219,7 @@ function XPBar({ current = 0, total = 0 }) {
 // ============================================================
 function StatBox({ label, value }) {
     return (
-        <div className="rounded-xl border border-gray-800 bg-[#1a1a1a] px-4 py-3 text-center">
+        <div className="rounded-xl border border-gray-800 bg-[#1a1a1a] px-4 py-2 text-center">
             <p className="text-lg font-bold leading-none text-white">{value}</p>
             <p className="mt-1 text-[10px] text-gray-500">{label}</p>
         </div>
@@ -254,7 +254,7 @@ function MainCard({ player, calculoXp, currentDayOfWeek, navigate }) {
                 <img src={mago} alt="" className="animate-float h-full w-full object-contain object-right-bottom" />
             </div>
 
-            <div className="relative z-10 flex h-full min-w-0 flex-col gap-3 p-3 sm:p-4 md:gap-4 md:p-5 2xl:p-6">
+            <div className="relative z-10 flex h-full min-w-0 flex-col gap-3 p-3 sm:p-4 md:gap-3 md:p-4 2xl:p-4">
                 <div className="flex flex-wrap items-start justify-between gap-2">
                     <h2 className="min-w-0 break-words text-lg font-black uppercase tracking-tight text-white sm:text-xl md:text-2xl">
                         Bem-vindo, {player.name}!
@@ -265,15 +265,15 @@ function MainCard({ player, calculoXp, currentDayOfWeek, navigate }) {
                     </span>
                 </div>
 
-                <div className="grid min-w-0 gap-3 sm:gap-4 md:grid-cols-[minmax(0,216px)_minmax(0,1fr)] 2xl:grid-cols-[minmax(0,256px)_minmax(0,1fr)]">
-                    <div className="flex min-w-0 flex-col gap-3">
+                <div className="grid min-w-0 gap-3 md:grid-cols-[minmax(0,216px)_minmax(0,1fr)] 2xl:grid-cols-[minmax(0,236px)_minmax(0,1fr)]">
+                    <div className="flex min-w-0 flex-col gap-2">
                         <AccuracyChart accuracy={player.accuracy} errors={player.errors} />
 
-                        <div className="rounded-2xl border border-gray-800 bg-[#1a1a1a] p-3">
+                        <div className="rounded-2xl border border-gray-800 bg-[#1a1a1a] p-2.5">
                             <div className="flex items-start justify-between gap-3">
                                 <div>
                                     <p className="text-[10px] text-gray-500">Semana reseta em</p>
-                                    <p className="mt-0.5 text-xl font-bold leading-none text-white">
+                                    <p className="mt-0.5 text-lg font-bold leading-none text-white">
                                         {reseta} {reseta === 1 ? "dia" : "dias"}
                                     </p>
                                 </div>
@@ -285,7 +285,7 @@ function MainCard({ player, calculoXp, currentDayOfWeek, navigate }) {
                                 </div>
                             </div>
 
-                            <div className="mt-3 flex flex-col gap-2.5">
+                            <div className="mt-1.5 flex flex-col gap-1">
                                 <div>
                                     <div className="h-1.5 overflow-hidden rounded-full bg-gray-900">
                                         <div
@@ -293,7 +293,7 @@ function MainCard({ player, calculoXp, currentDayOfWeek, navigate }) {
                                             style={{ width: `${pctDias}%`, background: "#d4a017" }}
                                         />
                                     </div>
-                                    <p className="mt-1 text-[9px] text-gray-500">
+                                    <p className="mt-0.5 text-[9px] text-gray-500">
                                         {diasAtivos}/7 dias ativos
                                     </p>
                                 </div>
@@ -304,7 +304,7 @@ function MainCard({ player, calculoXp, currentDayOfWeek, navigate }) {
                                             style={{ width: `${pctHoras}%`, background: "#2dd4bf" }}
                                         />
                                     </div>
-                                    <p className="mt-1 text-[9px] text-gray-500">
+                                    <p className="mt-0.5 text-[9px] text-gray-500">
                                         {player.hoursThisWeek} esta semana
                                     </p>
                                 </div>
@@ -312,14 +312,14 @@ function MainCard({ player, calculoXp, currentDayOfWeek, navigate }) {
 
                             <button
                                 onClick={() => navigate("/HistoricoSemanal")}
-                                className="mt-3 w-full rounded-lg border border-gray-700 py-1.5 text-[10px] font-medium text-gray-300 transition-colors duration-200 hover:border-gray-600 hover:text-white"
+                                className="mt-1.5 w-full rounded-lg border border-gray-700 py-1 text-[10px] font-medium text-gray-300 transition-colors duration-200 hover:border-gray-600 hover:text-white"
                             >
                                 Ver histórico semanal
                             </button>
                         </div>
                     </div>
 
-                    <div className="flex min-h-[170px] min-w-0 flex-col gap-2">
+                    <div className="flex min-h-[130px] min-w-0 flex-col gap-2">
                         <span className="text-[10px] font-semibold uppercase tracking-wider text-gray-500">
                             Atividade da semana
                         </span>
@@ -364,9 +364,9 @@ function MapRing({ mapa, indice, cresceu, onOpen }) {
             onClick={onOpen}
             title={mapa.locked ? `${mapa.nome} — bloqueado` : `Abrir ${mapa.nome}`}
             aria-label={mapa.locked ? `${mapa.nome} (bloqueado)` : `Abrir ${mapa.nome}`}
-            className="group flex min-w-0 flex-1 flex-col items-center gap-2 rounded-2xl border border-white/[0.05] bg-white/[0.02] px-1 py-3 transition-colors duration-200 hover:border-white/[0.12] hover:bg-white/[0.04] focus:outline-none focus-visible:ring-1 focus-visible:ring-yellow-500/60 sm:px-2 sm:py-4"
+            className="group flex min-w-0 flex-1 flex-col items-center justify-center gap-2 rounded-2xl border border-white/[0.05] bg-white/[0.02] px-1 py-3 transition-colors duration-200 hover:border-white/[0.12] hover:bg-white/[0.04] focus:outline-none focus-visible:ring-1 focus-visible:ring-yellow-500/60 sm:px-2 sm:py-4"
         >
-            <div className="relative aspect-square w-full max-w-[62px] sm:max-w-[82px] 2xl:max-w-[94px]">
+            <div className="relative aspect-square w-full max-w-[clamp(56px,8.5vh,84px)]">
                 <svg viewBox="0 0 80 80" className="h-full w-full -rotate-90">
                     <circle cx="40" cy="40" r={raio} fill="none" stroke="#1f1f1f" strokeWidth="6" />
                     <circle
@@ -544,11 +544,13 @@ function ErrorTypesPanel({ resumo }) {
                 </button>
             </div>
 
-            <SemicircleErrorChart
-                categorias={resumo?.categorias ?? []}
-                total={total}
-                semClassificacao={resumo?.sem_classificacao ?? 0}
-            />
+            <div className="flex min-h-0 flex-1 flex-col justify-center">
+                <SemicircleErrorChart
+                    categorias={resumo?.categorias ?? []}
+                    total={total}
+                    semClassificacao={resumo?.sem_classificacao ?? 0}
+                />
+            </div>
         </div>
     );
 }
@@ -565,7 +567,7 @@ function DailyMissionsPanel({ mission, navigate }) {
     }, []);
 
     return (
-        <section className="h-full min-w-0 rounded-4xl border border-gray-800 bg-[#151414] p-3 sm:p-4 md:p-5 flex flex-col gap-3 animate-slideInRight xl:col-start-2">
+        <section className="h-full min-w-0 rounded-4xl border border-gray-800 bg-[#151414] p-3 sm:p-4 flex flex-col gap-2.5 animate-slideInRight xl:col-start-2">
             <div className="flex items-center justify-between">
                 <h3 className="flex items-center gap-2 text-sm font-semibold text-white">
                     <Target size={15} className="text-yellow-500" />
@@ -576,7 +578,7 @@ function DailyMissionsPanel({ mission, navigate }) {
                 </span>
             </div>
 
-            <div className="flex flex-col gap-3 rounded-2xl border border-gray-800 bg-[#1a1a1a] p-4">
+            <div className="flex flex-col gap-2.5 rounded-2xl border border-gray-800 bg-[#1a1a1a] p-3">
                 <div className="flex items-start gap-2.5">
                     <span className="mt-0.5 flex h-5 w-5 shrink-0 items-center justify-center rounded-full border border-yellow-500/30 bg-yellow-500/10 text-[10px] font-bold text-yellow-400">
                         1
@@ -607,14 +609,14 @@ function DailyMissionsPanel({ mission, navigate }) {
                 <button
                     type="button"
                     onClick={() => navigate("/Maps")}
-                    className="w-full rounded-xl bg-cyan-500/10 py-2 text-xs font-semibold text-cyan-300 transition-colors hover:bg-cyan-500/20"
+                    className="w-full rounded-xl bg-cyan-500/10 py-1.5 text-xs font-semibold text-cyan-300 transition-colors hover:bg-cyan-500/20"
                 >
                     Começar missão
                 </button>
             </div>
 
             {mission.streak.active && (
-                <div className="flex items-start gap-2.5 rounded-2xl border border-yellow-500/20 bg-yellow-500/[0.06] p-3">
+                <div className="flex items-start gap-2.5 rounded-2xl border border-yellow-500/20 bg-yellow-500/[0.06] p-2.5">
                     <Flame size={17} className="mt-0.5 shrink-0 text-orange-400" />
                     <div className="flex flex-col gap-1">
                         <p className="text-xs font-semibold text-yellow-400">Streak Ativo!</p>
@@ -907,7 +909,7 @@ export function DashBoard() {
         <div className="relative min-h-screen w-full max-w-full overflow-x-hidden bg-black animate-fadeIn">
             <DashBoardHeader user={user} layout="sidebar" />
 
-            <main className="ml-20 min-w-0 px-3 py-4 sm:px-4 md:ml-64 md:px-6 md:py-6">
+            <main className="ml-20 flex min-h-[100dvh] min-w-0 flex-col px-3 py-4 sm:px-4 md:ml-64 md:px-6 md:py-5">
 
                 <div className="grid min-w-0 grid-cols-1 items-stretch gap-3 md:gap-4 xl:grid-cols-[minmax(0,3fr)_minmax(0,1fr)]">
                     {progresso && progressaoXp && (
@@ -925,7 +927,7 @@ export function DashBoard() {
                     <DailyMissionsPanel mission={DAILY_MISSION} navigate={navigate} />
                 </div>
 
-                <div className="mt-4 grid min-w-0 grid-cols-1 gap-3 md:mt-6 md:gap-4 xl:grid-cols-2">
+                <div className="mt-3 grid min-w-0 grid-cols-1 gap-3 md:mt-4 md:gap-4 xl:min-h-0 xl:flex-1 xl:grid-cols-2">
                     <MapsPanel maps={mapasProgresso} />
                     <ErrorTypesPanel resumo={resumoErros} />
                 </div>
