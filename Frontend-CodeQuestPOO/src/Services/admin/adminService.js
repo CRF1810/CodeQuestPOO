@@ -1,12 +1,23 @@
 import api from "/src/Services/api/axios.js";
 
-export async function getAdminDashboard() {
-  const response = await api.get("/admin/dashboard");
+export async function getAdminDashboard(turma) {
+  const params = turma && turma !== "todas" ? { turma } : {};
+  const response = await api.get("/admin/dashboard", { params });
   return response.data;
 }
 
-export async function getAdminAlunos() {
-  const response = await api.get("/admin/alunos");
+export async function getAdminAlunos({ turma, pesquisa } = {}) {
+  const params = {};
+
+  if (turma && turma !== "todas") {
+    params.turma = turma;
+  }
+
+  if (pesquisa) {
+    params.pesquisa = pesquisa;
+  }
+
+  const response = await api.get("/admin/alunos", { params });
   return response.data;
 }
 
@@ -22,15 +33,5 @@ export async function getAdminAlunoEstatisticas(id) {
 
 export async function updateAdminAlunoAtivo(id, ativo) {
   const response = await api.patch(`/admin/alunos/${id}/ativo`, { ativo });
-  return response.data;
-}
-
-export async function updateAdminAlunoCoins(id, coins) {
-  const response = await api.patch(`/admin/alunos/${id}/coins`, { coins });
-  return response.data;
-}
-
-export async function getAdminConteudo() {
-  const response = await api.get("/admin/conteudo");
   return response.data;
 }

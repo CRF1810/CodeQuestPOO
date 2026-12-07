@@ -3,7 +3,7 @@ import * as adminService from "./admin.service.js";
 
 export async function getDashboard(req: Request, res: Response) {
   try {
-    const dashboard = await adminService.getDashboard();
+    const dashboard = await adminService.getDashboard(req.query.turma);
     return res.status(200).json(dashboard);
   } catch (error: any) {
     return res.status(500).json({
@@ -15,7 +15,10 @@ export async function getDashboard(req: Request, res: Response) {
 
 export async function getAlunos(req: Request, res: Response) {
   try {
-    const alunos = await adminService.getAlunos();
+    const alunos = await adminService.getAlunos(
+      req.query.turma,
+      req.query.pesquisa
+    );
     return res.status(200).json(alunos);
   } catch (error: any) {
     return res.status(500).json({
