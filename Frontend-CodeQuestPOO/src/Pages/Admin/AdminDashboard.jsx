@@ -1,8 +1,9 @@
-import { useCallback, useEffect, useMemo, useState } from "react";
+import { Fragment, useCallback, useEffect, useMemo, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import {
   Activity,
   AlertTriangle,
+  ChevronLeft,
   ChevronRight,
   Clock3,
   Gauge,
@@ -30,6 +31,32 @@ import {
 import "/src/Pages/Admin/AdminDashboard.css";
 
 const TODAS_AS_TURMAS = "todas";
+const ALUNOS_POR_PAGINA = 24;
+const CHAVE_ERROS = "erros_" + "registrados";
+
+function obterPaginas(atual, total) {
+  if (total <= 7) {
+    return Array.from({ length: total }, (_, indice) => indice + 1);
+  }
+
+  const paginas = new Set([1, total, atual, atual - 1, atual + 1]);
+
+  if (atual <= 3) {
+    paginas.add(2);
+    paginas.add(3);
+    paginas.add(4);
+  }
+
+  if (atual >= total - 2) {
+    paginas.add(total - 1);
+    paginas.add(total - 2);
+    paginas.add(total - 3);
+  }
+
+  return [...paginas]
+    .filter((numero) => numero >= 1 && numero <= total)
+    .sort((a, b) => a - b);
+}
 
 function cx(...classes) {
   return classes.filter(Boolean).join(" ");
@@ -509,6 +536,8 @@ export default function AdminDashboard() {
 
   const [turma, setTurma] = useState(TODAS_AS_TURMAS);
   const [pesquisa, setPesquisa] = useState("");
+  const [ordenacao, setOrdenacao] = useState("nome");
+  const [pagina, setPagina] = useState(1);
 
   const [painel, setPainel] = useState(null);
   const [alunos, setAlunos] = useState([]);
@@ -584,6 +613,56 @@ export default function AdminDashboard() {
       return texto.includes(termo);
     });
   }, [alunos, pesquisa]);
+
+  const alunosOrdenados = useMemo(() => {
+    const lista = [...alunosFiltrados];
+
+    switch (ordenacao) {
+      case "xp":
+        return lista.sort((a, b) => Number(b.xp || 0) - Number(a.xp || 0));
+
+      case "erros":
+        return lista.sort(
+          (a, b) =>
+            Number(b[CHAVE_ERROS] || 0) - Number(a[CHAVE_ERROS] || 0)
+        );
+
+      case "nivel":
+        return lista.sort(
+          (a, b) =>
+            Number(b.mapa_atual || 0) - Number(a.mapa_atual || 0) ||
+            Number(b.nivel_atual || 0) - Number(a.nivel_atual || 0)
+        );
+
+      default:
+        return lista.sort((a, b) =>
+          String(a.nome || "").localeCompare(String(b.nome || ""), "pt", {
+            sensitivity: "base",
+          })
+        );
+    }
+  }, [alunosFiltrados, ordenacao]);
+
+  const totalPaginas = Math.max(
+    1,
+    Math.ceil(alunosOrdenados.length / ALUNOS_POR_PAGINA)
+  );
+  const paginaAtual = Math.min(pagina, totalPaginas);
+  const inicioPagina = (paginaAtual - 1) * ALUNOS_POR_PAGINA;
+  const alunosPagina = alunosOrdenados.slice(
+    inicioPagina,
+    inicioPagina + ALUNOS_POR_PAGINA
+  );
+  const primeiroEmVista = alunosOrdenados.length ? inicioPagina + 1 : 0;
+  const ultimoEmVista = Math.min(
+    inicioPagina + ALUNOS_POR_PAGINA,
+    alunosOrdenados.length
+  );
+  const paginas = obterPaginas(paginaAtual, totalPaginas);
+
+  useEffect(() => {
+    setPagina(1);
+  }, [turma, pesquisa, ordenacao]);
 
   const resumo = painel?.resumo || {};
 
@@ -910,105 +989,84 @@ export default function AdminDashboard() {
                 </section>
               </div>
 
-              <section className="admin-panel admin-table-panel">
-                <div className="admin-panel-head">
+              <section className="admin-panel admin-directory">
+                <div className="admin-panel-head admin-directory-head">
                   <div>
-                    <h2>Alunos da turma</h2>
+                    <h2>Diretório de alunos</h2>
                     <p>
                       {turma === TODAS_AS_TURMAS
                         ? "Todas as turmas"
                         : `Turma ${turma}`}{" "}
-                      · abre um aluno para ver exercícios e erros.
+                      · {alunosOrdenados.length}{" "}
+                      {alunosOrdenados.length === 1 ? "aluno" : "alunos"} ·
+                      página {paginaAtual} de {totalPaginas}
                     </p>
                   </div>
 
-                  <span className="admin-panel-badge">
-                    {alunosFiltrados.length} alunos
-                  </span>
+                  <label className="admin-sort">
+                    <span>Ordenar por</span>
+
+                    <select
+                      value={ordenacao}
+                      onChange={(event) => setOrdenacao(event.target.value)}
+                    >
+                      <option value="nome">Nome (A–Z)</option>
+                      <option value="xp">XP (mais alto)</option>
+                      <option value="erros">Erros (mais altos)</option>
+                      <option value="nivel">Nível (mais avançado)</option>
+                    </select>
+                  </label>
                 </div>
 
-                {alunosFiltrados.length ? (
-                  <div className="admin-table-wrap">
-                    <table className="admin-table">
-                      <thead>
-                        <tr>
-                          <th>Aluno</th>
-                          <th>Turma</th>
-                          <th>Progresso</th>
-                          <th>XP</th>
-                          <th>Desafios</th>
-                          <th>Erros</th>
-                          <th>Tempo</th>
-                          <th>Estado</th>
-                          <th aria-label="Abrir" />
-                        </tr>
-                      </thead>
-
-                      <tbody>
-                        {alunosFiltrados.map((aluno) => (
-                          <tr
-                            key={aluno.id}
-                            className={cx(aluno.is_admin && "admin-self")}
+                {alunosOrdenados.length ? (
+                  <>
+                    <div className="admin-card-grid">
+                      {alunosPagina.map((aluno) => (
+                        <article
+                          key={aluno.id}
+                          className={cx(
+                            "admin-student-card",
+                            aluno.is_admin && "is-admin"
+                          )}
+                        >
+                          <button
+                            type="button"
+                            className="admin-card-main"
+                            onClick={() => abrirAluno(aluno.id)}
+                            aria-label={`Abrir ficha de ${aluno.nome}`}
                           >
-                            <td>
-                              <button
-                                type="button"
-                                className="admin-student"
-                                onClick={() => abrirAluno(aluno.id)}
+                            <span className="admin-card-top">
+                              <span
+                                className={cx(
+                                  "admin-avatar",
+                                  "large",
+                                  aluno.is_admin && "admin"
+                                )}
                               >
-                                <span
-                                  className={cx(
-                                    "admin-avatar",
-                                    aluno.is_admin && "admin"
-                                  )}
-                                >
-                                  {iniciais(aluno.nome)}
-                                </span>
-
-                                <span className="admin-student-info">
-                                  <strong>
-                                    {aluno.nome || "Aluno sem nome"}
-                                    {aluno.is_admin ? (
-                                      <span className="admin-tag">
-                                        <ShieldCheck size={11} /> Admin
-                                      </span>
-                                    ) : null}
-                                  </strong>
-
-                                  <span>{aluno.email || "Sem email"}</span>
-                                </span>
-                              </button>
-                            </td>
-
-                            <td>
-                              <span className="admin-pill">
-                                {aluno.turma || "—"}
+                                {iniciais(aluno.nome)}
                               </span>
-                            </td>
 
-                            <td>
-                              <div className="admin-progress-cell">
-                                <strong>{aluno.nivel_nome || "Sem nível"}</strong>
-                                <span>
-                                  {aluno.mapa_nome
-                                    ? `Mapa ${aluno.mapa_atual} · ${aluno.mapa_nome}`
-                                    : "Sem progresso"}
-                                </span>
-                              </div>
-                            </td>
+                              <span className="admin-card-id">
+                                <strong>
+                                  {aluno.nome || "Aluno sem nome"}
+                                  {aluno.is_admin ? (
+                                    <span className="admin-tag">
+                                      <ShieldCheck size={11} /> Admin
+                                    </span>
+                                  ) : null}
+                                </strong>
 
-                            <td>{aluno.xp}</td>
-                            <td>{aluno.desafios_concluidos}</td>
-                            <td
-                              className={
-                                aluno.erros_registados ? "admin-neg" : undefined
-                              }
-                            >
-                              {aluno.erros_registados}
-                            </td>
-                            <td>{formatarTempo(aluno.tempo_total)}</td>
+                                <span>{aluno.email || "Sem email"}</span>
+                              </span>
+                            </span>
 
-                            <td>
+                            <span className="admin-card-meta">
+                              <span className="admin-pill">
+                                Turma {aluno.turma || "—"}
+                              </span>
+                              <span className="admin-pill">
+                                {aluno.ano || "—"}º ano
+                              </span>
                               <span
                                 className={cx(
                                   "admin-status",
@@ -1017,24 +1075,111 @@ export default function AdminDashboard() {
                               >
                                 {aluno.ativo ? "Ativo" : "Inativo"}
                               </span>
-                            </td>
+                            </span>
 
-                            <td>
-                              <button
-                                type="button"
-                                className="admin-open"
-                                onClick={() => abrirAluno(aluno.id)}
-                                aria-label={`Abrir ${aluno.nome}`}
-                              >
-                                Ver
-                                <ChevronRight size={14} />
-                              </button>
-                            </td>
-                          </tr>
+                            <span className="admin-card-level">
+                              <span>{aluno.mapa_nome || "Sem mapa"}</span>
+                              <strong>
+                                {aluno.nivel_nome || "Sem nível"}
+                              </strong>
+                            </span>
+
+                            <span className="admin-card-stats">
+                              <span>
+                                <span>XP</span>
+                                <strong>{aluno.xp}</strong>
+                              </span>
+                              <span>
+                                <span>Desafios</span>
+                                <strong>{aluno.desafios_concluidos}</strong>
+                              </span>
+                              <span>
+                                <span>Erros</span>
+                                <strong
+                                  className={
+                                    aluno[CHAVE_ERROS]
+                                      ? "admin-neg"
+                                      : undefined
+                                  }
+                                >
+                                  {aluno[CHAVE_ERROS]}
+                                </strong>
+                              </span>
+                              <span>
+                                <span>Tempo</span>
+                                <strong>
+                                  {formatarTempo(aluno.tempo_total)}
+                                </strong>
+                              </span>
+                            </span>
+                          </button>
+
+                          <button
+                            type="button"
+                            className="admin-card-action"
+                            onClick={() => abrirAluno(aluno.id)}
+                          >
+                            Abrir ficha
+                            <ChevronRight size={14} />
+                          </button>
+                        </article>
+                      ))}
+                    </div>
+
+                    <div className="admin-pagination">
+                      <span className="admin-pagination-info">
+                        A mostrar {primeiroEmVista}–{ultimoEmVista} de{" "}
+                        {alunosOrdenados.length}{" "}
+                        {alunosOrdenados.length === 1 ? "aluno" : "alunos"}
+                      </span>
+
+                      <div className="admin-pagination-actions">
+                        <button
+                          type="button"
+                          className="admin-page-btn"
+                          onClick={() => setPagina(paginaAtual - 1)}
+                          disabled={paginaAtual <= 1}
+                          aria-label="Página anterior"
+                        >
+                          <ChevronLeft size={15} />
+                        </button>
+
+                        {paginas.map((numero, indice) => (
+                          <Fragment key={numero}>
+                            {indice > 0 &&
+                            numero - paginas[indice - 1] > 1 ? (
+                              <span className="admin-page-gap">…</span>
+                            ) : null}
+
+                            <button
+                              type="button"
+                              className={cx(
+                                "admin-page-btn",
+                                numero === paginaAtual && "active"
+                              )}
+                              onClick={() => setPagina(numero)}
+                              aria-label={`Página ${numero}`}
+                              aria-current={
+                                numero === paginaAtual ? "page" : undefined
+                              }
+                            >
+                              {numero}
+                            </button>
+                          </Fragment>
                         ))}
-                      </tbody>
-                    </table>
-                  </div>
+
+                        <button
+                          type="button"
+                          className="admin-page-btn"
+                          onClick={() => setPagina(paginaAtual + 1)}
+                          disabled={paginaAtual >= totalPaginas}
+                          aria-label="Página seguinte"
+                        >
+                          <ChevronRight size={15} />
+                        </button>
+                      </div>
+                    </div>
+                  </>
                 ) : (
                   <div className="admin-empty">
                     <MapPin size={22} />
