@@ -77,8 +77,8 @@ function AccuracyChart({ accuracy, errors }) {
     const eDash = circ * ((cresceu ? errors : 0) / 100);
 
     return (
-        <div className="flex items-center gap-5">
-            <div className="relative w-28 h-28 flex-shrink-0">
+        <div className="flex min-w-0 items-center gap-3 sm:gap-5">
+            <div className="relative h-20 w-20 flex-shrink-0 sm:h-24 sm:w-24 2xl:h-28 2xl:w-28">
                 <svg viewBox="0 0 130 130" className="w-full h-full -rotate-90">
                     <circle cx="65" cy="65" r={r} fill="none" stroke="#1a1a1a" strokeWidth="11" />
                     <circle
@@ -101,16 +101,16 @@ function AccuracyChart({ accuracy, errors }) {
                 </div>
             </div>
 
-            <div className="flex flex-col gap-2.5 text-sm">
-                <div className="flex items-center gap-2">
+            <div className="flex min-w-0 flex-col gap-2.5 text-sm">
+                <div className="flex min-w-0 items-center gap-2">
                     <span className="w-2 h-2 rounded-full bg-yellow-600 flex-shrink-0" />
                     <span className="text-gray-400 text-xs">Acertos:</span>
-                    <span className="text-white font-bold text-xs ml-1">{accuracy}%</span>
+                    <span className="text-white font-bold text-xs ml-auto">{accuracy}%</span>
                 </div>
-                <div className="flex items-center gap-2">
+                <div className="flex min-w-0 items-center gap-2">
                     <span className="w-2 h-2 rounded-full bg-gray-600 flex-shrink-0" />
                     <span className="text-gray-400 text-xs">Erros:</span>
-                    <span className="text-white font-bold text-xs ml-1">{errors}%</span>
+                    <span className="text-white font-bold text-xs ml-auto">{errors}%</span>
                 </div>
             </div>
         </div>
@@ -132,7 +132,7 @@ function WeeklyBars({ activity, currentDayOfWeek }) {
     }, []);
 
     return (
-        <div className="flex h-full min-h-[120px] items-end gap-1.5">
+        <div className="flex h-full min-h-[110px] w-full min-w-0 items-end gap-1 sm:gap-1.5">
             {activity.map((val, i) => {
                 const h = (val / max) * 100;
                 const active = i === currentDayOfWeek;
@@ -153,7 +153,7 @@ function WeeklyBars({ activity, currentDayOfWeek }) {
                         : "text-gray-600";
 
                 return (
-                    <div key={i} className="flex flex-col items-center gap-1 flex-1 h-full justify-end">
+                    <div key={i} className="flex h-full min-w-0 flex-1 flex-col items-center justify-end gap-1">
                         <div
                             style={{
                                 height: cresceu ? `${Math.max(h, 2)}%` : "2%",
@@ -161,7 +161,7 @@ function WeeklyBars({ activity, currentDayOfWeek }) {
                             }}
                             className={`w-full rounded-sm transition-all duration-700 ease-out ${barClass}`}
                         />
-                        <span className={`text-[9px] font-medium ${labelClass}`}>
+                        <span className={`w-full truncate text-center text-[8px] font-medium sm:text-[9px] ${labelClass}`}>
                             {DAYS[i]}
                         </span>
                     </div>
@@ -243,7 +243,7 @@ function MainCard({ player, calculoXp, currentDayOfWeek, navigate }) {
     const reseta = player.diasAteReset ?? 7;
 
     return (
-        <div className="relative h-full overflow-hidden rounded-3xl border border-gray-800 bg-[#151414] animate-slideInLeft">
+        <div className="relative h-full min-w-0 overflow-hidden rounded-3xl border border-gray-800 bg-[#151414] animate-slideInLeft">
             <div
                 className="pointer-events-none absolute inset-y-0 right-0 z-0 hidden w-64 opacity-60 xl:block 2xl:w-72"
                 style={{
@@ -254,9 +254,9 @@ function MainCard({ player, calculoXp, currentDayOfWeek, navigate }) {
                 <img src={mago} alt="" className="animate-float h-full w-full object-contain object-right-bottom" />
             </div>
 
-            <div className="relative z-10 flex h-full flex-col gap-4 p-4 md:p-6 2xl:p-7">
-                <div className="flex flex-wrap items-start justify-between gap-3">
-                    <h2 className="text-xl font-black uppercase tracking-tight text-white md:text-2xl">
+            <div className="relative z-10 flex h-full min-w-0 flex-col gap-3 p-3 sm:p-4 md:gap-4 md:p-5 2xl:p-6">
+                <div className="flex flex-wrap items-start justify-between gap-2">
+                    <h2 className="min-w-0 break-words text-lg font-black uppercase tracking-tight text-white sm:text-xl md:text-2xl">
                         Bem-vindo, {player.name}!
                     </h2>
 
@@ -265,8 +265,8 @@ function MainCard({ player, calculoXp, currentDayOfWeek, navigate }) {
                     </span>
                 </div>
 
-                <div className="grid gap-4 md:grid-cols-[minmax(0,248px)_1fr] 2xl:grid-cols-[minmax(0,280px)_1fr]">
-                    <div className="flex flex-col gap-3">
+                <div className="grid min-w-0 gap-3 sm:gap-4 md:grid-cols-[minmax(0,216px)_minmax(0,1fr)] 2xl:grid-cols-[minmax(0,256px)_minmax(0,1fr)]">
+                    <div className="flex min-w-0 flex-col gap-3">
                         <AccuracyChart accuracy={player.accuracy} errors={player.errors} />
 
                         <div className="rounded-2xl border border-gray-800 bg-[#1a1a1a] p-3">
@@ -319,7 +319,7 @@ function MainCard({ player, calculoXp, currentDayOfWeek, navigate }) {
                         </div>
                     </div>
 
-                    <div className="flex min-h-[190px] flex-col gap-2">
+                    <div className="flex min-h-[170px] min-w-0 flex-col gap-2">
                         <span className="text-[10px] font-semibold uppercase tracking-wider text-gray-500">
                             Atividade da semana
                         </span>
@@ -331,7 +331,7 @@ function MainCard({ player, calculoXp, currentDayOfWeek, navigate }) {
 
                 <XPBar current={progressaoXp.xpTotal} total={progressaoXp.xpProximoNivel} />
 
-                <div className="mt-auto grid grid-cols-2 gap-3">
+                <div className="mt-auto grid grid-cols-2 gap-2 sm:gap-3">
                     <StatBox label="Desafios" value={player.desafios} />
                     <StatBox label="Dicas usadas" value={player.dicasUsadas} />
                 </div>
@@ -364,9 +364,9 @@ function MapRing({ mapa, indice, cresceu, onOpen }) {
             onClick={onOpen}
             title={mapa.locked ? `${mapa.nome} — bloqueado` : `Abrir ${mapa.nome}`}
             aria-label={mapa.locked ? `${mapa.nome} (bloqueado)` : `Abrir ${mapa.nome}`}
-            className="group flex flex-1 flex-col items-center gap-2 rounded-2xl border border-white/[0.05] bg-white/[0.02] px-1.5 py-3 transition-colors duration-200 hover:border-white/[0.12] hover:bg-white/[0.04] focus:outline-none focus-visible:ring-1 focus-visible:ring-yellow-500/60 sm:px-2 sm:py-4"
+            className="group flex min-w-0 flex-1 flex-col items-center gap-2 rounded-2xl border border-white/[0.05] bg-white/[0.02] px-1 py-3 transition-colors duration-200 hover:border-white/[0.12] hover:bg-white/[0.04] focus:outline-none focus-visible:ring-1 focus-visible:ring-yellow-500/60 sm:px-2 sm:py-4"
         >
-            <div className="relative h-[78px] w-[78px] sm:h-[92px] sm:w-[92px] 2xl:h-[104px] 2xl:w-[104px]">
+            <div className="relative aspect-square w-full max-w-[62px] sm:max-w-[82px] 2xl:max-w-[94px]">
                 <svg viewBox="0 0 80 80" className="h-full w-full -rotate-90">
                     <circle cx="40" cy="40" r={raio} fill="none" stroke="#1f1f1f" strokeWidth="6" />
                     <circle
@@ -390,10 +390,10 @@ function MapRing({ mapa, indice, cresceu, onOpen }) {
                         <Lock size={16} className="text-neutral-500" />
                     ) : (
                         <>
-                            <span className="text-base font-black leading-none text-white">
+                            <span className="text-xs font-black leading-none text-white sm:text-base">
                                 {Math.round(pct)}%
                             </span>
-                            <span className="mt-1 text-[9px] text-neutral-500">
+                            <span className="mt-0.5 text-[8px] text-neutral-500 sm:mt-1 sm:text-[9px]">
                                 {mapa.desafios}/{mapa.total}
                             </span>
                         </>
@@ -405,7 +405,7 @@ function MapRing({ mapa, indice, cresceu, onOpen }) {
                 {mapa.nome}
             </span>
 
-            <span className={`rounded-full border px-2 py-0.5 text-[9px] font-bold uppercase tracking-wider ${estadoClasse}`}>
+            <span className={`max-w-full truncate rounded-full border px-1.5 py-0.5 text-[8px] font-bold uppercase tracking-wider sm:px-2 sm:text-[9px] ${estadoClasse}`}>
                 {estado}
             </span>
         </button>
@@ -452,9 +452,9 @@ function MapsPanel({ maps }) {
     };
 
     return (
-        <div className="bg-[#151414] rounded-4xl border border-gray-800 p-4 flex flex-col gap-4 flex-1 animate-slideInDown">
-            <div className="flex justify-between items-center">
-                <h3 className="text-white text-sm font-semibold flex items-center gap-1">
+        <div className="bg-[#151414] rounded-4xl border border-gray-800 p-3 sm:p-4 flex min-w-0 flex-col gap-4 flex-1 animate-slideInDown">
+            <div className="flex min-w-0 items-center justify-between gap-2">
+                <h3 className="flex min-w-0 items-center gap-1 text-sm font-semibold text-white">
                     <MapIcon size={18} />
                     Mapas de Aprendizado
                 </h3>
@@ -472,7 +472,7 @@ function MapsPanel({ maps }) {
                 </p>
             ) : (
                 <>
-                    <div className="flex flex-1 items-stretch gap-2.5">
+                    <div className="flex min-w-0 flex-1 items-stretch gap-1.5 sm:gap-2.5">
                         {maps.slice(0, 3).map((mapa, indice) => (
                             <MapRing
                                 key={mapa.id ?? indice}
@@ -527,9 +527,9 @@ function ErrorTypesPanel({ resumo }) {
     const total = resumo?.total ?? 0;
 
     return (
-        <div className="bg-[#151414] rounded-4xl border border-gray-800 p-4 flex flex-col gap-3 flex-1 animate-slideInDown delay-200">
-            <div className="flex justify-between items-center">
-                <h3 className="flex items-center gap-1 text-sm font-semibold text-white">
+        <div className="bg-[#151414] rounded-4xl border border-gray-800 p-3 sm:p-4 flex min-w-0 flex-col gap-3 flex-1 animate-slideInDown delay-200">
+            <div className="flex min-w-0 items-center justify-between gap-2">
+                <h3 className="flex min-w-0 items-center gap-1 text-sm font-semibold text-white">
                     <ChartNoAxesCombined size={18} />
                     Tipos de Erros
                     {total > 0 && (
@@ -538,7 +538,7 @@ function ErrorTypesPanel({ resumo }) {
                 </h3>
                 <button
                     onClick={() => navigate("/Erros")}
-                    className="w-20 h-5 p-3 rounded-lg border border-gray-700 flex items-center justify-center text-gray-500 text-xs transition-colors duration-200 hover:text-white"
+                    className="h-7 shrink-0 whitespace-nowrap rounded-lg border border-gray-700 px-2.5 text-[10px] text-gray-500 transition-colors duration-200 hover:text-white"
                 >
                     Ver mais
                 </button>
@@ -565,7 +565,7 @@ function DailyMissionsPanel({ mission, navigate }) {
     }, []);
 
     return (
-        <section className="h-full rounded-4xl border border-gray-800 bg-[#151414] p-4 md:p-5 flex flex-col gap-3 animate-slideInRight xl:col-start-2">
+        <section className="h-full min-w-0 rounded-4xl border border-gray-800 bg-[#151414] p-3 sm:p-4 md:p-5 flex flex-col gap-3 animate-slideInRight xl:col-start-2">
             <div className="flex items-center justify-between">
                 <h3 className="flex items-center gap-2 text-sm font-semibold text-white">
                     <Target size={15} className="text-yellow-500" />
@@ -904,12 +904,12 @@ export function DashBoard() {
         : 0;
         
     return (
-        <div className="relative min-h-screen bg-black animate-fadeIn">
+        <div className="relative min-h-screen w-full max-w-full overflow-x-hidden bg-black animate-fadeIn">
             <DashBoardHeader user={user} layout="sidebar" />
 
-            <main className="ml-20 p-4 md:ml-64 md:p-6">
+            <main className="ml-20 min-w-0 px-3 py-4 sm:px-4 md:ml-64 md:px-6 md:py-6">
 
-                <div className="grid grid-cols-1 items-stretch gap-4 xl:grid-cols-[minmax(0,3fr)_minmax(260px,1fr)]">
+                <div className="grid min-w-0 grid-cols-1 items-stretch gap-3 md:gap-4 xl:grid-cols-[minmax(0,3fr)_minmax(0,1fr)]">
                     {progresso && progressaoXp && (
                         <MainCard
                             player={{
@@ -925,7 +925,7 @@ export function DashBoard() {
                     <DailyMissionsPanel mission={DAILY_MISSION} navigate={navigate} />
                 </div>
 
-                <div className="mt-6 grid grid-cols-1 gap-4 xl:grid-cols-2">
+                <div className="mt-4 grid min-w-0 grid-cols-1 gap-3 md:mt-6 md:gap-4 xl:grid-cols-2">
                     <MapsPanel maps={mapasProgresso} />
                     <ErrorTypesPanel resumo={resumoErros} />
                 </div>
