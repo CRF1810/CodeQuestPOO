@@ -41,7 +41,7 @@ function prefereMenosMovimento() {
     return window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 }
 
-export default function SemicircleErrorChart({ categorias = [], total = 0, semClassificacao = 0 }) {
+export default function SemicircleErrorChart({ categorias = [], total = 0, semClassificacao = 0, larguraMaxima = "268px" }) {
     const idBase = useId().replace(/[^a-zA-Z0-9]/g, "");
     const [cresceu, setCresceu] = useState(false);
     const [ativo, setAtivo] = useState(null);
@@ -117,7 +117,7 @@ export default function SemicircleErrorChart({ categorias = [], total = 0, semCl
 
     return (
         <div className="flex flex-col gap-4">
-            <div className="relative mx-auto w-full max-w-[268px]">
+            <div className="relative mx-auto w-full" style={{ maxWidth: larguraMaxima }}>
                 <div
                     className="pointer-events-none absolute inset-0"
                     style={{

@@ -56,8 +56,6 @@ function getDayofWeek() {
     }
 }
 
-const ARC_TRANSITION = "stroke-dasharray 900ms cubic-bezier(0.22, 1, 0.36, 1), stroke-dashoffset 900ms cubic-bezier(0.22, 1, 0.36, 1)";
-
 // ============================================================
 // 🔷 AccuracyChart
 // ============================================================
@@ -65,16 +63,8 @@ function AccuracyChart({ accuracy, errors }) {
     const r = 50;
     const circ = 2 * Math.PI * r;
 
-    // Os arcos desenham-se a partir do zero quando o cartão aparece.
-    const [cresceu, setCresceu] = useState(false);
-
-    useEffect(() => {
-        const timer = setTimeout(() => setCresceu(true), 150);
-        return () => clearTimeout(timer);
-    }, []);
-
-    const aDash = circ * ((cresceu ? accuracy : 0) / 100);
-    const eDash = circ * ((cresceu ? errors : 0) / 100);
+    const aDash = circ * (accuracy / 100);
+    const eDash = circ * (errors / 100);
 
     return (
         <div className="flex min-w-0 items-center gap-3 sm:gap-5">
@@ -85,14 +75,13 @@ function AccuracyChart({ accuracy, errors }) {
                         cx="65" cy="65" r={r}
                         fill="none" stroke="#2a2a2a" strokeWidth="11"
                         strokeDasharray={`${eDash} ${circ}`}
-                        style={{ transition: ARC_TRANSITION }}
                     />
                     <circle
                         cx="65" cy="65" r={r}
                         fill="none" stroke="#c89a0e" strokeWidth="11"
                         strokeDasharray={`${aDash} ${circ}`}
                         strokeDashoffset={-eDash}
-                        style={{ filter: "drop-shadow(0 0 5px #d4a01788)", transition: ARC_TRANSITION }}
+                        style={{ filter: "drop-shadow(0 0 5px #d4a01788)" }}
                     />
                 </svg>
                 <div className="absolute inset-0 flex flex-col items-center justify-center">
@@ -123,14 +112,6 @@ function AccuracyChart({ accuracy, errors }) {
 function WeeklyBars({ activity, currentDayOfWeek }) {
     const max = Math.max(...activity, 1);
 
-    // As barras sobem do fundo, uma a seguir à outra.
-    const [cresceu, setCresceu] = useState(false);
-
-    useEffect(() => {
-        const timer = setTimeout(() => setCresceu(true), 150);
-        return () => clearTimeout(timer);
-    }, []);
-
     return (
         <div className="flex h-full min-h-[110px] w-full min-w-0 items-end gap-1 sm:gap-1.5">
             {activity.map((val, i) => {
@@ -155,11 +136,8 @@ function WeeklyBars({ activity, currentDayOfWeek }) {
                 return (
                     <div key={i} className="flex h-full min-w-0 flex-1 flex-col items-center justify-end gap-1">
                         <div
-                            style={{
-                                height: cresceu ? `${Math.max(h, 2)}%` : "2%",
-                                transitionDelay: `${i * 60}ms`,
-                            }}
-                            className={`w-full rounded-sm transition-all duration-700 ease-out ${barClass}`}
+                            style={{ height: `${Math.max(h, 2)}%` }}
+                            className={`w-full rounded-sm ${barClass}`}
                         />
                         <span className={`w-full truncate text-center text-[8px] font-medium sm:text-[9px] ${labelClass}`}>
                             {DAYS[i]}
@@ -180,13 +158,6 @@ function XPBar({ current = 0, total = 0 }) {
     const safeTotal = total ?? 0;
     const pct = safeTotal > 0 ? Math.min((safeCurrent / safeTotal) * 100, 100) : 100;
 
-    const [cresceu, setCresceu] = useState(false);
-
-    useEffect(() => {
-        const timer = setTimeout(() => setCresceu(true), 250);
-        return () => clearTimeout(timer);
-    }, []);
-
     return (
         <div className="flex flex-col gap-1 mt-1">
             <div className="flex justify-between text-xs">
@@ -197,9 +168,9 @@ function XPBar({ current = 0, total = 0 }) {
             </div>
             <div className="h-2 bg-gray-800 rounded-full overflow-hidden">
                 <div
-                    className="h-2 rounded-full transition-all duration-1000 animate-shimmer"
+                    className="h-2 rounded-full"
                     style={{
-                        width: cresceu ? `${pct}%` : "0%",
+                        width: `${pct}%`,
                         background: "linear-gradient(to right, #d4a017, #84cc16)",
                         boxShadow: "0 0 8px #d4a01755",
                     }}
@@ -243,7 +214,7 @@ function MainCard({ player, calculoXp, currentDayOfWeek, navigate }) {
     const reseta = player.diasAteReset ?? 7;
 
     return (
-        <div className="relative h-full min-w-0 overflow-hidden rounded-3xl border border-gray-800 bg-[#151414] animate-slideInLeft">
+        <div className="relative h-full min-w-0 overflow-hidden rounded-3xl border border-gray-800 bg-[#151414]">
             <div
                 className="pointer-events-none absolute inset-y-0 right-0 z-0 hidden w-64 opacity-60 xl:block 2xl:w-72"
                 style={{
@@ -251,7 +222,7 @@ function MainCard({ player, calculoXp, currentDayOfWeek, navigate }) {
                     maskImage: "linear-gradient(to right, transparent 0%, black 45%)",
                 }}
             >
-                <img src={mago} alt="" className="animate-float h-full w-full object-contain object-right-bottom" />
+                <img src={mago} alt="" className="h-full w-full object-contain object-right-bottom" />
             </div>
 
             <div className="relative z-10 flex h-full min-w-0 flex-col gap-3 p-3 sm:p-4 md:gap-3 md:p-4 2xl:p-4">
@@ -265,7 +236,7 @@ function MainCard({ player, calculoXp, currentDayOfWeek, navigate }) {
                     </span>
                 </div>
 
-                <div className="grid min-w-0 gap-3 md:grid-cols-[minmax(0,216px)_minmax(0,1fr)] 2xl:grid-cols-[minmax(0,236px)_minmax(0,1fr)]">
+                <div className="grid min-w-0 flex-1 gap-3 md:grid-cols-[minmax(0,216px)_minmax(0,1fr)] 2xl:grid-cols-[minmax(0,236px)_minmax(0,1fr)]">
                     <div className="flex min-w-0 flex-col gap-2">
                         <AccuracyChart accuracy={player.accuracy} errors={player.errors} />
 
@@ -345,7 +316,7 @@ function MainCard({ player, calculoXp, currentDayOfWeek, navigate }) {
 // ============================================================
 const ROTAS_MAPA = ["/FlorestaDosAlgoritmos", "/VilaDaLogica", "/CasteloDoCaos"];
 
-function MapRing({ mapa, indice, cresceu, onOpen }) {
+function MapRing({ mapa, onOpen }) {
     const pct = mapa.total > 0 ? Math.min((mapa.desafios / mapa.total) * 100, 100) : 0;
     const raio = 34;
     const circunferencia = 2 * Math.PI * raio;
@@ -366,7 +337,7 @@ function MapRing({ mapa, indice, cresceu, onOpen }) {
             aria-label={mapa.locked ? `${mapa.nome} (bloqueado)` : `Abrir ${mapa.nome}`}
             className="group flex min-w-0 flex-1 flex-col items-center justify-center gap-2 rounded-2xl border border-white/[0.05] bg-white/[0.02] px-1 py-3 transition-colors duration-200 hover:border-white/[0.12] hover:bg-white/[0.04] focus:outline-none focus-visible:ring-1 focus-visible:ring-yellow-500/60 sm:px-2 sm:py-4"
         >
-            <div className="relative aspect-square w-full max-w-[clamp(56px,8.5vh,84px)]">
+            <div className="relative aspect-square w-full max-w-[clamp(56px,10.5vh,116px)]">
                 <svg viewBox="0 0 80 80" className="h-full w-full -rotate-90">
                     <circle cx="40" cy="40" r={raio} fill="none" stroke="#1f1f1f" strokeWidth="6" />
                     <circle
@@ -377,11 +348,7 @@ function MapRing({ mapa, indice, cresceu, onOpen }) {
                         stroke={cor}
                         strokeWidth="6"
                         strokeLinecap={pct > 0 ? "round" : "butt"}
-                        strokeDasharray={`${circunferencia * (cresceu ? pct / 100 : 0)} ${circunferencia}`}
-                        style={{
-                            transition: "stroke-dasharray 900ms cubic-bezier(0.22, 1, 0.36, 1)",
-                            transitionDelay: `${indice * 100}ms`,
-                        }}
+                        strokeDasharray={`${circunferencia * (pct / 100)} ${circunferencia}`}
                     />
                 </svg>
 
@@ -414,13 +381,6 @@ function MapRing({ mapa, indice, cresceu, onOpen }) {
 
 function MapsPanel({ maps }) {
     const navigate = useNavigate();
-    const [cresceu, setCresceu] = useState(false);
-
-    useEffect(() => {
-        const timer = setTimeout(() => setCresceu(true), 200);
-        return () => clearTimeout(timer);
-    }, []);
-
     const abrirMapa = (mapa, indice) => {
         if (mapa.locked) {
             navigate("/Maps");
@@ -452,7 +412,7 @@ function MapsPanel({ maps }) {
     };
 
     return (
-        <div className="bg-[#151414] rounded-4xl border border-gray-800 p-3 sm:p-4 flex min-w-0 flex-col gap-4 flex-1 animate-slideInDown">
+        <div className="bg-[#151414] rounded-4xl border border-gray-800 p-3 sm:p-4 flex min-w-0 flex-col gap-4 flex-1">
             <div className="flex min-w-0 items-center justify-between gap-2">
                 <h3 className="flex min-w-0 items-center gap-1 text-sm font-semibold text-white">
                     <MapIcon size={18} />
@@ -477,8 +437,6 @@ function MapsPanel({ maps }) {
                             <MapRing
                                 key={mapa.id ?? indice}
                                 mapa={mapa}
-                                indice={indice}
-                                cresceu={cresceu}
                                 onOpen={() => abrirMapa(mapa, indice)}
                             />
                         ))}
@@ -498,9 +456,8 @@ function MapsPanel({ maps }) {
                             <div
                                 className="h-full rounded-full"
                                 style={{
-                                    width: cresceu ? `${pctGlobal}%` : "0%",
+                                    width: `${pctGlobal}%`,
                                     background: "linear-gradient(to right, #d4a017, #84cc16)",
-                                    transition: "width 900ms cubic-bezier(0.22, 1, 0.36, 1) 200ms",
                                 }}
                             />
                         </div>
@@ -527,7 +484,7 @@ function ErrorTypesPanel({ resumo }) {
     const total = resumo?.total ?? 0;
 
     return (
-        <div className="bg-[#151414] rounded-4xl border border-gray-800 p-3 sm:p-4 flex min-w-0 flex-col gap-3 flex-1 animate-slideInDown delay-200">
+        <div className="bg-[#151414] rounded-4xl border border-gray-800 p-3 sm:p-4 flex min-w-0 flex-col gap-3 flex-1">
             <div className="flex min-w-0 items-center justify-between gap-2">
                 <h3 className="flex min-w-0 items-center gap-1 text-sm font-semibold text-white">
                     <ChartNoAxesCombined size={18} />
@@ -549,6 +506,7 @@ function ErrorTypesPanel({ resumo }) {
                     categorias={resumo?.categorias ?? []}
                     total={total}
                     semClassificacao={resumo?.sem_classificacao ?? 0}
+                    larguraMaxima="clamp(210px, 26vh, 320px)"
                 />
             </div>
         </div>
@@ -559,15 +517,8 @@ function DailyMissionsPanel({ mission, navigate }) {
     const pct = Math.min((mission.current / mission.total) * 100, 100);
     const done = mission.current >= mission.total;
 
-    const [cresceu, setCresceu] = useState(false);
-
-    useEffect(() => {
-        const timer = setTimeout(() => setCresceu(true), 200);
-        return () => clearTimeout(timer);
-    }, []);
-
     return (
-        <section className="h-full min-w-0 rounded-4xl border border-gray-800 bg-[#151414] p-3 sm:p-4 flex flex-col gap-2.5 animate-slideInRight xl:col-start-2">
+        <section className="h-full min-w-0 rounded-4xl border border-gray-800 bg-[#151414] p-3 sm:p-4 flex flex-col gap-2.5 xl:col-start-2">
             <div className="flex items-center justify-between">
                 <h3 className="flex items-center gap-2 text-sm font-semibold text-white">
                     <Target size={15} className="text-yellow-500" />
@@ -593,8 +544,8 @@ function DailyMissionsPanel({ mission, navigate }) {
                     </div>
                     <div className="h-1.5 overflow-hidden rounded-full bg-gray-900">
                         <div
-                            className="h-full rounded-full transition-all duration-700"
-                            style={{ width: cresceu ? `${pct}%` : "0%", background: done ? "#d4a017" : "#3b82f6" }}
+                            className="h-full rounded-full"
+                            style={{ width: `${pct}%`, background: done ? "#d4a017" : "#3b82f6" }}
                         />
                     </div>
                 </div>
@@ -906,12 +857,12 @@ export function DashBoard() {
         : 0;
         
     return (
-        <div className="relative min-h-screen w-full max-w-full overflow-x-hidden bg-black animate-fadeIn">
+        <div className="relative min-h-screen w-full max-w-full overflow-x-hidden bg-black">
             <DashBoardHeader user={user} layout="sidebar" />
 
             <main className="ml-20 flex min-h-[100dvh] min-w-0 flex-col px-3 py-4 sm:px-4 md:ml-64 md:px-6 md:py-5">
 
-                <div className="grid min-w-0 grid-cols-1 items-stretch gap-3 md:gap-4 xl:grid-cols-[minmax(0,3fr)_minmax(0,1fr)]">
+                <div className="grid min-w-0 grid-cols-1 items-stretch gap-3 md:gap-4 xl:mx-auto xl:mt-auto xl:w-full xl:max-w-[1800px] xl:max-h-[540px] xl:grow-[1] xl:grid-cols-[minmax(0,3fr)_minmax(0,1fr)]">
                     {progresso && progressaoXp && (
                         <MainCard
                             player={{
@@ -927,7 +878,7 @@ export function DashBoard() {
                     <DailyMissionsPanel mission={DAILY_MISSION} navigate={navigate} />
                 </div>
 
-                <div className="mt-3 grid min-w-0 grid-cols-1 gap-3 md:mt-4 md:gap-4 xl:min-h-0 xl:flex-1 xl:grid-cols-2">
+                <div className="mt-3 grid min-w-0 grid-cols-1 gap-3 md:mt-4 md:gap-4 xl:mx-auto xl:mb-auto xl:w-full xl:max-w-[1800px] xl:max-h-[440px] xl:grow-[2] xl:grid-cols-2">
                     <MapsPanel maps={mapasProgresso} />
                     <ErrorTypesPanel resumo={resumoErros} />
                 </div>
