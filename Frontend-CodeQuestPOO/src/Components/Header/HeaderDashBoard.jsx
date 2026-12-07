@@ -16,6 +16,7 @@ import {
   ChartNoAxesCombined,
   History,
   Award,
+  ShieldCheck,
 } from "lucide-react";
 import { useNavigate } from "react-router-dom";
 import Modal from "../Modal/ProfileModal";
@@ -156,6 +157,16 @@ export default function DashBoardHeader({ user, layout = "sidebar" }) {
       { id: "history", label: "Histórico semanal", path: "/HistoricoSemanal", icon: History },
       { id: "trophies", label: "Conquistas", path: "/Trophies", icon: Award },
       { id: "friends", label: "Amigos", path: "/amigos", icon: Users },
+      ...(user?.is_admin
+        ? [
+            {
+              id: "admin",
+              label: "Admin",
+              path: "/admin",
+              icon: ShieldCheck,
+            },
+          ]
+        : []),
     ];
 
     return (
