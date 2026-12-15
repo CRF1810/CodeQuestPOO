@@ -144,6 +144,11 @@ export class MissoesService {
             );
 
             const streak = Math.max(0, Number(metricas.streak_dias ?? 0));
+            const missoesConcluidas: Array<{
+                id: number;
+                descricao: string;
+                recompensa_xp: number;
+            }> = [];
             let xpGanho = 0;
 
             for (const missao of missoes) {
@@ -158,7 +163,13 @@ export class MissoesService {
                 const novaConclusao = concluida && !jaConcluida;
 
                 if (novaConclusao) {
-                    xpGanho += Number(missao.recompensa_xp ?? 0);
+                    const recompensa = Number(missao.recompensa_xp ?? 0);
+                    xpGanho += recompensa;
+                    missoesConcluidas.push({
+                        id: missao.id,
+                        descricao: missao.descricao ?? '',
+                        recompensa_xp: recompensa,
+                    });
                 }
 
                 await sequelize.query(
@@ -192,7 +203,7 @@ export class MissoesService {
                 );
             }
 
-            return { xpGanho };
+            return { xpGanho, missoesConcluidas };
         };
 
         try {
@@ -206,7 +217,8 @@ export class MissoesService {
     static async obterHoje(alunoId: number) {
         try {
             return await sequelize.transaction(async (transaction) => {
-                const { xpGanho } = await MissoesService.atualizarAluno(alunoId, transaction);
+                const { xpGanho, missoesConcluidas: missoesConcluidasAgora } =
+                    await MissoesService.atualizarAluno(alunoId, transaction);
 
                 const linhas = (await sequelize.query(
                     `SELECT m.id, m.descricao, m.objetivo, m.recompensa_xp,
@@ -252,6 +264,7 @@ export class MissoesService {
 
                 return {
                     xpGanho,
+                    missoesConcluidasAgora,
                     missao: missaoAtual
                         ? {
                             id: missaoAtual.id,

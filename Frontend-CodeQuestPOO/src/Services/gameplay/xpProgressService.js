@@ -1,9 +1,11 @@
 import api from "../api/axios";
+import { notificarMissoesConcluidas } from "./missionEvents";
 
 export const RESULTADO_INDISPONIVEL = {
   sucesso: false,
   primeiraVez: false,
   xpGanho: { desafio: 0, nivelBonus: 0, conquistas: 0, missoes: 0, total: 0 },
+  missoesConcluidas: [],
   coinsGanho: { desafio: 0, nivelBonus: 0, total: 0 },
   nivelCompleto: false,
   nivelMaximo: false,
@@ -56,6 +58,7 @@ export const concluirDesafio = async (desafioId, payload, idempotencyKey) => {
   try {
     const headers = idempotencyKey ? { "Idempotency-Key": idempotencyKey } : undefined;
     const { data } = await api.post(`/desafios/concluir/${desafioId}`, payload, { headers });
+    notificarMissoesConcluidas(data?.missoesConcluidas);
     return data;
   } catch (error) {
     console.error("Erro ao concluir desafio:", error);

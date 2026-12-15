@@ -94,9 +94,16 @@ export interface ConcluirDesafioDTO {
   novo_streak?: number | null;
 }
 
+export interface MissaoConcluidaAviso {
+  id: number;
+  descricao: string;
+  recompensa_xp: number;
+}
+
 export interface ConcluirDesafioResponse {
   sucesso: boolean;
   primeiraVez: boolean;
+  missoesConcluidas?: MissaoConcluidaAviso[];
   xpGanho: {
     desafio: number;
     nivelBonus: number;

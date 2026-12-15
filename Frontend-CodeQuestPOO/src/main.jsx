@@ -34,6 +34,7 @@ import Mapa3 from "./Game/Routes/mapa-3.routes"
 
 //context
 import { SessionProvider } from './Context/SessionProvider';
+import MissaoConcluidaToast from './Components/MissaoConcluidaToast';
 
 createRoot(document.getElementById('root')).render(
   <StrictMode>
@@ -70,6 +71,7 @@ createRoot(document.getElementById('root')).render(
 
           <Route path="*" element={<Landingpage />} />
         </Routes>
+        <MissaoConcluidaToast />
       </SessionProvider>
     </BrowserRouter>
   </StrictMode>

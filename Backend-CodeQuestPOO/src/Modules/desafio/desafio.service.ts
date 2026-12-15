@@ -255,7 +255,8 @@ export class DesafiosService {
                 // Conquistas, troféus e missões diárias usam os dados já
                 // gravados nesta transação e podem pagar XP extra.
                 const { xpGanho: xpConquistas } = await ConquistasService.atualizarAluno(alunoId, transaction);
-                const { xpGanho: xpMissoes } = await MissoesService.atualizarAluno(alunoId, transaction);
+                const { xpGanho: xpMissoes, missoesConcluidas } =
+                    await MissoesService.atualizarAluno(alunoId, transaction);
                 const xpExtra = xpConquistas + xpMissoes;
 
                 await progresso.reload({ transaction });
@@ -341,6 +342,8 @@ export class DesafiosService {
                         missoes: xpMissoes,
                         total: xpTotal + xpExtra
                     },
+
+                    missoesConcluidas,
 
                     coinsGanho: {
                         desafio: coinsDesafio,
