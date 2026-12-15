@@ -1,4 +1,5 @@
 import { Fragment, useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { createPortal } from "react-dom";
 import { useNavigate } from "react-router-dom";
 import {
   AlertTriangle,
@@ -1680,9 +1681,10 @@ export default function AdminDashboard() {
           ) : null}
         </div>
 
-        {alunoAbertoId ? (
-          <div className="admin-modal-backdrop">
-            <section
+        {alunoAbertoId
+          ? createPortal(
+              <div className="admin-modal-backdrop">
+                <section
               className="admin-student-modal"
               role="dialog"
               aria-modal="true"
@@ -1739,9 +1741,11 @@ export default function AdminDashboard() {
                   />
                 ) : null}
               </div>
-            </section>
-          </div>
-        ) : null}
+                </section>
+              </div>,
+              document.body
+            )
+          : null}
       </main>
     </AdminShell>
   );
