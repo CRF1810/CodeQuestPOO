@@ -102,13 +102,11 @@ export default function DSF2() {
           wrong,
           timeSeconds,
           hintsUsed: 0,
-          xpGained: finalResult?.xpGanho?.total ?? correct * 80,
-          coinsGained: finalResult?.coinsGanho?.total ?? correct * 10,
+          xpGained: finalResult?.xpGanho?.total ?? 0,
+          coinsGained: finalResult?.coinsGanho?.total ?? 0,
           score: Math.round((correct / totalQuestions) * 100),
           streak: streakAtual,
           quizTitle: dsf.titulo,
-          desafioCompleto: finalResult?.desafioCompleto ?? false,
-          primeiraVez: finalResult?.primeiraVez ?? true,
         }}
         onRepeat={() => window.location.reload()}
         onBackToMap={() => Navigate("/FlorestaDosAlgoritmos")}

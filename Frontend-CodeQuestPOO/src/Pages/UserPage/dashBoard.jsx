@@ -5,7 +5,7 @@ import { getResumoErros } from "../../Services/users/errorsUsers";
 import SemicircleErrorChart from "../../Components/Charts/SemicircleErrorChart";
 import { getDesempenhoCodigo } from "../../Services/users/performaceService";
 import { getUserTempo } from "../../Services/users/jogTemService";
-import { obterXPAluno } from "../../Services/gameplay/xpProgressService";
+import { obterXPAluno, mapearProgressaoXp } from "../../Services/gameplay/xpProgressService";
 import { getMapas } from "../../Services/maps/mapasService";
 import { getMissoesHoje } from "../../Services/users/missoesService";
 import { useState, useEffect } from "react";
@@ -25,26 +25,9 @@ import {
     ClipboardList,
 } from "lucide-react";
 
-//Dumb data
-
-
 const DAYS = ["domingo", "segunda", "terça", "quarta", "quinta", "sexta", "sábado"];
 
 const ICONES_PROXIMAS = [Swords, BookOpen, ShieldCheck];
-
-// Valores de reserva enquanto a API responde (ou se falhar).
-const MISSAO_PADRAO = {
-    text: "Complete 3 desafios sem usar dicas",
-    current: 0,
-    total: 3,
-    reward: "+100",
-    streak: { active: false, daysLeft: 10, goal: "Streak 10 dias" },
-    proximas: [
-        { text: "Conclui 2 desafios de código hoje", xp: "+60" },
-        { text: "Estuda 15 minutos hoje", xp: "+60" },
-        { text: "Conclui 1 desafio com 100% de pontuação", xp: "+120" },
-    ],
-};
 
 function getDayofWeek() {
     try {
@@ -214,17 +197,7 @@ function getInicioSemana(diaSemana) {
 }
 
 function MainCard({ player, calculoXp, currentDayOfWeek, navigate }) {
-    const progressaoXp = calculoXp?.progressao || {};
-    const xpTotal = Number(progressaoXp.xpTotal ?? 0);
-    const xpBase = Number(progressaoXp.xpAtualNivel ?? 0);
-    const xpMax = progressaoXp.xpProximoNivel;
-    const noMaximo =
-        progressaoXp.nivelMaximo === true ||
-        xpMax === null ||
-        xpMax === undefined ||
-        Number(xpMax) <= 0;
-    const xpBarra = noMaximo ? xpTotal : Math.max(0, xpTotal - xpBase);
-    const xpMetaBarra = noMaximo ? 0 : Math.max(0, Number(xpMax) - xpBase);
+    const progressaoXp = mapearProgressaoXp(calculoXp);
 
     const diasAtivos = (player.weekActivity ?? []).filter(valor => valor > 0).length;
     const pctDias = Math.round((diasAtivos / 7) * 100);
@@ -319,7 +292,7 @@ function MainCard({ player, calculoXp, currentDayOfWeek, navigate }) {
                     </div>
                 </div>
 
-                <XPBar current={xpBarra} total={xpMetaBarra} />
+                <XPBar current={progressaoXp.xpTotal} total={progressaoXp.xpProximoNivel ?? 0} />
 
                 <div className="mt-auto grid grid-cols-2 gap-2 sm:gap-3">
                     <StatBox label="Desafios" value={player.desafios} />
@@ -533,8 +506,8 @@ function ErrorTypesPanel({ resumo }) {
 }
 
 function DailyMissionsPanel({ mission, navigate }) {
-    const pct = Math.min((mission.current / mission.total) * 100, 100);
-    const done = mission.current >= mission.total;
+    const pct = mission.total > 0 ? Math.min((mission.current / mission.total) * 100, 100) : 0;
+    const done = mission.total > 0 && mission.current >= mission.total;
 
     return (
         <section className="h-full min-w-0 rounded-4xl border border-gray-800 bg-[#151414] p-3 sm:p-4 flex flex-col gap-2.5 xl:col-start-2">
@@ -603,7 +576,7 @@ function DailyMissionsPanel({ mission, navigate }) {
                     <ClipboardList size={13} />
                     Próximas missões
                 </p>
-                {(mission.proximas ?? []).slice(0, 3).map((item, index) => {
+                {mission.proximas.slice(0, 3).map((item, index) => {
                     const Icone = ICONES_PROXIMAS[index % ICONES_PROXIMAS.length];
 
                     return (
@@ -643,7 +616,6 @@ function mapProgressToPlayer(userData, data, tempo) {
         diasAteReset: tempo?.diasAteReset || 7,
         ultimaAtualizado: tempo?.ultimaAtualizado || null,
 
-        currentDay: 5,
         diasSeguidos: data.streak_dias ?? 0,
         dicasUsadas: data.dicas_usadas ?? 0,
         desafios: data.desafios_completos ?? 0,
@@ -698,7 +670,7 @@ export function DashBoard() {
     const [progressaoXp, setProgressaoXp] = useState(null);
     const [resumoErros, setResumoErros] = useState(null);
     const [desempenho, setDesempenho] = useState(null);
-    const [missaoDiaria, setMissaoDiaria] = useState(MISSAO_PADRAO);
+    const [missaoDiaria, setMissaoDiaria] = useState(null);
 
     const navigate = useNavigate();
     const token = localStorage.getItem("cq_token");
@@ -729,32 +701,6 @@ export function DashBoard() {
     }, []);
 
     useEffect(() => {
-        let ativo = true;
-
-        getMissoesHoje()
-            .then((dados) => {
-                if (!ativo || !dados?.missao) return;
-
-                setMissaoDiaria({
-                    text: dados.missao.text ?? MISSAO_PADRAO.text,
-                    current: Number(dados.missao.current ?? 0),
-                    total: Math.max(Number(dados.missao.total ?? 1), 1),
-                    reward: dados.missao.reward ?? MISSAO_PADRAO.reward,
-                    streak: dados.streak ?? MISSAO_PADRAO.streak,
-                    proximas:
-                        Array.isArray(dados.proximas) && dados.proximas.length > 0
-                            ? dados.proximas
-                            : MISSAO_PADRAO.proximas,
-                });
-            })
-            .catch((err) => console.error("Erro ao carregar missão diária:", err));
-
-        return () => {
-            ativo = false;
-        };
-    }, []);
-
-    useEffect(() => {
         const storedUser = localStorage.getItem("cq_user");
 
         if (!storedUser) {
@@ -775,12 +721,21 @@ export function DashBoard() {
         Promise.all([
             getProgressoDashboard(token),
             getUserTempo(),
+            getMissoesHoje().catch(() => null),
         ])
-            .then(([dashboardData, tempoData]) => {
+            .then(([dashboardData, tempoData, missoesData]) => {
                 const tempoUI = mapTempoToUI(tempoData);
                 console.log("Tempo vindo da Api", tempoUI);
                 const player = mapProgressToPlayer(userData, dashboardData, tempoUI);
                 setProgresso(player);
+
+                if (missoesData?.missao) {
+                    setMissaoDiaria({
+                        ...missoesData.missao,
+                        streak: missoesData.streak,
+                        proximas: missoesData.proximas ?? [],
+                    });
+                }
             })
             .catch(err => {
                 const errorMsg = err.response?.data?.error || err.message || "Erro desconhecido";
@@ -921,7 +876,7 @@ export function DashBoard() {
                             navigate={navigate}
                         />
                     )}
-                    <DailyMissionsPanel mission={missaoDiaria} navigate={navigate} />
+                    {missaoDiaria && <DailyMissionsPanel mission={missaoDiaria} navigate={navigate} />}
                 </div>
 
                 <div className="mt-3 grid min-w-0 grid-cols-1 gap-3 md:mt-4 md:gap-4 xl:mx-auto xl:mb-auto xl:w-full xl:max-w-[1800px] xl:max-h-[440px] xl:grow-[2] xl:grid-cols-2">

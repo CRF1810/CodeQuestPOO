@@ -18,13 +18,8 @@ export default function LevelInfoBar() {
     const nivelMapa = Number(pathname.match(/nivel-(\d+)/i)?.[1]) || null;
 
     const xpAtual = Number(progressao?.xpTotal ?? 0);
-    const xpProximoBruto = progressao?.xpProximoNivel;
-    const temProximo =
-        progressao?.nivelMaximo !== true &&
-        xpProximoBruto !== null &&
-        xpProximoBruto !== undefined &&
-        Number(xpProximoBruto) > 0;
-    const xpProximo = Number(xpProximoBruto ?? 0);
+    const xpProximo = Number(progressao?.xpProximoNivel ?? 0);
+    const temProximo = !progressao?.nivelMaximo && xpProximo > 0;
     const percentagem = temProximo
         ? Math.min(100, Math.max(0, Number(progressao?.progresso ?? 0)))
         : 100;

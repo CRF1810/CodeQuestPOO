@@ -1,15 +1,5 @@
 import { useState, useEffect, useCallback, useRef } from "react"
-import { concluirDesafio, criarChaveIdempotencia } from "../../Services/gameplay/xpProgressService"
-
-const RESULTADO_INDISPONIVEL = {
-  sucesso: false,
-  primeiraVez: false,
-  xpGanho: { desafio: 0, nivelBonus: 0, conquistas: 0, missoes: 0, total: 0 },
-  coinsGanho: { desafio: 0, nivelBonus: 0, total: 0 },
-  nivelCompleto: false,
-  nivelMaximo: false,
-  progressao: { nivel: 1, titulo: "Aprendiz", xpTotal: 0, xpAtualNivel: 0, xpProximoNivel: 80, nivelMaximo: false, progresso: 0 },
-}
+import { concluirDesafio, criarChaveIdempotencia, RESULTADO_INDISPONIVEL } from "../../Services/gameplay/xpProgressService"
 
 export function useQuiz(perguntas = [], config = {}) {
 
@@ -22,7 +12,6 @@ export function useQuiz(perguntas = [], config = {}) {
   const [startTime] = useState(() => Date.now())
   const [timeSeconds, setTimeSeconds] = useState(0)
   const [finalResult, setFinalResult] = useState(null)
-  const [desempenhoGuardado, setDesempenhoGuardado] = useState(false)
   const [resultadoPronto, setResultadoPronto] = useState(false)
 
   const [consecutiveWrong, setConsecutiveWrong] = useState(0)
@@ -90,7 +79,6 @@ export function useQuiz(perguntas = [], config = {}) {
       novo_streak: streakAtual,
     }, chaveIdempotenciaRef.current)
       .then((resultado) => {
-        setDesempenhoGuardado(Boolean(resultado))
         setFinalResult(resultado ?? RESULTADO_INDISPONIVEL)
         setResultadoPronto(true)
         if (resultado) console.log("✅ Desafio concluído!", resultado)
@@ -120,7 +108,6 @@ export function useQuiz(perguntas = [], config = {}) {
     setWrong(0)
     setFinished(false)
     setFinalResult(null)
-    setDesempenhoGuardado(false)
     setResultadoPronto(false)
     setConsecutiveWrong(0)
     setShowFailModal(false)

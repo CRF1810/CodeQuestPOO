@@ -146,14 +146,10 @@ export default function DSF5() {
                     wrong: totalWrong,
                     timeSeconds,
 
-                    xpGained: finalResult?.xpGanho?.total ?? correct * 80,
-                    xpNextLevel: finalResult?.xpProximoNivel ?? 0,
-                    coinsGained: finalResult?.coinsGanho?.total ?? correct * 10,
-                    nivelAtual: finalResult?.progressao?.nivel ?? 1,
+                    xpGained: finalResult?.xpGanho?.total ?? 0,
+                    coinsGained: finalResult?.coinsGanho?.total ?? 0,
 
                     score: score,
-                    desafioCompleto: finalResult?.desafioCompleto ?? false,
-                    primeiraVez: finalResult?.primeiraVez ?? true,
 
                 }}
                 onRepeat={() => window.location.reload()}

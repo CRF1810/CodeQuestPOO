@@ -1,5 +1,36 @@
 import api from "../api/axios";
 
+export const RESULTADO_INDISPONIVEL = {
+  sucesso: false,
+  primeiraVez: false,
+  xpGanho: { desafio: 0, nivelBonus: 0, conquistas: 0, missoes: 0, total: 0 },
+  coinsGanho: { desafio: 0, nivelBonus: 0, total: 0 },
+  nivelCompleto: false,
+  nivelMaximo: false,
+  progressao: { nivel: 1, titulo: "Aprendiz", xpTotal: 0, xpAtualNivel: 0, xpProximoNivel: 80, nivelMaximo: false, progresso: 0 },
+};
+
+// Converte a progressão do backend em XP dentro do nível atual.
+// No nível máximo devolve o XP total e xpProximoNivel null.
+export const mapearProgressaoXp = (dados) => {
+  const progressao = dados?.progressao || dados || {};
+  const xpTotal = Number(progressao.xpTotal ?? 0);
+  const xpBase = Number(progressao.xpAtualNivel ?? 0);
+  const xpMax = progressao.xpProximoNivel;
+  const noMaximo =
+    progressao.nivelMaximo === true ||
+    xpMax === null ||
+    xpMax === undefined ||
+    Number(xpMax) <= 0;
+
+  return {
+    xpTotal: noMaximo ? xpTotal : Math.max(0, xpTotal - xpBase),
+    xpProximoNivel: noMaximo ? null : Math.max(0, Number(xpMax) - xpBase),
+    nivel: progressao.nivel ?? 1,
+    titulo: progressao.titulo ?? "Aprendiz",
+  };
+};
+
 export const criarChaveIdempotencia = () => {
   if (typeof crypto !== "undefined" && typeof crypto.randomUUID === "function") {
     return crypto.randomUUID();

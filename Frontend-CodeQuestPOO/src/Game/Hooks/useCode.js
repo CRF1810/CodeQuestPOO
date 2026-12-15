@@ -1,5 +1,5 @@
 import { useState, useEffect, useRef } from "react"
-import { concluirDesafio, criarChaveIdempotencia } from "../../Services/gameplay/xpProgressService"
+import { concluirDesafio, criarChaveIdempotencia, RESULTADO_INDISPONIVEL } from "../../Services/gameplay/xpProgressService"
 import { getPyodide } from "../../Python/pyodideEngine"
 import formatError from "../../Python/ErrorPyton"
 import classifyError from "../../Python/classifyError"
@@ -7,15 +7,6 @@ import classifyFeedback from "../../Python/classifyFeedback"
 import { pedirFeedbackIA } from "../../Services/gameplay/feedbackAiService"
 import { iniciarSessaoInvestigacao, registarEventoInvestigacao, terminarSessaoInvestigacao } from "../../Services/gameplay/researchMetricsService"
 
-const RESULTADO_INDISPONIVEL = {
-  sucesso: false,
-  primeiraVez: false,
-  xpGanho: { desafio: 0, nivelBonus: 0, conquistas: 0, missoes: 0, total: 0 },
-  coinsGanho: { desafio: 0, nivelBonus: 0, total: 0 },
-  nivelCompleto: false,
-  nivelMaximo: false,
-  progressao: { nivel: 1, titulo: "Aprendiz", xpTotal: 0, xpAtualNivel: 0, xpProximoNivel: 80, nivelMaximo: false, progresso: 0 },
-}
 
 export function useCode(fases = [], config = {}) {
   const [currentIndex, setCurrentIndex] = useState(0)
@@ -35,7 +26,6 @@ export function useCode(fases = [], config = {}) {
   const [timeSeconds, setTimeSeconds] = useState(0)
 
   const [finalResult, setFinalResult] = useState(null)
-  const [desempenhoGuardado, setDesempenhoGuardado] = useState(false)
   const [saving, setSaving] = useState(false)
 
   const currentQuestion = fases[currentIndex]
@@ -241,7 +231,6 @@ export function useCode(fases = [], config = {}) {
             }
           })
         }
-        setDesempenhoGuardado(Boolean(resultado))
         setFinalResult(resultado ?? RESULTADO_INDISPONIVEL)
         if (resultado) console.log("✅ Desafio concluído!", resultado)
       })

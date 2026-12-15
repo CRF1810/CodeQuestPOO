@@ -107,14 +107,10 @@ export default function DSF7() {
                     wrong: totalWrong,
                     timeSeconds: totalTime,
 
-                    xpGained: finalResult?.xpGanho?.total ?? totalCorrect * 80,
-                    xpNextLevel: finalResult?.xpProximoNivel ?? 0,
-                    coinsGained: finalResult?.coinsGanho?.total ?? totalCorrect * 10,
-                    nivelAtual: finalResult?.nivel_atual ?? 1,
+                    xpGained: finalResult?.xpGanho?.total ?? 0,
+                    coinsGained: finalResult?.coinsGanho?.total ?? 0,
 
                     score: Math.round((totalCorrect / (totalCorrect + totalWrong || 1)) * 100),
-                    desafioCompleto: finalResult?.desafioCompleto ?? false,
-                    primeiraVez: finalResult?.primeiraVez ?? true,
                 }}
                 onRepeat={() => window.location.reload()}
                 onBackToMap={() => navigate("/FlorestaDosAlgoritmos")}

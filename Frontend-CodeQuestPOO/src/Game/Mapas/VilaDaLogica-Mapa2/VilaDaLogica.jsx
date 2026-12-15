@@ -11,7 +11,7 @@ import {
 } from "lucide-react";
 import { getLevelsByMap } from "../../../Services/maps/levelService";
 import { getProgresso } from "../../../Services/users/userStatsService";
-import { obterXPAluno } from "../../../Services/gameplay/xpProgressService";
+import { obterXPAluno, mapearProgressaoXp } from "../../../Services/gameplay/xpProgressService";
 import { getProgressoDashboard } from "../../../Services/users/userStatsService";
 import map from "../../..../../../Assets/Maps/Map2.png";
 import Banner from "../../..../../../Assets/Maps/Banner.jpg";
@@ -751,34 +751,10 @@ export default function VilaDaLogica() {
         const resultado = await obterXPAluno();
         if (resultado) {
           console.log("[Dashboard] Progressão carregada:", resultado);
-
-          const progressaoDados = resultado.progressao || resultado;
-
-          const xpTotal = Number(progressaoDados?.xpTotal ?? 0);
-          const xpBase = Number(progressaoDados?.xpAtualNivel ?? 0);
-          const xpMax = progressaoDados?.xpProximoNivel;
-          const noMaximo =
-            progressaoDados?.nivelMaximo === true ||
-            xpMax === null ||
-            xpMax === undefined ||
-            Number(xpMax) <= 0;
-
-          setProgressaoXp({
-            xpTotal: noMaximo ? xpTotal : Math.max(0, xpTotal - xpBase),
-            xpProximoNivel: noMaximo ? null : Math.max(0, Number(xpMax) - xpBase),
-            nivel: progressaoDados?.nivel ?? 1,
-            titulo: progressaoDados?.titulo ?? "Aprendiz",
-          });
-
+          setProgressaoXp(mapearProgressaoXp(resultado));
         }
       } catch (err) {
         console.error("Erro ao carregar progressão", err);
-        setProgressaoXp({
-          xpTotal: 0,
-          xpProximoNivel: 80,
-          nivel: 1,
-          titulo: "Aprendiz",
-        });
       }
     }
     fetchProgressao();

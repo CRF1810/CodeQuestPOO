@@ -17,33 +17,33 @@ type Metrica = {
     total_mapa_1: number;
     total_mapa_2: number;
     total_mapa_3: number;
-    streak: number;
+    streak_dias: number;
 };
 
-// A tabela achievements não tem coluna de objetivo. Cada conquista usa uma
-// métrica e um alvo definidos aqui, pela ordem fixa dos ids do mapa visual.
-const REGRAS_CONQUISTAS: Record<number, { metrica: keyof Metrica; objetivo: number }> = {
-    1: { metrica: 'desafios', objetivo: 1 },
-    2: { metrica: 'desafios', objetivo: 10 },
-    3: { metrica: 'niveis_3', objetivo: 3 },
-    4: { metrica: 'desafios', objetivo: 15 },
-    5: { metrica: 'desafios', objetivo: 23 },
-    6: { metrica: 'streak', objetivo: 3 },
-    7: { metrica: 'desafios_perfeitos', objetivo: 10 },
-    8: { metrica: 'sem_sintaxe', objetivo: 10 },
-    9: { metrica: 'streak', objetivo: 7 },
-    10: { metrica: 'sessoes', objetivo: 10 },
-    11: { metrica: 'streak', objetivo: 30 },
-    12: { metrica: 'desafios', objetivo: 20 },
-    13: { metrica: 'niveis_3', objetivo: 6 },
-    14: { metrica: 'mapa_1', objetivo: 8 },
+// A tabela achievements guarda a métrica em categoria e não tem coluna de
+// objetivo. O alvo de cada conquista fica aqui, pelo id semeado.
+const OBJETIVOS: Record<number, number> = {
+    1: 1,
+    2: 10,
+    3: 3,
+    4: 15,
+    5: 23,
+    6: 3,
+    7: 10,
+    8: 10,
+    9: 7,
+    10: 10,
+    11: 30,
+    12: 20,
+    13: 6,
+    14: 8,
 };
 
-const TROFEUS: Record<number, (m: Metrica) => boolean> = {
-    1: (m) => m.total_mapa_1 > 0 && m.mapa_1 >= m.total_mapa_1,
-    2: (m) => m.total_mapa_2 > 0 && m.mapa_2 >= m.total_mapa_2,
-    3: (m) => m.total_mapa_3 > 0 && m.mapa_3 >= m.total_mapa_3,
-    4: (m) =>
+const TROFEUS: Record<string, (m: Metrica) => boolean> = {
+    floresta: (m) => m.total_mapa_1 > 0 && m.mapa_1 >= m.total_mapa_1,
+    vila: (m) => m.total_mapa_2 > 0 && m.mapa_2 >= m.total_mapa_2,
+    castelo: (m) => m.total_mapa_3 > 0 && m.mapa_3 >= m.total_mapa_3,
+    lenda: (m) =>
         m.total_mapa_1 + m.total_mapa_2 + m.total_mapa_3 > 0 &&
         m.mapa_1 >= m.total_mapa_1 &&
         m.mapa_2 >= m.total_mapa_2 &&
@@ -96,7 +96,7 @@ const SQL_METRICAS = `
            JOIN public.niveis n ON n.id = d.nivel_id
           WHERE n.mapa_id = 3)::int AS total_mapa_3,
         COALESCE((SELECT streak FROM public.progresso_aluno
-                   WHERE aluno_id = :alunoId), 0)::int AS streak
+                   WHERE aluno_id = :alunoId), 0)::int AS streak_dias
 `;
 
 async function atualizarTrofeus(
@@ -107,7 +107,7 @@ async function atualizarTrofeus(
     const trofeus = await Trofeu.findAll({ order: [['id', 'ASC']], transaction });
 
     for (const trofeu of trofeus) {
-        const regra = TROFEUS[trofeu.id];
+        const regra = trofeu.icone ? TROFEUS[trofeu.icone] : undefined;
         if (!regra || !regra(metricas)) continue;
 
         await sequelize.query(
@@ -162,12 +162,13 @@ export class ConquistasService {
             let xpGanho = 0;
 
             for (const achievement of achievements) {
-                const regra = REGRAS_CONQUISTAS[achievement.id];
-                if (!regra) continue;
+                const metrica = achievement.categoria as keyof Metrica | null;
+                const objetivo = OBJETIVOS[achievement.id];
+                if (!metrica || !(metrica in metricas) || !objetivo) continue;
 
-                const valor = Math.max(0, Number(metricas[regra.metrica] ?? 0));
-                const progresso = Math.min(regra.objetivo, valor);
-                const concluido = valor >= regra.objetivo;
+                const valor = Math.max(0, Number(metricas[metrica] ?? 0));
+                const progresso = Math.min(objetivo, valor);
+                const concluido = valor >= objetivo;
                 const jaConcluida = concluidas.get(achievement.id) === true;
                 const novaConclusao = concluido && !jaConcluida;
 
@@ -181,16 +182,16 @@ export class ConquistasService {
                      VALUES
                         (:alunoId, :achievementId, :progresso, :total, :concluido, :dataConclusao)
                      ON CONFLICT (aluno_id, achievement_id) DO UPDATE SET
-                        progresso = EXCLUDED.progresso,
+                        progresso = GREATEST(public.aluno_achievements.progresso, EXCLUDED.progresso),
                         total = EXCLUDED.total,
-                        concluido = EXCLUDED.concluido,
+                        concluido = public.aluno_achievements.concluido OR EXCLUDED.concluido,
                         data_conclusao = COALESCE(public.aluno_achievements.data_conclusao, EXCLUDED.data_conclusao)`,
                     {
                         replacements: {
                             alunoId,
                             achievementId: achievement.id,
                             progresso,
-                            total: regra.objetivo,
+                            total: objetivo,
                             concluido,
                             dataConclusao: novaConclusao ? new Date() : null,
                         },
