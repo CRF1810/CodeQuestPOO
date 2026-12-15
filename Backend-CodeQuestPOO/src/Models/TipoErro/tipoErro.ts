@@ -11,7 +11,7 @@ export default class TipoErro extends Model {
     @Column({ allowNull: false, type: DataType.STRING(50) })
     declare nome: string;
 
-    @Column({ allowNull: false, type: DataType.STRING(20) })
+    @Column({ allowNull: false, unique: true, type: DataType.STRING(20) })
     declare codigo: string;
 
     @Column({ allowNull: true, type: DataType.TEXT })

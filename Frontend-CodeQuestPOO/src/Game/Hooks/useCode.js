@@ -1,11 +1,21 @@
 import { useState, useEffect, useRef } from "react"
-import { concluirDesafio } from "../../Services/gameplay/xpProgressService"
+import { concluirDesafio, criarChaveIdempotencia } from "../../Services/gameplay/xpProgressService"
 import { getPyodide } from "../../Python/pyodideEngine"
 import formatError from "../../Python/ErrorPyton"
 import classifyError from "../../Python/classifyError"
 import classifyFeedback from "../../Python/classifyFeedback"
 import { pedirFeedbackIA } from "../../Services/gameplay/feedbackAiService"
 import { iniciarSessaoInvestigacao, registarEventoInvestigacao, terminarSessaoInvestigacao } from "../../Services/gameplay/researchMetricsService"
+
+const RESULTADO_INDISPONIVEL = {
+  sucesso: false,
+  primeiraVez: false,
+  xpGanho: { desafio: 0, nivelBonus: 0, conquistas: 0, missoes: 0, total: 0 },
+  coinsGanho: { desafio: 0, nivelBonus: 0, total: 0 },
+  nivelCompleto: false,
+  nivelMaximo: false,
+  progressao: { nivel: 1, titulo: "Aprendiz", xpTotal: 0, xpAtualNivel: 0, xpProximoNivel: 80, nivelMaximo: false, progresso: 0 },
+}
 
 export function useCode(fases = [], config = {}) {
   const [currentIndex, setCurrentIndex] = useState(0)
@@ -55,6 +65,8 @@ export function useCode(fases = [], config = {}) {
   const hintRequestsRef = useRef(0)
   const researchSessionClosedRef = useRef(false)
   const researchSessionEndedRef = useRef(false)
+  const guardaEnvioRef = useRef(false)
+  const chaveIdempotenciaRef = useRef(null)
 
   useEffect(() => {
     challengeIdRef.current = config.desafio_id
@@ -172,10 +184,14 @@ export function useCode(fases = [], config = {}) {
   }, [])
 
   useEffect(() => {
-    if (!finished) return
+    if (!finished || showFailModal) return
     if (!config.token || !config.desafio_id) return
-    if (desempenhoGuardado) return
-    if (showFailModal) return
+    if (guardaEnvioRef.current) return
+
+    guardaEnvioRef.current = true
+    if (!chaveIdempotenciaRef.current) {
+      chaveIdempotenciaRef.current = criarChaveIdempotencia()
+    }
 
     setSaving(true)
 
@@ -207,34 +223,36 @@ export function useCode(fases = [], config = {}) {
       tipo_erro_id: tipoErroAtualRef.current,
       tipo_feedback_id: tipoFeedbackAtualRef.current,
       feedback_ia: feedbackIaAtualRef.current,
-    })
+    }, chaveIdempotenciaRef.current)
       .then((resultado) => {
-        if (!resultado) return
-        researchSessionEndedRef.current = true
-        void recordResearchEvent({
-          event_type: "challenge_complete",
-          completion_time_ms: Date.now() - startTime,
-          correct_solution: true,
-          score,
-        }).then(async () => {
-          const sessionId = researchSessionIdRef.current
-          if (sessionId && !researchSessionClosedRef.current) {
-            try { await terminarSessaoInvestigacao(sessionId) }
-            catch (error) { console.error("Não foi possível terminar a sessão de métricas:", error) }
-            finally { researchSessionClosedRef.current = true }
-          }
-        })
-        setDesempenhoGuardado(true)
-        setFinalResult(resultado)
-        console.log("✅ Desafio concluído!", resultado)
+        if (resultado) {
+          researchSessionEndedRef.current = true
+          void recordResearchEvent({
+            event_type: "challenge_complete",
+            completion_time_ms: Date.now() - startTime,
+            correct_solution: true,
+            score,
+          }).then(async () => {
+            const sessionId = researchSessionIdRef.current
+            if (sessionId && !researchSessionClosedRef.current) {
+              try { await terminarSessaoInvestigacao(sessionId) }
+              catch (error) { console.error("Não foi possível terminar a sessão de métricas:", error) }
+              finally { researchSessionClosedRef.current = true }
+            }
+          })
+        }
+        setDesempenhoGuardado(Boolean(resultado))
+        setFinalResult(resultado ?? RESULTADO_INDISPONIVEL)
+        if (resultado) console.log("✅ Desafio concluído!", resultado)
       })
       .catch((err) => {
         console.error("Erro ao guardar desempenho", err)
+        setFinalResult(RESULTADO_INDISPONIVEL)
       })
       .finally(() => {
         setSaving(false)
       })
-  }, [finished, showFailModal])
+  }, [finished, showFailModal, config.token, config.desafio_id, streakAtual])
 
 
   function addLog(type, message) {
@@ -507,6 +525,10 @@ export function useCode(fases = [], config = {}) {
     }
   }
 
+  // Só dar o desafio por terminado quando existe resultado do servidor.
+  // Antes o ecrã de resultado aparecia com valores estimados (correct * 80).
+  const precisaDeGuardar = Boolean(config.token && config.desafio_id) && !showFailModal
+
   return {
     currentQuestion,
     currentIndex,
@@ -515,7 +537,7 @@ export function useCode(fases = [], config = {}) {
     mentorStatus,
     aiFeedback,
     objectives,
-    finished,
+    finished: finished && (!precisaDeGuardar || saving || finalResult !== null),
     timeSeconds,
     correct,
     wrong,

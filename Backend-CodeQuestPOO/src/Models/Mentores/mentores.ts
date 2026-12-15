@@ -25,8 +25,8 @@ export default class Mentores extends Model {
     @Column({ allowNull: true, type: DataType.STRING(255) })
     declare imagem_duvida: string | null;
 
-    @Column({ allowNull: true, type: DataType.STRING(255) })
-    declare reacao_padrao: string | null;
+    @Column({ allowNull: false, defaultValue: "normal", type: DataType.STRING(255) })
+    declare reacao_padrao: string;
 
     @Column({ allowNull: false, defaultValue: true, type: DataType.BOOLEAN })
     declare ativo: boolean;

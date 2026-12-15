@@ -1,10 +1,11 @@
-import { handleError } from '../../Utils/error.js';
+import sequelize from '../../Config/sequelize.js';
+import { ErroHttp, handleError } from '../../Utils/error.js';
 import { Aluno as AlunoType, CriarAlunoDTO } from '../../Utils/types.js';
 import Aluno from '../../Models/Aluno/aluno.js';
 import ProgressoAluno from '../../Models/ProgressoAluno/progressoAluno.js';
 import EmailService from '../../Modules/email/email.service.js';
 import bcrypt from "bcryptjs";
-import { AlunoAchievement, JogadorTempo, Trofeu, Mentores, Avatar, Achievement } from '../../Models/index.js';
+import { AlunoAchievement, JogadorTempo, Trofeu, Mentores, Achievement } from '../../Models/index.js';
 
 export class AlunosService {
 
@@ -33,7 +34,6 @@ export class AlunosService {
           'escola',
           'ano',
           'ano_letivo',
-          'avatar_id',
           'mentor_id',
           'ativo',
           'data_registo'
@@ -55,32 +55,37 @@ export class AlunosService {
       });
 
       if (alunoExistente) {
-        throw new Error('Email já está em uso');
+        throw new ErroHttp(409, 'Email já está em uso');
       }
 
       const hash = await bcrypt.hash(dados.password, 10);
 
-      const novoAluno = await Aluno.create({
-        nome: dados.nome,
-        email: emailNormalizado,
-        password: hash,
-        numero: dados.numero,
-        turma: dados.turma,
-        escola: dados.escola,
-        ano: dados.ano,
-        ano_letivo: dados.ano_letivo,
-        avatar_id: dados.avatar_id,
-        mentor_id: dados.mentor_id,
-      });
+      // Aluno e progresso são criados na mesma transação: antes, se a criação
+      // do progresso falhasse, ficava um aluno sem linha em progresso_aluno.
+      const novoAluno = await sequelize.transaction(async (transaction) => {
+        const criado = await Aluno.create({
+          nome: dados.nome,
+          email: emailNormalizado,
+          password: hash,
+          numero: dados.numero,
+          turma: dados.turma,
+          escola: dados.escola,
+          ano: dados.ano,
+          ano_letivo: dados.ano_letivo,
+          mentor_id: dados.mentor_id,
+        }, { transaction });
 
-      await ProgressoAluno.create({
-        aluno_id: novoAluno.id,
-        xp: 0,
-        nivel_atual: 1,
-        coins: 0,
-        streak: 0,
-        tempo_total_jogo: 0,
-        mapa_atual: 1
+        await ProgressoAluno.create({
+          aluno_id: criado.id,
+          xp: 0,
+          nivel_atual: 1,
+          coins: 0,
+          streak: 0,
+          tempo_total_jogo: 0,
+          mapa_atual: 1
+        }, { transaction });
+
+        return criado;
       });
 
       try {
@@ -89,16 +94,17 @@ export class AlunosService {
         console.error('Aluno criado, mas não foi possível enviar o email:', emailError);
       }
 
-      return novoAluno.get({ plain: true }) as AlunoType;
+      const { password: _password, ...alunoSemPassword } = novoAluno.get({ plain: true }) as any;
+      return alunoSemPassword as AlunoType;
 
     } catch (error) {
       
-      if (error instanceof Error && error.message === 'Email já está em uso') {
+      if (error instanceof ErroHttp) {
         throw error;
       }
-    
+
       if (error instanceof Error && (error as any).name === 'SequelizeUniqueConstraintError') {
-        throw new Error('Email já está em uso');
+        throw new ErroHttp(409, 'Email já está em uso');
       }
 
       throw handleError('Erro ao criar aluno', error);
@@ -117,7 +123,6 @@ export class AlunosService {
           "escola",
           "ano",
           "ano_letivo",
-          "avatar_id",
           "mentor_id",
           "ativo",
           "data_registo"
@@ -127,11 +132,6 @@ export class AlunosService {
             model: ProgressoAluno,
             as: "progresso",
             attributes: ["mapa_atual", "nivel_atual", "xp", "tempo_total_jogo"]
-          },
-          {
-            model: Avatar,
-            as: "avatar",
-            attributes: ["nome", "caminho_imagem"]
           },
           {
             model: Mentores,
@@ -185,7 +185,6 @@ export class AlunosService {
           "escola",
           "ano",
           "ano_letivo",
-          "avatar_id",
           "mentor_id",
           "ativo",
           "data_registo"
@@ -195,11 +194,6 @@ export class AlunosService {
             model: ProgressoAluno,
             as: "progresso",
             attributes: ["mapa_atual", "nivel_atual", "xp", "tempo_total_jogo"]
-          },
-          {
-            model: Avatar,
-            as: "avatar",
-            attributes: ["nome", "caminho_imagem"]
           },
           {
             model: Mentores,
@@ -232,7 +226,6 @@ export class AlunosService {
           "escola",
           "ano",
           "ano_letivo",
-          "avatar_id",
           "mentor_id"
         ],
         include: [
@@ -257,11 +250,6 @@ export class AlunosService {
             model: Trofeu,
             as: "trofeus",
             attributes: ["nome", "icone"],
-          },
-          {
-            model: Avatar,
-            as: "avatar",
-            attributes: ["nome", "caminho_imagem"]
           },
           {
             model: Mentores,

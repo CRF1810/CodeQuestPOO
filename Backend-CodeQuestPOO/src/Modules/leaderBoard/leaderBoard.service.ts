@@ -4,7 +4,6 @@ import {
   Desafio,
   Aluno,
   DesempenhoDesafio,
-  Avatar,
   Mentores,
   JogadorTempo,
 } from "../../Models/index.js";
@@ -37,11 +36,6 @@ export class LeaderBoard {
             as: "aluno",
             attributes: ["id", "nome", "email", "ultimo_acesso"],
             include: [
-              {
-                model: Avatar,
-                as: "avatar",
-                attributes: ["id", "nome", "caminho_imagem"],
-              },
               {
                 model: Mentores,
                 as: "mentor",
@@ -87,7 +81,7 @@ export class LeaderBoard {
         const base = {
           alunoId,
           nome: row.aluno?.nome,
-          avatar: row.aluno?.avatar,
+          avatar: null,
           mentor: row.aluno?.mentor,
           tempoTotal: row.aluno?.tempo?.tempo_total ?? 0,
           online: estaOnline(row.aluno?.ultimo_acesso ?? null),
@@ -153,11 +147,6 @@ export class LeaderBoard {
             attributes: ["id", "nome", "email", "ultimo_acesso"],
             include: [
               {
-                model: Avatar,
-                as: "avatar",
-                attributes: ["id", "nome", "caminho_imagem"],
-              },
-              {
                 model: Mentores,
                 as: "mentor",
                 attributes: ["id", "nome", "imagem"],
@@ -202,7 +191,7 @@ export class LeaderBoard {
       return (leaderboard as any[]).map((entry) => ({
         alunoId: entry.aluno_id,
         nome: entry.aluno?.nome,
-        avatar: entry.aluno?.avatar,
+        avatar: null,
         mentor: entry.aluno?.mentor,
         tempo: entry.tempo_desafio,
         tempoTotal: entry.aluno?.tempo?.tempo_total ?? 0,

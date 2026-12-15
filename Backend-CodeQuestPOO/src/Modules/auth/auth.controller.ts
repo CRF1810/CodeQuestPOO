@@ -1,5 +1,6 @@
 import { Request, Response } from 'express';
 import { AuthService } from './auth.service.js';
+import { ErroHttp } from '../../Utils/error.js';
 
 export const login = async (req: Request, res: Response): Promise<void> => {
   try {
@@ -16,8 +17,8 @@ export const login = async (req: Request, res: Response): Promise<void> => {
   } catch (err) {
     const error = err as Error;
 
-    if (error.message === 'Credenciais inválidas') {
-      res.status(401).json({ message: error.message });
+    if (error instanceof ErroHttp) {
+      res.status(error.status).json({ message: error.message });
       return;
     }
 
@@ -38,6 +39,10 @@ export const logout = async (req: Request, res: Response): Promise<void> => {
     const result = await AuthService.logout(alunoId);
     res.json(result);
   } catch (error) {
+    if (error instanceof ErroHttp) {
+      res.status(error.status).json({ message: error.message });
+      return;
+    }
     console.error('[AuthController] logout:', error);
     res.status(500).json({ message: 'Erro no servidor' });
   }

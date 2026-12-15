@@ -2,7 +2,6 @@ import { Sequelize } from "sequelize-typescript";
 import dotenv from "dotenv";
 import { Amizade } from "../Models/index.js";
 import Aluno from "../Models/Aluno/aluno.js"
-import Avatar from "../Models/Avatar/avatar.js"
 import Desafio from "../Models/Desafio/desafio.js"
 import Nivel from "../Models/Nivel/nivel.js"
 import ProgressoAluno from "../Models/ProgressoAluno/progressoAluno.js"
@@ -15,10 +14,8 @@ import ErroJogador from "../Models/ErroJogador/erroJogador.js"
 import Achievement from "../Models/Achievement/achievement.js"
 import AlunoAchievement from "../Models/AlunoAchievement/alunoAchievement.js"
 import MissaoDiaria from "../Models/MissaoDiaria/missaoDiaria.js"
-import AlunoMissaoDiaria from "../Models/AlunoMissaoDiaria/alunoMissaoDiaria.js"
 import Trofeu from "../Models/Trofeu/trofeu.js"
 import AlunoTrofeu from "../Models/AlunoTrofeu/alunoTrofeu.js"
-import AtividadeSemanal from "../Models/AtividadeSemanal/atividadeSemanal.js"
 import JogadorTempo from "../Models/JogadorTempo/jogadorTempo.js"
 import TempoNivel from "../Models/TempoNivel/tempoNivel.js"
 import Sessoes from "../Models/Sessoes/sessoes.js"
@@ -37,9 +34,17 @@ const sequelize = new Sequelize({
     dialect: "postgres",
     logging: false,
 
+    // Limite de ligações ao Postgres. Por omissão o Sequelize usa 5, o que
+    // cria filas e timeouts quando vários alunos enviam respostas ao mesmo tempo.
+    pool: {
+        max: Number(process.env.DB_POOL_MAX) || 10,
+        min: 0,
+        acquire: 30000,
+        idle: 10000,
+    },
+
     models: [
         Aluno,
-        Avatar,
         Desafio,
         Nivel,
         ProgressoAluno,
@@ -52,10 +57,8 @@ const sequelize = new Sequelize({
         Achievement,
         AlunoAchievement,
         MissaoDiaria,
-        AlunoMissaoDiaria,
         Trofeu,
         AlunoTrofeu,
-        AtividadeSemanal,
         JogadorTempo,
         TempoNivel,
         Sessoes,

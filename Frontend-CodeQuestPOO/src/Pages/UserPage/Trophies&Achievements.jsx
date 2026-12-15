@@ -20,6 +20,7 @@ import {
 } from "lucide-react";
 import DashBoardHeader from "../../Components/Header/HeaderDashBoard";
 import loadingVideo from "../../Assets/Loading/loading.webm";
+import { getConquistas } from "../../Services/users/conquistasService";
 
 // Mesma paleta da barra lateral do jogo: ouro e azul-acinzentado sobre
 // verde-escuro, com uma cor única de separador em todos os painéis.
@@ -43,33 +44,75 @@ const ACENTO = {
     terracota: "#c0a586",
 };
 
+const ICONES = {
+    trophy: Trophy,
+    target: Target,
+    crown: Crown,
+    star: Star,
+    medal: Medal,
+    flame: Flame,
+    shield: ShieldCheck,
+    gem: Gem,
+    zap: Zap,
+    code: Code2,
+    swords: Swords,
+    leaf: Leaf,
+};
+
 // Cada conquista é um marco no mapa. x/y são percentagens do painel,
-// por isso o percurso acompanha qualquer largura de ecrã.
-const ACHIEVEMENTS_DATA = [
-    { id: 1, title: "Primeira Vitória", desc: "Conclui o teu primeiro desafio", icon: Trophy, xp: 100, done: 1, total: 1, color: ACENTO.areia, x: 15, y: 20 },
-    { id: 2, title: "Início Dedicado", desc: "Conclui 10 desafios", icon: Target, xp: 400, done: 7, total: 10, color: ACENTO.violeta, x: 24, y: 12 },
-    { id: 3, title: "Lenda Viva", desc: "Conclui 10 desafios de nível lendário", icon: Crown, xp: 600, done: 5, total: 10, color: ACENTO.areia, x: 38, y: 23 },
-    { id: 4, title: "Fora da Zona", desc: "Conclui 15 desafios", icon: Star, xp: 500, done: 3, total: 15, color: ACENTO.azul, x: 30, y: 38 },
-    { id: 5, title: "Mestre dos Desafios", desc: "Conclui 90 desafios no total", icon: Medal, xp: 200, done: 49, total: 90, color: ACENTO.azul, x: 16, y: 45 },
-    { id: 6, title: "Sequência de 3 dias", desc: "Pratica 3 dias seguidos", icon: Flame, xp: 150, done: 3, total: 3, color: ACENTO.terracota, x: 25, y: 59 },
-    { id: 7, title: "Perfeccionista", desc: "Conclui 10 desafios sem falhas", icon: ShieldCheck, xp: 300, done: 10, total: 10, color: ACENTO.rosa, x: 40, y: 51 },
-    { id: 8, title: "Código Impecável", desc: "Conclui 10 desafios sem erros de sintaxe", icon: Gem, xp: 250, done: 7, total: 10, color: ACENTO.violeta, x: 54, y: 38 },
-    { id: 9, title: "Sequência de 7 dias", desc: "Pratica 7 dias seguidos", icon: Flame, xp: 200, done: 3, total: 7, color: ACENTO.terracota, x: 68, y: 28 },
-    { id: 10, title: "Maratonista", desc: "Conclui 10 sessões de estudo", icon: Zap, xp: 300, done: 3, total: 10, color: ACENTO.azul, x: 82, y: 37 },
-    { id: 11, title: "Sequência de 30 dias", desc: "Pratica 30 dias seguidos", icon: Flame, xp: 500, done: 30, total: 30, color: ACENTO.terracota, x: 89, y: 52 },
-    { id: 12, title: "Programador Persistente", desc: "Conclui 50 desafios", icon: Code2, xp: 400, done: 34, total: 50, color: ACENTO.ouro, x: 76, y: 63 },
-    { id: 13, title: "Boss Hunter", desc: "Derrota 10 chefes do jogo", icon: Swords, xp: 450, done: 1, total: 10, color: ACENTO.rosa, x: 60, y: 75 },
-    { id: 14, title: "Mestre da Floresta", desc: "Conclui 70% do mapa Floresta dos Algoritmos", icon: Leaf, xp: 1000, done: 10, total: 10, color: ACENTO.verde, x: 43, y: 84 },
+// por isso o percurso acompanha qualquer largura de ecrã. Os títulos,
+// descrições, XP e progresso vêm da tabela achievements via API.
+const ACHIEVEMENTS_BASE = [
+    { id: 1, title: "Primeira Vitória", desc: "Conclui o teu primeiro desafio", icon: Trophy, xp: 100, done: 0, total: 1, color: ACENTO.areia, x: 15, y: 20 },
+    { id: 2, title: "Início Dedicado", desc: "Conclui 10 desafios", icon: Target, xp: 400, done: 0, total: 10, color: ACENTO.violeta, x: 24, y: 12 },
+    { id: 3, title: "Lenda Viva", desc: "Conclui 3 desafios de nível 3", icon: Crown, xp: 600, done: 0, total: 3, color: ACENTO.areia, x: 38, y: 23 },
+    { id: 4, title: "Fora da Zona", desc: "Conclui 15 desafios", icon: Star, xp: 500, done: 0, total: 15, color: ACENTO.azul, x: 30, y: 38 },
+    { id: 5, title: "Mestre dos Desafios", desc: "Conclui os 23 desafios do jogo", icon: Medal, xp: 200, done: 0, total: 23, color: ACENTO.azul, x: 16, y: 45 },
+    { id: 6, title: "Sequência de 3 dias", desc: "Pratica 3 dias seguidos", icon: Flame, xp: 150, done: 0, total: 3, color: ACENTO.terracota, x: 25, y: 59 },
+    { id: 7, title: "Perfeccionista", desc: "Conclui 10 desafios com 100% de pontuação", icon: ShieldCheck, xp: 300, done: 0, total: 10, color: ACENTO.rosa, x: 40, y: 51 },
+    { id: 8, title: "Código Impecável", desc: "Conclui 10 desafios sem erros de sintaxe", icon: Gem, xp: 250, done: 0, total: 10, color: ACENTO.violeta, x: 54, y: 38 },
+    { id: 9, title: "Sequência de 7 dias", desc: "Pratica 7 dias seguidos", icon: Flame, xp: 200, done: 0, total: 7, color: ACENTO.terracota, x: 68, y: 28 },
+    { id: 10, title: "Maratonista", desc: "Conclui 10 sessões de estudo", icon: Zap, xp: 300, done: 0, total: 10, color: ACENTO.azul, x: 82, y: 37 },
+    { id: 11, title: "Sequência de 30 dias", desc: "Pratica 30 dias seguidos", icon: Flame, xp: 500, done: 0, total: 30, color: ACENTO.terracota, x: 89, y: 52 },
+    { id: 12, title: "Programador Persistente", desc: "Conclui 20 desafios", icon: Code2, xp: 400, done: 0, total: 20, color: ACENTO.ouro, x: 76, y: 63 },
+    { id: 13, title: "Boss Hunter", desc: "Derrota os 6 chefes do jogo", icon: Swords, xp: 450, done: 0, total: 6, color: ACENTO.rosa, x: 60, y: 75 },
+    { id: 14, title: "Mestre da Floresta", desc: "Conclui os 8 desafios do mapa Floresta dos Algoritmos", icon: Leaf, xp: 1000, done: 0, total: 8, color: ACENTO.verde, x: 43, y: 84 },
 ];
 
 // Percentagem e estado derivados do progresso real (nunca 77% num 7/10).
-const ACHIEVEMENTS = ACHIEVEMENTS_DATA.map((a) => {
-    const total = Math.max(a.total, 1);
-    const done = Math.min(a.done, total);
-    const pct = Math.round((done / total) * 100);
+function montarConquistas(lista) {
+    return lista.map((a) => {
+        const total = Math.max(Number(a.total) || 1, 1);
+        const done = Math.min(Math.max(Number(a.done) || 0, 0), total);
+        const pct = Math.round((done / total) * 100);
 
-    return { ...a, done, pct, completed: pct >= 100 };
-});
+        return { ...a, done, total, pct, completed: pct >= 100 };
+    });
+}
+
+function construirConquistas(servidor = []) {
+    if (!Array.isArray(servidor) || servidor.length === 0) {
+        return montarConquistas(ACHIEVEMENTS_BASE);
+    }
+
+    return montarConquistas(
+        ACHIEVEMENTS_BASE.map((base) => {
+            const remoto = servidor.find((item) => Number(item.id) === base.id);
+            if (!remoto) return base;
+
+            return {
+                ...base,
+                title: remoto.titulo ?? base.title,
+                desc: remoto.descricao ?? base.desc,
+                icon: ICONES[remoto.icone] ?? base.icon,
+                color: remoto.cor || base.color,
+                xp: Number(remoto.xp_recompensa ?? base.xp),
+                done: Number(remoto.progresso ?? 0),
+                total: Number(remoto.total ?? base.total) || 1,
+            };
+        })
+    );
+}
 
 // Curva suave (Catmull-Rom) entre cada par de marcos, para a trilha parecer um caminho.
 function curveSegment(prev, from, to, next) {
@@ -81,13 +124,15 @@ function curveSegment(prev, from, to, next) {
     return `M ${from.x} ${from.y} C ${c1x.toFixed(2)} ${c1y.toFixed(2)}, ${c2x.toFixed(2)} ${c2y.toFixed(2)}, ${to.x} ${to.y}`;
 }
 
-const TRAIL = ACHIEVEMENTS.slice(0, -1).map((from, i) => {
-    const prev = ACHIEVEMENTS[i - 1] || from;
-    const to = ACHIEVEMENTS[i + 1];
-    const next = ACHIEVEMENTS[i + 2] || to;
+function construirTrilha(conquistas) {
+    return conquistas.slice(0, -1).map((from, i) => {
+        const prev = conquistas[i - 1] || from;
+        const to = conquistas[i + 1];
+        const next = conquistas[i + 2] || to;
 
-    return { from, to, d: curveSegment(prev, from, to, next) };
-});
+        return { from, to, d: curveSegment(prev, from, to, next) };
+    });
+}
 
 function TrailNode({ a, onOpen }) {
     const ring = `conic-gradient(${a.completed ? a.color : "rgba(196,168,120,0.32)"} ${a.pct}%, rgba(255,255,255,0.06) 0)`;
@@ -257,36 +302,56 @@ function AchievementModal({ a, onClose }) {
 export default function Trophies() {
     const [sel, setSel] = useState(null);
     const [user, setUser] = useState(null);
+    const [conquistas, setConquistas] = useState(() => construirConquistas());
     const [loading, setLoading] = useState(true);
     const [erro, setErro] = useState(null);
     const navigate = useNavigate();
 
     useEffect(() => {
-        try {
-            const storedUser = localStorage.getItem("cq_user");
+        let ativo = true;
 
-            if (!storedUser) {
-                setErro("Sessão não encontrada. Inicia sessão para ver as tuas conquistas.");
-                return;
+        async function carregar() {
+            try {
+                const storedUser = localStorage.getItem("cq_user");
+
+                if (!storedUser) {
+                    if (ativo) setErro("Sessão não encontrada. Inicia sessão para ver as tuas conquistas.");
+                    return;
+                }
+
+                if (ativo) setUser(JSON.parse(storedUser));
+
+                const dados = await getConquistas();
+                if (ativo && Array.isArray(dados?.conquistas)) {
+                    setConquistas(construirConquistas(dados.conquistas));
+                }
+            } catch (error) {
+                console.error("Erro ao carregar conquistas:", error);
+                if (ativo) setErro("Não foi possível carregar as conquistas.");
+            } finally {
+                if (ativo) setLoading(false);
             }
-
-            setUser(JSON.parse(storedUser));
-        } catch {
-            setErro("Não foi possível ler os dados do utilizador.");
-        } finally {
-            setLoading(false);
         }
+
+        carregar();
+
+        return () => {
+            ativo = false;
+        };
     }, []);
 
     const stats = useMemo(() => {
-        const completed = ACHIEVEMENTS.filter((a) => a.completed);
+        const completed = conquistas.filter((a) => a.completed);
+        const total = conquistas.length || 1;
 
         return {
-            total: ACHIEVEMENTS.length,
+            total: conquistas.length,
             completed: completed.length,
-            pct: Math.round((completed.length / ACHIEVEMENTS.length) * 100),
+            pct: Math.round((completed.length / total) * 100),
         };
-    }, []);
+    }, [conquistas]);
+
+    const TRAIL = useMemo(() => construirTrilha(conquistas), [conquistas]);
 
     if (loading) {
         return (
@@ -495,7 +560,7 @@ export default function Trophies() {
                         </svg>
 
                         {/* marcos */}
-                        {ACHIEVEMENTS.map((a) => (
+                        {conquistas.map((a) => (
                             <TrailNode key={a.id} a={a} onOpen={setSel} />
                         ))}
                     </div>

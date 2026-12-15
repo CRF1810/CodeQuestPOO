@@ -6,6 +6,7 @@ import DesempenhoDesafio from '../../Models/DesempenhoDesafio/desempenhoDesafio.
 import Desafio from '../../Models/Desafio/desafio.js';
 import ProgressoAluno from '../../Models/ProgressoAluno/progressoAluno.js';
 import { Sequelize } from 'sequelize-typescript';
+import { calcularNivel } from '../../Utils/xpSystem.js';
 
 export class ProgressoService {
 
@@ -83,17 +84,18 @@ export class ProgressoService {
       });
 
       if (!progress) {
-        return { 
-          xp_total: 0, 
-          nivel_atual: 1, 
-          coins: 0, 
-          streak: 0, 
-          tempo_total_jogo: 0, 
-          desafios_completos: 0, 
-          total_desafios: 0, 
-          porcentagem_completa: 0, 
-          streak_dias: 0, 
-          ultimo_dia_streak: null 
+        return {
+          xp_total: 0,
+          nivel_atual: 1,
+          coins: 0,
+          streak: 0,
+          tempo_total_jogo: 0,
+          desafios_completos: 0,
+          total_desafios: 0,
+          porcentagem_completa: 0,
+          streak_dias: 0,
+          ultimo_dia_streak: null,
+          progressao: calcularNivel(0),
         };
       }
 
@@ -109,8 +111,11 @@ export class ProgressoService {
         where: { aluno_id: alunoId }
       });
 
+      const xpTotal = Number(progress.xp || 0);
+
       return {
-        xp_total: Number(progress.xp || 0),
+        xp_total: xpTotal,
+        progressao: calcularNivel(xpTotal),
         nivel_atual: Number(progress.nivel_atual || 1),
         coins: Number(progress.coins || 0),
         streak: Number(progress.streak || 0),

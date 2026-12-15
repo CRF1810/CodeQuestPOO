@@ -7,7 +7,17 @@ import Desafio from "../Desafio/desafio.js";
 import TipoErro from "../TipoErro/tipoErro.js";
 import TipoFeedback from "../TipoFeedback/tipoFeedback.js";
 
-@Table({ tableName: "desempenho_desafio", timestamps: false })
+@Table({
+    tableName: "desempenho_desafio",
+    timestamps: false,
+    indexes: [
+        {
+            unique: true,
+            name: "desempenho_desafio_aluno_desafio_key",
+            fields: ["aluno_id", "desafio_id"],
+        },
+    ],
+})
 export default class DesempenhoDesafio extends Model {
 
     @Column({ primaryKey: true, autoIncrement: true, type: DataType.INTEGER })

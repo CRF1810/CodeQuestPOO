@@ -51,6 +51,15 @@ export default class JogadorSessao extends Model {
   })
   declare duracao: number;
 
+  // Separa as sessões de login das sessões de investigação dos desafios.
+  // Sem isto, as duas coisas fechavam a sessão uma da outra.
+  @Column({
+    allowNull: false,
+    defaultValue: "login",
+    type: DataType.STRING(20)
+  })
+  declare origem: "login" | "investigacao";
+
   @Column({
     allowNull: false,
     type: DataType.DATE

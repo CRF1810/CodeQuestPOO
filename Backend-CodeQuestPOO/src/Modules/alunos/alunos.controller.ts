@@ -23,7 +23,6 @@ export const criar = async (req: Request, res: Response): Promise<void> => {
       escola,
       ano,
       ano_letivo,
-      avatar_id,
       mentor_id
     } = req.body;
 
@@ -43,7 +42,6 @@ export const criar = async (req: Request, res: Response): Promise<void> => {
       escola,
       ano,
       ano_letivo,
-      avatar_id,
       mentor_id
     });
 

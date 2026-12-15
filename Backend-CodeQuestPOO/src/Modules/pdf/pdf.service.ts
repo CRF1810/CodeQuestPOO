@@ -1,6 +1,5 @@
 import {
     Aluno,
-    Avatar,
     TempoNivel,
     ProgressoAluno,
     Mapa,
@@ -31,11 +30,6 @@ export class Pdf {
                         model: ProgressoAluno,
                         as: "progresso",
                         attributes: ["mapa_atual", "nivel_atual", "xp", "tempo_total_jogo"]
-                    },
-                    {
-                        model: Avatar,
-                        as: "avatar",
-                        attributes: ["nome", "caminho_imagem"]
                     },
                     {
                         model: TempoNivel,
@@ -70,7 +64,6 @@ export class Pdf {
             }
 
             const progresso = aluno.progresso || {};
-            const avatar = aluno.avatar || {};
             const tempoNivel = (aluno as any).temposNiveis || [];
 
             const tempoTotal = Math.floor((progresso.tempo_total_jogo || 0) / 60);
@@ -274,7 +267,7 @@ export class Pdf {
                         </div>
                         <div class="avatar-section">
                             <div class="avatar">🎮</div>
-                            <p class="avatar-name">${avatar.nome || 'Avatar'}</p>
+                            <p class="avatar-name">Avatar</p>
                         </div>
                     </div>
 

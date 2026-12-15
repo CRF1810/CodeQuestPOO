@@ -19,6 +19,8 @@ import desempenhoRouter from "./Modules/desempenho/desempenho.routes.js";
 import levelRouter from "./Modules/niveis/niveis.routes.js";
 import mapas from "./Modules/mapas/mapas.routes.js";
 import progressoRoutes from "./Modules/progressao/progressao.routes.js";
+import conquistasRoutes from "./Modules/conquistas/conquistas.routes.js";
+import missoesRoutes from "./Modules/missoes/missoes.routes.js";
 import tempoRouter from "./Modules/tempo/tempo.routes.js";
 
 import pdf from "./Modules/pdf/pdf.routes.js";
@@ -159,6 +161,8 @@ app.get("/api/feedback-ai/teste", (_req: Request, res: Response) => {
 app.use("/api/alunos", alunosRouter);
 app.use("/api/auth", authRouter);
 app.use("/api/progresso", progressoRoutes);
+app.use("/api/conquistas", conquistasRoutes);
+app.use("/api/missoes", missoesRoutes);
 
 app.use("/api/mapas", mapas);
 app.use("/api/tempo", tempoRouter);

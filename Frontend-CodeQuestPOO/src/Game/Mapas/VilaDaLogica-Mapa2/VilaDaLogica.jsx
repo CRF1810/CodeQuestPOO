@@ -713,7 +713,7 @@ export default function VilaDaLogica() {
   const [data, setData] = useState(null);
   const [progressaoXp, setProgressaoXp] = useState({
     xpTotal: 0,
-    xpProximoNivel: 320,
+    xpProximoNivel: 80,
     nivel: 1,
     titulo: "Aprendiz",
   });
@@ -754,9 +754,18 @@ export default function VilaDaLogica() {
 
           const progressaoDados = resultado.progressao || resultado;
 
+          const xpTotal = Number(progressaoDados?.xpTotal ?? 0);
+          const xpBase = Number(progressaoDados?.xpAtualNivel ?? 0);
+          const xpMax = progressaoDados?.xpProximoNivel;
+          const noMaximo =
+            progressaoDados?.nivelMaximo === true ||
+            xpMax === null ||
+            xpMax === undefined ||
+            Number(xpMax) <= 0;
+
           setProgressaoXp({
-            xpTotal: progressaoDados?.xpTotal ?? progressaoDados?.xpAtualNivel ?? 0,
-            xpProximoNivel: progressaoDados?.xpProximoNivel ?? null,
+            xpTotal: noMaximo ? xpTotal : Math.max(0, xpTotal - xpBase),
+            xpProximoNivel: noMaximo ? null : Math.max(0, Number(xpMax) - xpBase),
             nivel: progressaoDados?.nivel ?? 1,
             titulo: progressaoDados?.titulo ?? "Aprendiz",
           });
@@ -765,10 +774,9 @@ export default function VilaDaLogica() {
       } catch (err) {
         console.error("Erro ao carregar progressão", err);
         setProgressaoXp({
-          xp: 0,
-          xpProximoNivel: 320,
+          xpTotal: 0,
+          xpProximoNivel: 80,
           nivel: 1,
-          coins: 0,
           titulo: "Aprendiz",
         });
       }

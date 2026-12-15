@@ -1,9 +1,9 @@
 import { Router } from "express";
+import { QueryTypes } from "sequelize";
 import verificarToken, { type AuthRequest } from "../../Middlewares/auth.middleware.js";
 import JogadorSessao from "../../Models/Sessoes/sessoes.js";
 import ResearchEvent from "../../Models/ResearchEvent/researchEvent.js";
 import Desafio from "../../Models/Desafio/desafio.js";
-import ErroJogador from "../../Models/ErroJogador/erroJogador.js";
 import sequelize from "../../Config/sequelize.js";
 
 const router = Router();
@@ -13,7 +13,26 @@ router.post("/sessions", verificarToken, async (req: AuthRequest, res) => {
   try {
     const alunoId = req.alunoId!;
     const inicio = new Date();
-    const sessao = await JogadorSessao.create({ aluno_id: alunoId, inicio, fim: null, duracao: 0 });
+
+    const sessao = await sequelize.transaction(async (transaction) => {
+      // Fecha sessões de investigação antigas do aluno (as de login têm
+      // origem diferente e não são tocadas).
+      await sequelize.query(
+        `UPDATE public.jogador_sessoes
+            SET fim = NOW(),
+                duracao = GREATEST(0, FLOOR(EXTRACT(EPOCH FROM (NOW() - inicio))))::int
+          WHERE aluno_id = :alunoId
+            AND origem = 'investigacao'
+            AND fim IS NULL`,
+        { replacements: { alunoId }, transaction }
+      );
+
+      return JogadorSessao.create(
+        { aluno_id: alunoId, inicio, fim: null, duracao: 0, origem: "investigacao" },
+        { transaction }
+      );
+    });
+
     res.status(201).json({ sessao_id: sessao.id });
   } catch (error) {
     console.error("Erro ao iniciar sessão de investigação:", error);
@@ -69,15 +88,19 @@ router.post("/sessions/:sessionId/events", verificarToken, async (req: AuthReque
       if (contaParaAgregado) {
         const tipoErroId = criado.tipo_erro_id as number;
 
-        const [registro, criadoAgora] = await ErroJogador.findOrCreate({
-          where: { aluno_id: alunoId, tipo_erro_id: tipoErroId },
-          defaults: { aluno_id: alunoId, tipo_erro_id: tipoErroId, quantidade: 1 },
-          transaction,
-        });
-
-        if (!criadoAgora) {
-          await registro.increment("quantidade", { by: 1, transaction });
-        }
+        // UPSERT atómico. O findOrCreate + increment anterior podia rebentar
+        // com violação do índice único quando dois eventos chegavam juntos.
+        await sequelize.query(
+          `INSERT INTO public.erros_jogador (aluno_id, tipo_erro_id, quantidade)
+           VALUES (:alunoId, :tipoErroId, 1)
+           ON CONFLICT (aluno_id, tipo_erro_id)
+           DO UPDATE SET quantidade = COALESCE(public.erros_jogador.quantidade, 0) + 1`,
+          {
+            replacements: { alunoId, tipoErroId },
+            type: QueryTypes.INSERT,
+            transaction,
+          }
+        );
       }
 
       return criado;
@@ -85,6 +108,13 @@ router.post("/sessions/:sessionId/events", verificarToken, async (req: AuthReque
 
     res.status(201).json({ event_id: event.id });
   } catch (error) {
+    const nome = (error as any)?.name;
+
+    if (nome === "SequelizeForeignKeyConstraintError") {
+      res.status(400).json({ message: "Tipo de erro ou de feedback inválido" });
+      return;
+    }
+
     console.error("Erro ao registar evento de investigação:", error);
     res.status(500).json({ message: "Não foi possível registar o evento" });
   }

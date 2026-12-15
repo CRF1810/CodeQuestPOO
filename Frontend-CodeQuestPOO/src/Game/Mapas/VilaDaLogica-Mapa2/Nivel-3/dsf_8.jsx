@@ -167,7 +167,7 @@ export default function DSF8() {
                         xpGained: finalResult?.xpGanho?.total ?? correct * 80,
                         xpNextLevel: finalResult?.xpProximoNivel ?? 0,
                         nivelAtual: finalResult?.nivel_atual ?? 1,
-                        coinsGained: finalResult?.coinsGanhos?.total ?? correct * 10,
+                        coinsGained: finalResult?.coinsGanho?.total ?? 0,
                         score: score,
                         desafioCompleto: finalResult?.desafioCompleto ?? false,
                         primeiraVez: finalResult?.primeiraVez ?? true,

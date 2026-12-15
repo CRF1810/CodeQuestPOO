@@ -5,7 +5,17 @@ import {
 import Aluno from "../Aluno/aluno.js";
 import TipoErro from "../TipoErro/tipoErro.js";
 
-@Table({ tableName: "erros_jogador", timestamps: false })
+@Table({
+    tableName: "erros_jogador",
+    timestamps: false,
+    indexes: [
+        {
+            unique: true,
+            name: "erros_jogador_aluno_tipo_key",
+            fields: ["aluno_id", "tipo_erro_id"],
+        },
+    ],
+})
 export default class ErroJogador extends Model {
 
     @Column({ primaryKey: true, autoIncrement: true, type: DataType.INTEGER })

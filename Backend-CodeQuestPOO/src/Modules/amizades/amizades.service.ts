@@ -1,5 +1,5 @@
 import { Op } from "sequelize";
-import { Aluno, Amizade, Avatar, Mentores } from "../../Models/index.js";
+import { Aluno, Amizade, Mentores } from "../../Models/index.js";
 
 const ONLINE_MINUTOS = 5;
 
@@ -35,11 +35,20 @@ export class AmizadesService {
       throw new Error("Já existe um pedido ou amizade com este aluno");
     }
 
-    return await Amizade.create({
-      aluno_id: alunoId,
-      amigo_id: amigoId,
-      estado: "pendente",
-    });
+    try {
+      return await Amizade.create({
+        aluno_id: alunoId,
+        amigo_id: amigoId,
+        estado: "pendente",
+      });
+    } catch (error) {
+      // O índice único amizades_unicas_idx protege contra dois pedidos
+      // simultâneos entre o mesmo par de alunos.
+      if ((error as any)?.name === "SequelizeUniqueConstraintError") {
+        throw new Error("Já existe um pedido ou amizade com este aluno");
+      }
+      throw error;
+    }
   }
 
   static async aceitarPedido(alunoId: number, amizadeId: number) {
@@ -121,11 +130,6 @@ export class AmizadesService {
           ],
           include: [
             {
-              model: Avatar,
-              as: "avatar",
-              attributes: ["id", "nome", "caminho_imagem"]
-            },
-            {
               model: Mentores,
               as: "mentor",
               attributes: ["id", "nome", "imagem"]
@@ -137,11 +141,6 @@ export class AmizadesService {
           as: "amigo",
           attributes: ["id", "nome", "email", "ultimo_acesso", "online"],
           include: [
-            {
-              model: Avatar,
-              as: "avatar",
-              attributes: ["id", "nome", "caminho_imagem"]
-            },
             {
               model: Mentores,
               as: "mentor",
@@ -160,7 +159,6 @@ export class AmizadesService {
         alunoId: outro.id,
         nome: outro.nome,
         email: outro.email,
-        avatar: outro.avatar,
         mentor: outro.mentor,
         online: outro.online === true,
         ultimo_acesso: outro.ultimo_acesso,
@@ -179,11 +177,6 @@ export class AmizadesService {
           model: Aluno,
           as: "aluno",
           attributes: ["id", "nome", "email", "ultimo_acesso"],
-          include: [{
-            model: Avatar,
-            as: "avatar",
-            attributes: ["id", "nome", "caminho_imagem"]
-          }],
         },
       ],
       order: [["data_pedido", "DESC"]],

@@ -1,5 +1,15 @@
-import { useState, useEffect, useCallback } from "react"
-import { concluirDesafio } from "../../Services/gameplay/xpProgressService"
+import { useState, useEffect, useCallback, useRef } from "react"
+import { concluirDesafio, criarChaveIdempotencia } from "../../Services/gameplay/xpProgressService"
+
+const RESULTADO_INDISPONIVEL = {
+  sucesso: false,
+  primeiraVez: false,
+  xpGanho: { desafio: 0, nivelBonus: 0, conquistas: 0, missoes: 0, total: 0 },
+  coinsGanho: { desafio: 0, nivelBonus: 0, total: 0 },
+  nivelCompleto: false,
+  nivelMaximo: false,
+  progressao: { nivel: 1, titulo: "Aprendiz", xpTotal: 0, xpAtualNivel: 0, xpProximoNivel: 80, nivelMaximo: false, progresso: 0 },
+}
 
 export function useQuiz(perguntas = [], config = {}) {
 
@@ -13,11 +23,17 @@ export function useQuiz(perguntas = [], config = {}) {
   const [timeSeconds, setTimeSeconds] = useState(0)
   const [finalResult, setFinalResult] = useState(null)
   const [desempenhoGuardado, setDesempenhoGuardado] = useState(false)
+  const [resultadoPronto, setResultadoPronto] = useState(false)
 
   const [consecutiveWrong, setConsecutiveWrong] = useState(0)
   const [showFailModal, setShowFailModal] = useState(false)
   const [streakAtual, setStreakAtual] = useState(config.streakInicial ?? 0);
   const [transitioning, setTransitioning] = useState(false)
+
+  // Guarda de envio: sobrevive a re-renders e ao StrictMode. Antes o efeito
+  // dependia do objeto config (novo em cada render) e repetia o POST.
+  const guardaEnvioRef = useRef(false)
+  const chaveIdempotenciaRef = useRef(null)
 
   function advanceQuestion() {
     setCurrentResponse(null)
@@ -51,12 +67,18 @@ export function useQuiz(perguntas = [], config = {}) {
 
 
   useEffect(() => {
-    if (!finished) return
+    if (!finished || showFailModal) return
     if (!config.token || !config.desafio_id) return
-    if (desempenhoGuardado) return
-    if (showFailModal) return
+    if (guardaEnvioRef.current) return
 
-    const score = Math.round((correct / perguntas.length) * 100)
+    guardaEnvioRef.current = true
+    if (!chaveIdempotenciaRef.current) {
+      chaveIdempotenciaRef.current = criarChaveIdempotencia()
+    }
+
+    const score = perguntas.length > 0
+      ? Math.round((correct / perguntas.length) * 100)
+      : 0
 
     concluirDesafio(config.desafio_id, {
       respostas_certas: correct,
@@ -66,26 +88,28 @@ export function useQuiz(perguntas = [], config = {}) {
       score: score,
       ajudas_usadas: 0,
       novo_streak: streakAtual,
-    })
+    }, chaveIdempotenciaRef.current)
       .then((resultado) => {
-        if (!resultado) return
-        setDesempenhoGuardado(true)
-        setFinalResult(resultado)
-        console.log("✅ Desafio concluído!", resultado)
+        setDesempenhoGuardado(Boolean(resultado))
+        setFinalResult(resultado ?? RESULTADO_INDISPONIVEL)
+        setResultadoPronto(true)
+        if (resultado) console.log("✅ Desafio concluído!", resultado)
       })
       .catch((err) => {
         console.error("Erro no desempenho", err)
+        setFinalResult(RESULTADO_INDISPONIVEL)
+        setResultadoPronto(true)
       })
 
   }, [
     finished,
     showFailModal,
+    config.token,
+    config.desafio_id,
     correct,
     wrong,
     timeSeconds,
     perguntas.length,
-    desempenhoGuardado,
-    config,
     streakAtual
   ])
 
@@ -97,9 +121,12 @@ export function useQuiz(perguntas = [], config = {}) {
     setFinished(false)
     setFinalResult(null)
     setDesempenhoGuardado(false)
+    setResultadoPronto(false)
     setConsecutiveWrong(0)
     setShowFailModal(false)
     setStreakAtual(config.streakInicial ?? 0)
+    guardaEnvioRef.current = false
+    chaveIdempotenciaRef.current = null
   }, [config.streakInicial])
 
   // Este efeito é intencional: precisamos sincronizar o estado local
@@ -153,6 +180,12 @@ export function useQuiz(perguntas = [], config = {}) {
     setCurrentResponse(null)
   }
 
+  // Só dar o desafio por terminado quando a resposta do servidor chega.
+  // Assim o ecrã de resultado mostra o XP e as moedas reais, nunca valores
+  // estimados. Sem sessão ou em falha de rede, o resultado fica a zero.
+  const precisaDeGuardar = Boolean(config.token && config.desafio_id) && !showFailModal
+  const resultadoVisivel = !precisaDeGuardar || resultadoPronto
+
   return {
     currentQuestion,
     currentIndex,
@@ -161,7 +194,7 @@ export function useQuiz(perguntas = [], config = {}) {
     correct,
     wrong,
     timeSeconds,
-    finished,
+    finished: finished && resultadoVisivel,
     isUltima,
     totalQuestions: perguntas.length,
     response,

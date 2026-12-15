@@ -3,14 +3,11 @@ import {
     Table, Column, Model, DataType,
     HasOne, HasMany, BelongsTo, ForeignKey, BelongsToMany,
 } from "sequelize-typescript";
-import Avatar from "../Avatar/avatar.js";
 import Mentores from "../Mentores/mentores.js";
 import ProgressoAluno from "../ProgressoAluno/progressoAluno.js";
 import DesempenhoDesafio from "../DesempenhoDesafio/desempenhoDesafio.js";
 import ErroJogador from "../ErroJogador/erroJogador.js";
 import AlunoAchievement from "../AlunoAchievement/alunoAchievement.js";
-import AlunoMissaoDiaria from "../AlunoMissaoDiaria/alunoMissaoDiaria.js";
-import AtividadeSemanal from "../AtividadeSemanal/atividadeSemanal.js";
 import JogadorTempo from "../JogadorTempo/jogadorTempo.js";
 import TempoNivel from "../TempoNivel/tempoNivel.js";
 import Trofeu from "../Trofeu/trofeu.js";
@@ -53,10 +50,6 @@ export default class Aluno extends Model {
     @Column({ allowNull: true, type: DataType.STRING(9) })
     declare ano_letivo: string | null;
 
-    @ForeignKey(() => Avatar)
-    @Column({ allowNull: true, type: DataType.INTEGER })
-    declare avatar_id: number | null;
-
     @ForeignKey(() => Mentores)
     @Column({ allowNull: true, type: DataType.INTEGER })
     declare mentor_id: number | null;
@@ -75,9 +68,6 @@ export default class Aluno extends Model {
 
 
     // ─── ASSOCIATIONS ────────────────────────────────────────────────
-    @BelongsTo(() => Avatar, "avatar_id")
-    declare avatar: Avatar;
-
     @BelongsTo(() => Mentores, "mentor_id")
     declare mentor: Mentores;
 
@@ -95,12 +85,6 @@ export default class Aluno extends Model {
 
     @HasMany(() => AlunoAchievement, "aluno_id")
     declare achievements: AlunoAchievement[];
-
-    @HasMany(() => AlunoMissaoDiaria, "aluno_id")
-    declare missoesDiarias: AlunoMissaoDiaria[];
-
-    @HasMany(() => AtividadeSemanal, "aluno_id")
-    declare atividadesSemanais: AtividadeSemanal[];
 
     @HasMany(() => TempoNivel, "aluno_id")
     declare temposNiveis: TempoNivel[];

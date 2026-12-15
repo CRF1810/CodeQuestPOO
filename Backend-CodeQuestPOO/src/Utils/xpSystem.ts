@@ -8,7 +8,11 @@ const NIVEIS = [
   { nivel: 7, xpMin: 1100, titulo: "Lenda do Código" },
 ]
 
-export function calcularNivel(xpTotal: number) {
+export function calcularNivel(xpTotalBruto: number) {
+  const xpTotal = Number.isFinite(Number(xpTotalBruto))
+    ? Math.max(0, Number(xpTotalBruto))
+    : 0
+
   let nivelAtual = NIVEIS[0]
 
   for (const nivel of NIVEIS) {
@@ -21,21 +25,24 @@ export function calcularNivel(xpTotal: number) {
     n => n.nivel === nivelAtual.nivel + 1
   )
 
-  const xpProximoNivel = proximoNivel ? proximoNivel.xpMin : xpTotal
-
-  const nivelMaximo = xpProximoNivel === null
-
+  const nivelMaximo = !proximoNivel
   const xpAtualNivel = nivelAtual.xpMin
 
-  const progresso =
-    xpProximoNivel !== null
-      ? Math.min(
-        100,
+  // No nível máximo não existe próximo patamar. Antes o valor era preenchido
+  // com o próprio xpTotal, o que dava "faltam 0 XP" e progresso NaN.
+  const xpProximoNivel = proximoNivel ? proximoNivel.xpMin : null
+
+  const progresso = nivelMaximo
+    ? 100
+    : Math.min(
+      100,
+      Math.max(
+        0,
         ((xpTotal - xpAtualNivel) /
-          (xpProximoNivel - xpAtualNivel)) *
+          (xpProximoNivel! - xpAtualNivel)) *
         100
       )
-      : 100
+    )
 
   return {
     nivel: nivelAtual.nivel,
@@ -52,8 +59,9 @@ export function calcularNivel(xpTotal: number) {
 }
 
 export function calcularXpGanho(xpBase: number, primeiraVez: boolean) {
-  if (primeiraVez) return xpBase
-  return Math.floor(xpBase * 0.2)
+  const base = Number.isFinite(Number(xpBase)) ? Math.max(0, Number(xpBase)) : 0
+  if (primeiraVez) return base
+  return Math.floor(base * 0.2)
 }
 
 export function formatarNivelInfo(xpTotal: number) {
@@ -68,7 +76,7 @@ export function formatarNivelInfo(xpTotal: number) {
 
     xpProximoTexto: isMax
       ? "NÍVEL MÁXIMO 👑"
-      : `${nivel.xpProximoNivel - xpTotal} XP para o próximo nível`,
+      : `${nivel.xpProximoNivel! - nivel.xpTotal} XP para o próximo nível`,
   };
 }
 

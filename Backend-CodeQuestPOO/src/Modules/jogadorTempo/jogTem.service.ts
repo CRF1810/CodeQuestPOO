@@ -1,6 +1,7 @@
 import { JogadorTempo, Aluno, HistoricoTempoSemanal, DesempenhoDesafio } from "../../Models/index.js"
-import { Op } from "sequelize";
-import { handleError } from "../../Utils/error.js"
+import { Op, QueryTypes, Transaction } from "sequelize";
+import sequelize from "../../Config/sequelize.js";
+import { ErroHttp, handleError } from "../../Utils/error.js"
 
 export class JogadorTempoService {
 
@@ -138,104 +139,118 @@ export class JogadorTempoService {
 
     static async resetarSemanal(alunoId: number) {
         try {
-            const tempo = await JogadorTempo.findOne({
-                where: { aluno_id: alunoId }
-            });
-
-            if (!tempo) {
-                throw new Error("Jogador não encontrado");
-            }
-
-            // Se passou 7 dias, reseta e guarda historico na tabela HistoricoTempoSemanal
-            if (this.passouSemana(tempo.ultima_semana_reset)) {
-                const agora = new Date();
-                const inicioSemanaFechada = new Date(tempo.ultima_semana_reset);
-
-                // O tempo dos desafios é a fonte fiável: mesmo sem logout, a
-                // semana fechada fica com os minutos realmente jogados.
-                const minutosDesafios = await this.calcularMinutosPeriodo(
-                    alunoId,
-                    inicioSemanaFechada,
-                    agora
-                );
-                const tempoSemana = Math.max(
-                    Number(tempo.horas_semana || 0),
-                    minutosDesafios
+            return await sequelize.transaction(async (transaction) => {
+                // Garante que o registo existe. Antes, alunos sem linha em
+                // jogador_tempo (a maioria) recebiam 500 ao abrir o perfil.
+                await sequelize.query(
+                    `INSERT INTO public.jogador_tempo
+                        (aluno_id, horas_semana, max_tempo_dia, tempo_total, ultima_semana_reset)
+                     VALUES (:alunoId, 0, 0, 0, NOW())
+                     ON CONFLICT (aluno_id) DO NOTHING`,
+                    { replacements: { alunoId }, transaction }
                 );
 
-                await HistoricoTempoSemanal.create({
-                    aluno_id: alunoId,
-                    tempo_semana: tempoSemana,
-                    semana_inicio: inicioSemanaFechada,
-                    semana_fim: agora
+                const tempo = await JogadorTempo.findOne({
+                    where: { aluno_id: alunoId },
+                    transaction,
+                    lock: transaction.LOCK.UPDATE,
                 });
 
-                console.log(`Histórico guardado para aluno ${alunoId}: ${tempoSemana} minutos`)
+                if (!tempo) {
+                    throw new Error("Jogador não encontrado");
+                }
 
-                await tempo.update({
-                    horas_semana: 0,
-                    ultima_semana_reset: agora
-                });
+                // Se passou 7 dias, reseta e guarda historico na tabela HistoricoTempoSemanal
+                if (this.passouSemana(tempo.ultima_semana_reset)) {
+                    const agora = new Date();
+                    const inicioSemanaFechada = new Date(tempo.ultima_semana_reset);
 
-                console.log(`✅ Reset semanal para aluno ${alunoId}`);
+                    // O tempo dos desafios é a fonte fiável: mesmo sem logout, a
+                    // semana fechada fica com os minutos realmente jogados.
+                    const minutosDesafios = await this.calcularMinutosPeriodo(
+                        alunoId,
+                        inicioSemanaFechada,
+                        agora
+                    );
+                    const tempoSemana = Math.max(
+                        Number(tempo.horas_semana || 0),
+                        minutosDesafios
+                    );
+
+                    await HistoricoTempoSemanal.create({
+                        aluno_id: alunoId,
+                        tempo_semana: tempoSemana,
+                        semana_inicio: inicioSemanaFechada,
+                        semana_fim: agora
+                    }, { transaction });
+
+                    await tempo.update({
+                        horas_semana: 0,
+                        ultima_semana_reset: agora
+                    }, { transaction });
+
+                    return {
+                        resetado: true,
+                        message: "Semana resetada",
+                        historico_guardado: {
+                            tempo: tempoSemana,
+                            inicio: inicioSemanaFechada,
+                            fim: agora
+                        }
+                    };
+                }
 
                 return {
-                    resetado: true,
-                    message: "Semana resetada",
-                    historico_guardado: {
-                        tempo: tempoSemana,
-                        inicio: inicioSemanaFechada,
-                        fim: agora
-                    }
+                    resetado: false,
+                    message: "Ainda não passou uma semana",
+                    diasAteReset: this.diasAteReset(tempo.ultima_semana_reset)
                 };
-            }
-
-            return {
-                resetado: false,
-                message: "Ainda não passou uma semana",
-                diasAteReset: this.diasAteReset(tempo.ultima_semana_reset)
-            };
+            });
 
         } catch (error) {
+            if (error instanceof ErroHttp) throw error;
             throw handleError("Erro ao resetar semana", error);
         }
     }
 
-    static async updateUserTempo(alunoId: number, duracaoMinutos: number) {
+    static async updateUserTempo(
+        alunoId: number,
+        duracaoMinutos: number,
+        options: { transaction?: Transaction } = {} 
+    ) {
         try {
-            const [tempo, created] = await JogadorTempo.findOrCreate({
-                where: { aluno_id: alunoId },
-                defaults: {
-                    aluno_id: alunoId,
-                    horas_semana: 0,
-                    max_tempo_dia: 0,
-                    tempo_total: 0
-                }
-            });
+            const minutos = Number(duracaoMinutos);
 
-            if (!tempo) {
-                throw new Error("Jogador não encontrado")
+            if (!Number.isFinite(minutos) || minutos <= 0) {
+                throw new ErroHttp(400, "Duração inválida");
             }
 
-
-            const agora = new Date()
-
-            const novoTempoTotal = tempo.tempo_total + duracaoMinutos;
-            const novaHorasSemana = tempo.horas_semana + duracaoMinutos
-
-            await tempo.update({
-                tempo_total: novoTempoTotal,
-                horas_semana: novaHorasSemana,
-                updated_at: agora
-            })
+            // UPSERT atómico. O código anterior lia, somava e escrevia em
+            // separado (perdia valores em envios simultâneos) e tentava
+            // gravar uma coluna updated_at que não existe em jogador_tempo.
+            const registo = (await sequelize.query(
+                `INSERT INTO public.jogador_tempo
+                    (aluno_id, horas_semana, max_tempo_dia, tempo_total, ultima_semana_reset)
+                 VALUES (:alunoId, :minutos, 0, :minutos, NOW())
+                 ON CONFLICT (aluno_id) DO UPDATE SET
+                    tempo_total = COALESCE(public.jogador_tempo.tempo_total, 0) + EXCLUDED.tempo_total,
+                    horas_semana = COALESCE(public.jogador_tempo.horas_semana, 0) + EXCLUDED.horas_semana
+                 RETURNING tempo_total, horas_semana, (xmax = 0) AS created`,
+                {
+                    replacements: { alunoId, minutos },
+                    type: QueryTypes.SELECT,
+                    transaction: options.transaction,
+                }
+            )) as Array<{ tempo_total: number; horas_semana: number; created: boolean }>;
 
             return {
-                tempo_total: novoTempoTotal,
-                horas_semana: novaHorasSemana,
-                created
+                tempo_total: Number(registo[0]?.tempo_total || 0),
+                horas_semana: Number(registo[0]?.horas_semana || 0),
+                created: Boolean(registo[0]?.created)
             };
 
         } catch (error) {
+            if (error instanceof ErroHttp) throw error;
             throw handleError("Erro ao atualizar tempo do jogador", error)
         }
     }
@@ -293,7 +308,7 @@ export class JogadorTempoService {
 
             return historico
         } catch (error) {
-            handleError("Erro ao buscar histórico semanal", error)
+            throw handleError("Erro ao buscar histórico semanal", error)
         }
     }
 }

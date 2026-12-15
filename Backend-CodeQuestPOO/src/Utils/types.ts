@@ -12,7 +12,6 @@ export interface Aluno {
   escola: string;
   ano: number;
   ano_letivo: string;
-  avatar_id: number;
   mentor_id: number;
 }
 
@@ -25,7 +24,6 @@ export interface CriarAlunoDTO {
   escola: string;
   ano: number;
   ano_letivo: string;
-  avatar_id: number;
   mentor_id: number;
 }
 
@@ -102,6 +100,8 @@ export interface ConcluirDesafioResponse {
   xpGanho: {
     desafio: number;
     nivelBonus: number;
+    conquistas?: number;
+    missoes?: number;
     total: number;
   };
   nivelCompleto: boolean;

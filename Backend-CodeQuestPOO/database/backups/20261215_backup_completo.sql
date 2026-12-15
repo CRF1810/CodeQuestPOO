@@ -1,0 +1,46 @@
+-- ============================================================
+-- CodeQuestPOO — Backup completo antes da limpeza de 2026-12-15
+-- Projeto Supabase: gunhsyjupgjxakrkjtqc
+-- ============================================================
+--
+-- Foi criado dentro da própria base de dados o schema:
+--
+--   backup_20261215
+--
+-- com uma cópia exata das 34 tabelas que existiam em public nesse
+-- momento (estrutura + dados):
+--
+--   alunos (11), amizades (16), desafios (23), desempenho_desafio (123),
+--   erros_jogador (16), historico_tempo_semanal (4), jogador_sessoes (160),
+--   jogador_tempo (3), mapas (3), mentores (6), niveis (9),
+--   progresso_aluno (11), research_events (733), tempo_nivel (44),
+--   tipos_erro (3), tipos_feedback (3), mais as tabelas vazias e as
+--   cópias backup_20261206_*.
+--
+-- O schema não é exposto pela API pública do Supabase (só public).
+-- Inclui hashes de password dos alunos: não exportar nem partilhar.
+--
+-- Como restaurar uma tabela a partir do backup:
+--
+--   DROP TABLE public.exemplo;
+--   CREATE TABLE public.exemplo AS TABLE backup_20261215.exemplo;
+--
+-- Como repetir este backup noutro momento:
+--
+--   CREATE SCHEMA backup_AAAAMMDD;
+--   DO $$
+--   DECLARE r record;
+--   BEGIN
+--     FOR r IN SELECT tablename FROM pg_tables WHERE schemaname = 'public' LOOP
+--       EXECUTE format('CREATE TABLE backup_AAAAMMDD.%I AS TABLE public.%I',
+--                      r.tablename, r.tablename);
+--     END LOOP;
+--   END $$;
+--
+-- Nota: o plano atual do Supabase não tem backups automáticos nem PITR
+-- (SUPABASE_LIST_BACKUPS devolveu lista vazia), por isso este snapshot
+-- é a única cópia antes das alterações.
+--
+-- Depois de confirmar que a aplicação está estável, o schema
+-- backup_20261215 pode ser removido com:
+--   DROP SCHEMA backup_20261215 CASCADE;
