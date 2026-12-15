@@ -61,12 +61,10 @@ export async function getDashboard(turmaParam?: unknown) {
 
   const [base] = await select<{
     total_alunos: number;
-    alunos_ativos: number;
     xp_total: number;
     tempo_total: number;
   }>(
     `SELECT COUNT(*)::int AS total_alunos,
-            COUNT(*) FILTER (WHERE a.ativo)::int AS alunos_ativos,
             COALESCE(SUM(p.xp), 0)::int AS xp_total,
             COALESCE(
               SUM(COALESCE(NULLIF(p.tempo_total_jogo, 0), jt.tempo_total * 60, 0)),
@@ -141,28 +139,6 @@ export async function getDashboard(turmaParam?: unknown) {
     filtro
   );
 
-  const topAlunos = await select<{
-    id: number;
-    nome: string;
-    turma: string | null;
-    xp: number;
-    mapa_nome: string | null;
-    nivel_nome: string | null;
-  }>(
-    `SELECT a.id, a.nome, a.turma,
-            COALESCE(p.xp, 0)::int AS xp,
-            m.nome AS mapa_nome,
-            n.nome AS nivel_nome
-       FROM alunos a
-       LEFT JOIN progresso_aluno p ON p.aluno_id = a.id
-       LEFT JOIN mapas m ON m.id = p.mapa_atual
-       LEFT JOIN niveis n ON n.id = p.nivel_atual
-      WHERE ($1::text IS NULL OR a.turma = $1)
-      ORDER BY COALESCE(p.xp, 0) DESC, a.nome ASC
-      LIMIT 5`,
-    filtro
-  );
-
   const [semAtividade] = await select<{ total: number }>(
     `SELECT COUNT(*)::int AS total
        FROM alunos a
@@ -204,8 +180,6 @@ export async function getDashboard(turmaParam?: unknown) {
     filtro: { turma },
     resumo: {
       totalAlunos,
-      alunosAtivos: Number(base?.alunos_ativos || 0),
-      alunosInativos: totalAlunos - Number(base?.alunos_ativos || 0),
       desafiosConcluidos: Number(desempenho?.desafios_concluidos || 0),
       totalRegistos: Number(desempenho?.total_registos || 0),
       totalErros: Number(erros?.total || 0),
@@ -234,7 +208,6 @@ export async function getDashboard(turmaParam?: unknown) {
       dia: item.dia,
       total: Number(item.total || 0),
     })),
-    topAlunos,
   };
 }
 
@@ -336,6 +309,7 @@ export async function getAlunoDetalhes(id: number) {
 
   const [resumoDesempenho] = await select<{
     desafios: number;
+    total_registos: number;
     desafios_distintos: number;
     media_score: number;
     melhor_score: number;
@@ -346,6 +320,7 @@ export async function getAlunoDetalhes(id: number) {
     ultima_atividade: string | null;
   }>(
     `SELECT COUNT(*) FILTER (WHERE tempo_desafio IS NOT NULL)::int AS desafios,
+            COUNT(*)::int AS total_registos,
             COUNT(DISTINCT desafio_id) FILTER (WHERE tempo_desafio IS NOT NULL)::int AS desafios_distintos,
             COALESCE(ROUND(AVG(score)), 0)::int AS media_score,
             COALESCE(MAX(score), 0)::int AS melhor_score,
@@ -511,6 +486,7 @@ export async function getAlunoDetalhes(id: number) {
     aluno,
     resumo: {
       desafios: Number(resumoDesempenho?.desafios || 0),
+      totalRegistos: Number(resumoDesempenho?.total_registos || 0),
       desafiosDistintos: Number(resumoDesempenho?.desafios_distintos || 0),
       totalDesafios: Number(totais?.total_desafios || 0),
       taxaAcerto:

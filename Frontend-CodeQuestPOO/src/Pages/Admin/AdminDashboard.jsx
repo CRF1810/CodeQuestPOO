@@ -1,7 +1,6 @@
-import { Fragment, useCallback, useEffect, useMemo, useState } from "react";
+import { Fragment, useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import {
-  Activity,
   AlertTriangle,
   ChevronLeft,
   ChevronRight,
@@ -359,7 +358,7 @@ function DonutChart({ items }) {
 
         <div className="admin-donut-center">
           <strong>{soma}</strong>
-          <span>{soma === 1 ? "aluno" : "alunos"}</span>
+          <span>com mapa</span>
         </div>
       </div>
 
@@ -460,6 +459,8 @@ function DetalheAluno({ detalhe, salvando, onToggleAtivo }) {
   const conquistasConcluidas = conquistas.filter(
     (item) => item.concluido
   ).length;
+  const totalRegistos = Number(resumo.totalRegistos ?? desempenhos.length);
+  const sequencia = Number(aluno.streak_dias ?? aluno.streak ?? 0);
 
   return (
     <div className="admin-detail">
@@ -473,19 +474,16 @@ function DetalheAluno({ detalhe, salvando, onToggleAtivo }) {
             <h2>{aluno.nome || "Aluno sem nome"}</h2>
             {aluno.is_admin ? (
               <span className="admin-tag">
-                <ShieldCheck size={11} /> Admin
+                <ShieldCheck size={11} aria-hidden="true" /> Admin
               </span>
             ) : null}
-            <span className={cx("admin-status", aluno.ativo ? "on" : "off")}>
-              {aluno.ativo ? "Ativo" : "Inativo"}
-            </span>
           </div>
 
           <p>{aluno.email || "Sem email"}</p>
 
           <div className="admin-detail-meta">
             <span>Turma {aluno.turma || "—"}</span>
-            <span>Ano {aluno.ano || "—"}</span>
+            <span>{aluno.ano ? `${aluno.ano}º ano` : "Ano —"}</span>
             <span>{aluno.escola || "Sem escola"}</span>
             <span>Último acesso: {formatarRelativo(aluno.ultimo_acesso)}</span>
             <span>Registo: {formatarData(aluno.data_registo)}</span>
@@ -499,10 +497,10 @@ function DetalheAluno({ detalhe, salvando, onToggleAtivo }) {
           disabled={salvando}
         >
           {salvando
-            ? "A guardar..."
+            ? "A guardar…"
             : aluno.ativo
             ? "Desativar conta"
-            : "Ativar conta"}
+            : "Reativar conta"}
         </button>
       </header>
 
@@ -537,14 +535,11 @@ function DetalheAluno({ detalhe, salvando, onToggleAtivo }) {
 
         <div className="admin-ring-extra">
           <span>
-            <Flame size={14} /> Sequência
+            <Flame size={14} aria-hidden="true" /> Sequência
           </span>
-          <strong>{aluno.streak_dias ?? aluno.streak ?? 0} dias</strong>
-
-          <span>
-            <Clock3 size={14} /> Último acesso
-          </span>
-          <strong>{formatarRelativo(aluno.ultimo_acesso)}</strong>
+          <strong>
+            {sequencia} {sequencia === 1 ? "dia" : "dias"}
+          </strong>
         </div>
       </section>
 
@@ -562,16 +557,8 @@ function DetalheAluno({ detalhe, salvando, onToggleAtivo }) {
           <strong>{aluno.nivel_nome || "—"}</strong>
         </div>
         <div>
-          <span>Mapa atual</span>
-          <strong>{aluno.mapa_nome || "—"}</strong>
-        </div>
-        <div>
           <span>Tempo total</span>
           <strong>{formatarTempo(aluno.tempo_total)}</strong>
-        </div>
-        <div>
-          <span>Erros</span>
-          <strong>{resumo.totalErros}</strong>
         </div>
       </section>
 
@@ -580,73 +567,95 @@ function DetalheAluno({ detalhe, salvando, onToggleAtivo }) {
           <section className="admin-block">
             <div className="admin-block-head">
               <h3>Progresso por mapa</h3>
-              <span>
-                {resumo.desafiosDistintos} desafios distintos concluídos
-              </span>
+              {progressoPorMapa.length ? (
+                <span>
+                  {progressoPorMapa.length}{" "}
+                  {progressoPorMapa.length === 1 ? "mapa" : "mapas"}
+                </span>
+              ) : null}
             </div>
 
-            <div className="admin-maps-grid">
-              {progressoPorMapa.map((mapa) => {
-                const parte = mapa.total_desafios
-                  ? Math.round(
-                      (Number(mapa.concluidos) / Number(mapa.total_desafios)) * 100
-                    )
-                  : 0;
-                const atual = Number(mapa.mapa_id) === Number(aluno.mapa_atual);
+            {progressoPorMapa.length ? (
+              <div className="admin-maps-grid">
+                {progressoPorMapa.map((mapa) => {
+                  const parte = mapa.total_desafios
+                    ? Math.round(
+                        (Number(mapa.concluidos) /
+                          Number(mapa.total_desafios)) *
+                          100
+                      )
+                    : 0;
+                  const atual =
+                    Number(mapa.mapa_id) === Number(aluno.mapa_atual);
 
-                return (
-                  <article
-                    className={cx("admin-map-card", atual && "current")}
-                    key={mapa.mapa_id}
-                  >
-                    <div className="admin-map-top">
-                      <span>Mapa {mapa.mapa_id}</span>
-                      {atual ? <em>Atual</em> : null}
-                    </div>
+                  return (
+                    <article
+                      className={cx("admin-map-card", atual && "current")}
+                      key={mapa.mapa_id}
+                    >
+                      <div className="admin-map-top">
+                        <span>Mapa {mapa.mapa_id}</span>
+                        {atual ? <em>Atual</em> : null}
+                      </div>
 
-                    <strong className="admin-map-name">{mapa.nome}</strong>
+                      <strong className="admin-map-name">{mapa.nome}</strong>
 
-                    <div className="admin-map-track">
-                      <span style={{ width: `${parte}%` }} />
-                    </div>
+                      <div className="admin-map-track">
+                        <span style={{ width: `${parte}%` }} />
+                      </div>
 
-                    <div className="admin-map-foot">
-                      <span>
-                        {mapa.concluidos}/{mapa.total_desafios} desafios
-                      </span>
-                      <strong>{parte}%</strong>
-                    </div>
+                      <div className="admin-map-foot">
+                        <span>
+                          {mapa.concluidos}/{mapa.total_desafios} desafios
+                        </span>
+                        <strong>{parte}%</strong>
+                      </div>
 
-                    <p>
-                      Score médio {mapa.media_score || 0}% ·{" "}
-                      {formatarTempo(mapa.tempo_total)}
-                    </p>
-                  </article>
-                );
-              })}
-            </div>
+                      <p>
+                        Score médio {mapa.media_score || 0}% ·{" "}
+                        {formatarTempo(mapa.tempo_total)}
+                      </p>
+                    </article>
+                  );
+                })}
+              </div>
+            ) : (
+              <p className="admin-muted">Sem mapas registados.</p>
+            )}
           </section>
 
           <section className="admin-block">
             <div className="admin-block-head">
               <h3>Tipos de erro</h3>
-              <span>{totalErros} erros registados</span>
+              {totalErros ? (
+                <span>
+                  {totalErros}{" "}
+                  {totalErros === 1 ? "erro registado" : "erros registados"}
+                </span>
+              ) : null}
             </div>
 
-            <BarList
-              items={errosPorTipo}
-              total={totalErros}
-              tone="danger"
-              emptyLabel="Sem erros registados."
-            />
+            {totalErros ? (
+              <BarList
+                items={errosPorTipo}
+                total={totalErros}
+                tone="danger"
+                emptyLabel="Sem erros registados."
+              />
+            ) : (
+              <p className="admin-muted">Sem erros registados.</p>
+            )}
           </section>
 
           <section className="admin-block">
             <div className="admin-block-head">
               <h3>Conquistas e troféus</h3>
-              <span>
-                {conquistasConcluidas} de {conquistas.length} conquistas
-              </span>
+              {conquistas.length ? (
+                <span>
+                  {conquistasConcluidas} de {conquistas.length}{" "}
+                  {conquistas.length === 1 ? "conquista" : "conquistas"}
+                </span>
+              ) : null}
             </div>
 
             {trofeus.length ? (
@@ -668,7 +677,7 @@ function DetalheAluno({ detalhe, salvando, onToggleAtivo }) {
                         : "Ainda bloqueado"
                     }
                   >
-                    <Trophy size={13} />
+                    <Trophy size={13} aria-hidden="true" />
                     {trofeu.nome}
                   </span>
                 ))}
@@ -707,7 +716,17 @@ function DetalheAluno({ detalhe, salvando, onToggleAtivo }) {
           <section className="admin-block">
             <div className="admin-block-head">
               <h3>Exercícios realizados</h3>
-              <span>{desempenhos.length} registos</span>
+              {desempenhos.length ? (
+                <span>
+                  {desempenhos.length < totalRegistos
+                    ? `Últimos ${desempenhos.length} de ${totalRegistos} ${
+                        totalRegistos === 1 ? "registo" : "registos"
+                      }`
+                    : `${desempenhos.length} ${
+                        desempenhos.length === 1 ? "registo" : "registos"
+                      }`}
+                </span>
+              ) : null}
             </div>
 
             {desempenhos.length ? (
@@ -715,15 +734,15 @@ function DetalheAluno({ detalhe, salvando, onToggleAtivo }) {
                 <table className="admin-table">
                   <thead>
                     <tr>
-                      <th>Desafio</th>
-                      <th>Mapa / Nível</th>
-                      <th>Data / hora</th>
-                      <th>Tempo</th>
-                      <th>Tent.</th>
-                      <th>Certas</th>
-                      <th>Erradas</th>
-                      <th>Score</th>
-                      <th>Erro</th>
+                      <th scope="col">Desafio</th>
+                      <th scope="col">Mapa / Nível</th>
+                      <th scope="col">Data / hora</th>
+                      <th scope="col">Tempo</th>
+                      <th scope="col">Tent.</th>
+                      <th scope="col">Certas</th>
+                      <th scope="col">Erradas</th>
+                      <th scope="col">Score</th>
+                      <th scope="col">Erro</th>
                     </tr>
                   </thead>
 
@@ -799,7 +818,12 @@ function DetalheAluno({ detalhe, salvando, onToggleAtivo }) {
           <section className="admin-block">
             <div className="admin-block-head">
               <h3>Tempo por nível</h3>
-              <span>{tempoPorNivel.length} níveis</span>
+              {tempoPorNivel.length ? (
+                <span>
+                  {tempoPorNivel.length}{" "}
+                  {tempoPorNivel.length === 1 ? "nível" : "níveis"}
+                </span>
+              ) : null}
             </div>
 
             {tempoPorNivel.length ? (
@@ -815,7 +839,10 @@ function DetalheAluno({ detalhe, salvando, onToggleAtivo }) {
 
                     <div className="admin-list-value">
                       {formatarTempo(item.tempo_total)}
-                      <span>{item.tentativas} tentativas</span>
+                      <span>
+                        {item.tentativas}{" "}
+                        {item.tentativas === 1 ? "tentativa" : "tentativas"}
+                      </span>
                     </div>
                   </li>
                 ))}
@@ -844,28 +871,12 @@ function DetalheAluno({ detalhe, salvando, onToggleAtivo }) {
                 <strong>{formatarDataHora(resumo.ultimaSessao)}</strong>
               </li>
               <li>
-                <span>Última atividade</span>
-                <strong>{formatarData(resumo.ultimaAtividade)}</strong>
-              </li>
-              <li>
-                <span>Respostas certas</span>
-                <strong>{resumo.respostasCertas}</strong>
-              </li>
-              <li>
-                <span>Respostas erradas</span>
-                <strong>{resumo.respostasErradas}</strong>
-              </li>
-              <li>
                 <span>Tentativas</span>
                 <strong>{resumo.tentativas}</strong>
               </li>
               <li>
                 <span>Ajudas usadas</span>
                 <strong>{resumo.ajudas}</strong>
-              </li>
-              <li>
-                <span>Melhor score</span>
-                <strong>{resumo.melhorScore}%</strong>
               </li>
             </ul>
           </section>
@@ -896,6 +907,9 @@ export default function AdminDashboard() {
   const [carregandoDetalhe, setCarregandoDetalhe] = useState(false);
   const [erroDetalhe, setErroDetalhe] = useState("");
   const [salvandoDetalhe, setSalvandoDetalhe] = useState(false);
+
+  const modalRef = useRef(null);
+  const modalCloseRef = useRef(null);
 
   useEffect(() => {
     const guardado = localStorage.getItem("cq_user");
@@ -1034,6 +1048,15 @@ export default function AdminDashboard() {
     0
   );
 
+  const errosPorTipo = painel?.errosPorTipo || [];
+  const tiposComErro = errosPorTipo.filter(
+    (item) => Number(item.quantidade || 0) > 0
+  ).length;
+  const alunosSemMapa = Math.max(
+    0,
+    Number(resumo.totalAlunos || 0) - alunosComMapa
+  );
+
   function mudarTurma(valor) {
     if (valor === turma) return;
 
@@ -1062,17 +1085,72 @@ export default function AdminDashboard() {
     }
   }
 
-  function fecharAluno() {
+  const fecharAluno = useCallback(() => {
     setAlunoAbertoId(null);
     setDetalhe(null);
     setErroDetalhe("");
     setCarregandoDetalhe(false);
-  }
+  }, []);
+
+  useEffect(() => {
+    if (!alunoAbertoId) return undefined;
+
+    const focoAnterior = document.activeElement;
+    const overflowAnterior = document.body.style.overflow;
+    document.body.style.overflow = "hidden";
+
+    const focoTimer = window.setTimeout(() => modalCloseRef.current?.focus(), 0);
+
+    function aoTeclar(evento) {
+      if (evento.key === "Escape") {
+        evento.preventDefault();
+        fecharAluno();
+        return;
+      }
+
+      if (evento.key !== "Tab" || !modalRef.current) return;
+
+      const focaveis = modalRef.current.querySelectorAll(
+        'button:not([disabled]), [href], input:not([disabled]), select:not([disabled]), textarea:not([disabled]), [tabindex]:not([tabindex="-1"])'
+      );
+
+      if (!focaveis.length) return;
+
+      const primeiro = focaveis[0];
+      const ultimo = focaveis[focaveis.length - 1];
+
+      if (!modalRef.current.contains(document.activeElement)) {
+        evento.preventDefault();
+        (evento.shiftKey ? ultimo : primeiro).focus();
+        return;
+      }
+
+      if (evento.shiftKey && document.activeElement === primeiro) {
+        evento.preventDefault();
+        ultimo.focus();
+      } else if (!evento.shiftKey && document.activeElement === ultimo) {
+        evento.preventDefault();
+        primeiro.focus();
+      }
+    }
+
+    window.addEventListener("keydown", aoTeclar);
+
+    return () => {
+      window.clearTimeout(focoTimer);
+      window.removeEventListener("keydown", aoTeclar);
+      document.body.style.overflow = overflowAnterior;
+
+      if (focoAnterior instanceof HTMLElement && focoAnterior.isConnected) {
+        focoAnterior.focus();
+      }
+    };
+  }, [alunoAbertoId, fecharAluno]);
 
   async function alternarAtivo(aluno) {
     if (!aluno?.id) return;
 
-    const acao = aluno.ativo ? "desativar" : "ativar";
+    const acao = aluno.ativo ? "desativar" : "reativar";
 
     if (!window.confirm(`Queres ${acao} a conta de ${aluno.nome}?`)) {
       return;
@@ -1094,21 +1172,6 @@ export default function AdminDashboard() {
           item.id === aluno.id ? { ...item, ativo: !aluno.ativo } : item
         )
       );
-
-      setPainel((atual) =>
-        atual
-          ? {
-              ...atual,
-              resumo: {
-                ...atual.resumo,
-                alunosAtivos:
-                  atual.resumo.alunosAtivos + (aluno.ativo ? -1 : 1),
-                alunosInativos:
-                  atual.resumo.alunosInativos + (aluno.ativo ? 1 : -1),
-              },
-            }
-          : atual
-      );
     } catch (error) {
       alert(
         error?.response?.data?.message || "Erro ao atualizar o estado do aluno."
@@ -1123,7 +1186,7 @@ export default function AdminDashboard() {
       <AdminShell user={user}>
         <main className="admin-page">
           <section className="admin-state-card">
-            <h1>A carregar...</h1>
+            <h1>A carregar…</h1>
           </section>
         </main>
       </AdminShell>
@@ -1178,7 +1241,7 @@ export default function AdminDashboard() {
                 disabled={carregando}
               >
                 <RefreshCw size={16} />
-                {carregando ? "A atualizar..." : "Atualizar"}
+                {carregando ? "A atualizar…" : "Atualizar"}
               </button>
 
               <button
@@ -1196,6 +1259,7 @@ export default function AdminDashboard() {
               <span>Turma</span>
 
               <select
+                name="turma"
                 value={turma}
                 onChange={(event) => mudarTurma(event.target.value)}
               >
@@ -1217,19 +1281,26 @@ export default function AdminDashboard() {
 
                 <input
                   type="search"
+                  name="pesquisa-alunos"
+                  autoComplete="off"
+                  spellCheck={false}
                   value={pesquisa}
                   onChange={(event) => setPesquisa(event.target.value)}
-                  placeholder="Nome, email, escola ou nível..."
+                  placeholder="Nome, email, escola ou nível…"
                 />
               </div>
             </label>
 
-            <div className="admin-filter-count">
-              <strong>{alunosFiltrados.length}</strong>
-              <span>
-                {alunosFiltrados.length === 1 ? "aluno" : "alunos"} em vista
-              </span>
-            </div>
+            {pesquisa.trim() ? (
+              <div className="admin-filter-count" role="status" aria-live="polite">
+                <strong>{alunosFiltrados.length}</strong>
+                <span>
+                  {alunosFiltrados.length === 1
+                    ? "aluno encontrado"
+                    : "alunos encontrados"}
+                </span>
+              </div>
+            ) : null}
           </section>
 
           {erro ? (
@@ -1250,7 +1321,7 @@ export default function AdminDashboard() {
 
           {!erro && carregando && !painel ? (
             <section className="admin-state-card">
-              <h2>A carregar os dados da turma...</h2>
+              <h2>A carregar os dados da turma…</h2>
               <p>Estamos a juntar alunos, desafios e erros.</p>
             </section>
           ) : null}
@@ -1262,15 +1333,7 @@ export default function AdminDashboard() {
                   icon={Users}
                   label="Alunos"
                   value={resumo.totalAlunos}
-                  hint={`${resumo.alunosAtivos} ativos · ${resumo.alunosInativos} inativos`}
                   tone="success"
-                  progress={
-                    resumo.totalAlunos
-                      ? (Number(resumo.alunosAtivos || 0) /
-                          Number(resumo.totalAlunos)) *
-                        100
-                      : 0
-                  }
                 />
 
                 <StatCard
@@ -1292,7 +1355,11 @@ export default function AdminDashboard() {
                   icon={Clock3}
                   label="Tempo total"
                   value={formatarTempo(resumo.tempoTotal)}
-                  hint="Somatório dos alunos em vista"
+                  hint={
+                    turma === TODAS_AS_TURMAS
+                      ? "Somatório de todas as turmas"
+                      : `Somatório da turma ${turma}`
+                  }
                 />
 
                 <StatCard
@@ -1312,7 +1379,7 @@ export default function AdminDashboard() {
                 />
               </section>
 
-              <div className="admin-grid-2">
+              <div className="admin-charts-grid">
                 <section className="admin-panel">
                   <div className="admin-panel-head">
                     <div>
@@ -1337,24 +1404,19 @@ export default function AdminDashboard() {
                       <h2>Alunos por mapa</h2>
                       <p>Em que mapa cada aluno está agora.</p>
                     </div>
-
-                    <span className="admin-panel-badge">
-                      {resumo.totalAlunos} alunos
-                    </span>
                   </div>
 
                   <DonutChart items={painel.alunosPorMapa} />
 
-                  {resumo.totalAlunos - alunosComMapa > 0 ? (
+                  {alunosSemMapa > 0 ? (
                     <p className="admin-note">
-                      {resumo.totalAlunos - alunosComMapa} aluno(s) ainda sem
-                      progresso registado.
+                      {alunosSemMapa === 1
+                        ? "1 aluno ainda sem progresso registado."
+                        : `${alunosSemMapa} alunos ainda sem progresso registado.`}
                     </p>
                   ) : null}
                 </section>
-              </div>
 
-              <div className="admin-grid-2">
                 <section className="admin-panel">
                   <div className="admin-panel-head">
                     <div>
@@ -1363,53 +1425,16 @@ export default function AdminDashboard() {
                     </div>
 
                     <span className="admin-panel-badge">
-                      {resumo.totalErros} erros
+                      {tiposComErro} {tiposComErro === 1 ? "tipo" : "tipos"}
                     </span>
                   </div>
 
                   <BarList
-                    items={painel.errosPorTipo}
+                    items={errosPorTipo}
                     total={resumo.totalErros}
                     tone="danger"
                     emptyLabel="Ainda não há erros registados nesta turma."
                   />
-                </section>
-
-                <section className="admin-panel">
-                  <div className="admin-panel-head">
-                    <div>
-                      <h2>Top da turma</h2>
-                      <p>Quem está mais avançado em XP.</p>
-                    </div>
-
-                    <Activity size={18} className="admin-panel-icon" />
-                  </div>
-
-                  {painel.topAlunos?.length ? (
-                    <ol className="admin-ranking">
-                      {painel.topAlunos.map((aluno, index) => (
-                        <li key={aluno.id}>
-                          <span className="admin-rank">#{index + 1}</span>
-
-                          <button
-                            type="button"
-                            className="admin-rank-name"
-                            onClick={() => abrirAluno(aluno.id)}
-                          >
-                            {aluno.nome}
-                          </button>
-
-                          <span className="admin-rank-level">
-                            {aluno.nivel_nome || "—"}
-                          </span>
-
-                          <strong>{aluno.xp} XP</strong>
-                        </li>
-                      ))}
-                    </ol>
-                  ) : (
-                    <p className="admin-muted">Sem alunos em vista.</p>
-                  )}
                 </section>
               </div>
 
@@ -1417,14 +1442,6 @@ export default function AdminDashboard() {
                 <div className="admin-panel-head admin-directory-head">
                   <div>
                     <h2>Diretório de alunos</h2>
-                    <p>
-                      {turma === TODAS_AS_TURMAS
-                        ? "Todas as turmas"
-                        : `Turma ${turma}`}{" "}
-                      · {alunosOrdenados.length}{" "}
-                      {alunosOrdenados.length === 1 ? "aluno" : "alunos"} ·
-                      página {paginaAtual} de {totalPaginas}
-                    </p>
                   </div>
 
                   <label className="admin-sort">
@@ -1474,6 +1491,7 @@ export default function AdminDashboard() {
                               className="admin-card-main"
                               onClick={() => abrirAluno(aluno.id)}
                               aria-label={`Abrir ficha de ${aluno.nome}`}
+                              aria-haspopup="dialog"
                             >
                               <span className="admin-card-top">
                                 <span
@@ -1511,14 +1529,6 @@ export default function AdminDashboard() {
                                 </span>
                                 <span className="admin-pill">
                                   {aluno.ano || "—"}º ano
-                                </span>
-                                <span
-                                  className={cx(
-                                    "admin-status",
-                                    aluno.ativo ? "on" : "off"
-                                  )}
-                                >
-                                  {aluno.ativo ? "Ativo" : "Inativo"}
                                 </span>
                               </span>
 
@@ -1580,24 +1590,23 @@ export default function AdminDashboard() {
 
                               <span className="admin-card-activity">
                                 <span>
-                                  <Flame size={12} />
+                                  <Flame size={12} aria-hidden="true" />
                                   {aluno.streak ?? 0}{" "}
                                   {(aluno.streak ?? 0) === 1 ? "dia" : "dias"}
                                 </span>
                                 <span>
-                                  <Clock3 size={12} />
+                                  <Clock3 size={12} aria-hidden="true" />
                                   {formatarRelativo(aluno.ultimo_acesso)}
                                 </span>
                               </span>
-                            </button>
 
-                            <button
-                              type="button"
-                              className="admin-card-action"
-                              onClick={() => abrirAluno(aluno.id)}
-                            >
-                              Abrir ficha
-                              <ChevronRight size={14} />
+                              <span
+                                className="admin-card-action"
+                                aria-hidden="true"
+                              >
+                                Abrir ficha
+                                <ChevronRight size={14} />
+                              </span>
                             </button>
                           </article>
                         );
@@ -1672,49 +1681,64 @@ export default function AdminDashboard() {
         </div>
 
         {alunoAbertoId ? (
-          <div className="admin-modal-backdrop" onClick={fecharAluno}>
+          <div className="admin-modal-backdrop">
             <section
-              className="admin-drawer"
+              className="admin-student-modal"
               role="dialog"
               aria-modal="true"
-              aria-label="Detalhes do aluno"
-              onClick={(event) => event.stopPropagation()}
+              aria-label="Ficha do aluno"
+              ref={modalRef}
             >
-              <button
-                type="button"
-                className="admin-drawer-close"
-                onClick={fecharAluno}
-                aria-label="Fechar detalhes"
-              >
-                <X size={18} />
-              </button>
+              <div className="admin-modal-bar">
+                <span className="admin-modal-bar-title">Ficha do aluno</span>
 
-              {carregandoDetalhe ? (
-                <div className="admin-drawer-state">
-                  <h2>A carregar o aluno...</h2>
-                  <p>Exercícios, erros e progresso.</p>
-                </div>
-              ) : erroDetalhe ? (
-                <div className="admin-drawer-state">
-                  <AlertTriangle size={26} />
-                  <h2>Não foi possível abrir o aluno</h2>
-                  <p>{erroDetalhe}</p>
+                <button
+                  type="button"
+                  className="admin-modal-close"
+                  onClick={fecharAluno}
+                  aria-label="Fechar ficha do aluno"
+                  ref={modalCloseRef}
+                >
+                  <X size={16} aria-hidden="true" />
+                  Fechar
+                </button>
+              </div>
 
-                  <button
-                    type="button"
-                    className="admin-btn primary"
-                    onClick={() => abrirAluno(alunoAbertoId)}
+              <div className="admin-modal-scroll">
+                {carregandoDetalhe ? (
+                  <div
+                    className="admin-modal-state"
+                    role="status"
+                    aria-live="polite"
                   >
-                    Tentar novamente
-                  </button>
-                </div>
-              ) : detalhe ? (
-                <DetalheAluno
-                  detalhe={detalhe}
-                  salvando={salvandoDetalhe}
-                  onToggleAtivo={alternarAtivo}
-                />
-              ) : null}
+                    <h2>A carregar o aluno…</h2>
+                    <p>A carregar exercícios, erros e progresso.</p>
+                  </div>
+                ) : erroDetalhe ? (
+                  <div
+                    className="admin-modal-state admin-modal-state-error"
+                    role="alert"
+                  >
+                    <AlertTriangle size={26} aria-hidden="true" />
+                    <h2>Não foi possível abrir o aluno</h2>
+                    <p>{erroDetalhe}</p>
+
+                    <button
+                      type="button"
+                      className="admin-btn primary"
+                      onClick={() => abrirAluno(alunoAbertoId)}
+                    >
+                      Tentar novamente
+                    </button>
+                  </div>
+                ) : detalhe ? (
+                  <DetalheAluno
+                    detalhe={detalhe}
+                    salvando={salvandoDetalhe}
+                    onToggleAtivo={alternarAtivo}
+                  />
+                ) : null}
+              </div>
             </section>
           </div>
         ) : null}
