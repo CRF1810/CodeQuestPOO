@@ -1472,24 +1472,6 @@
   .admin-kpis {
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
-
-  .admin-charts-grid {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-  }
-
-  .admin-charts-grid > .admin-panel:last-child:nth-child(odd) {
-    grid-column: 1 / -1;
-  }
-}
-
-@media (max-width: 760px) {
-  .admin-charts-grid {
-    grid-template-columns: minmax(0, 1fr);
-  }
-
-  .admin-charts-grid > .admin-panel:last-child:nth-child(odd) {
-    grid-column: auto;
-  }
 }
 
 @media (max-width: 700px) {
@@ -1632,6 +1614,35 @@
   font-size: 0.64rem;
   text-transform: capitalize;
   white-space: nowrap;
+}
+
+/* A sidebar ocupa 5rem/16rem; os gráficos respondem à largura útil. */
+@media (max-width: 1439px) {
+  .admin-charts-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .admin-charts-grid > .admin-panel:last-child:nth-child(odd) {
+    grid-column: 1 / -1;
+  }
+
+  .admin-week-chart {
+    gap: 6px;
+  }
+
+  .admin-week-day {
+    font-size: 0.6rem;
+  }
+}
+
+@media (max-width: 959px) {
+  .admin-charts-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .admin-charts-grid > .admin-panel:last-child:nth-child(odd) {
+    grid-column: auto;
+  }
 }
 
 .admin-donut-wrap {
