@@ -13,8 +13,6 @@ import {
   Search,
   ShieldCheck,
   Target,
-  Trophy,
-  UserCheck,
   Users,
   X,
   Zap,
@@ -431,16 +429,7 @@ function AtividadeSemana({ dias }) {
 }
 
 function DetalheAluno({ detalhe, salvando, onToggleAtivo }) {
-  const {
-    aluno,
-    resumo,
-    errosPorTipo = [],
-    progressoPorMapa = [],
-    desempenhos = [],
-    tempoPorNivel = [],
-    conquistas = [],
-    trofeus = [],
-  } = detalhe;
+  const { aluno, resumo, errosPorTipo = [], progressoPorMapa = [] } = detalhe;
 
   const totalErros = errosPorTipo.reduce(
     (soma, item) => soma + Number(item.quantidade || 0),
@@ -448,20 +437,29 @@ function DetalheAluno({ detalhe, salvando, onToggleAtivo }) {
   );
 
   const totalDesafios = Number(resumo.totalDesafios || 0);
+  const feitos = Number(resumo.desafiosDistintos || 0);
   const progressoJogo =
-    totalDesafios > 0
-      ? Math.min(
-          100,
-          Math.round(
-            (Number(resumo.desafiosDistintos || 0) / totalDesafios) * 100
-          )
-        )
-      : 0;
-  const conquistasConcluidas = conquistas.filter(
-    (item) => item.concluido
-  ).length;
-  const totalRegistos = Number(resumo.totalRegistos ?? desempenhos.length);
+    totalDesafios > 0 ? Math.min(100, Math.round((feitos / totalDesafios) * 100)) : 0;
+  const mediaScore = Number(resumo.mediaScore || 0);
+  const taxaAcerto = Number(resumo.taxaAcerto || 0);
   const sequencia = Number(aluno.streak_dias ?? aluno.streak ?? 0);
+  const mapaAtual = progressoPorMapa.find((m) => Number(m.mapa_id) === Number(aluno.mapa_atual));
+
+  // Resumo útil para professor: onde está, como vai, onde erra.
+  const alerta =
+    !aluno.ativo
+      ? "Conta desativada."
+      : resumo.totalRegistos === 0
+        ? "Ainda não fez exercícios."
+        : mediaScore < 50 && Number(resumo.totalRegistos || 0) >= 3
+          ? "Score médio baixo. Rever os conceitos base."
+          : taxaAcerto < 60 && Number(resumo.respostasErradas || 0) >= 5
+            ? "Muitas respostas erradas. Ver tipos de erro abaixo."
+            : formatarRelativo(aluno.ultimo_acesso) !== "Hoje" &&
+                Number(resumo.sessoes || 0) > 0 &&
+                /^Há (1[4-9]|[2-9]\d) dias$/.test(formatarRelativo(aluno.ultimo_acesso))
+              ? "Sem acesso há 14+ dias."
+              : "Avanço normal para a turma.";
 
   return (
     <div className="admin-detail">
@@ -478,6 +476,7 @@ function DetalheAluno({ detalhe, salvando, onToggleAtivo }) {
                 <ShieldCheck size={11} aria-hidden="true" /> Admin
               </span>
             ) : null}
+            {!aluno.ativo ? <span className="admin-tag">Desativada</span> : null}
           </div>
 
           <p>{aluno.email || "Sem email"}</p>
@@ -485,9 +484,12 @@ function DetalheAluno({ detalhe, salvando, onToggleAtivo }) {
           <div className="admin-detail-meta">
             <span>Turma {aluno.turma || "—"}</span>
             <span>{aluno.ano ? `${aluno.ano}º ano` : "Ano —"}</span>
-            <span>{aluno.escola || "Sem escola"}</span>
+            {aluno.escola ? <span>{aluno.escola}</span> : null}
             <span>Último acesso: {formatarRelativo(aluno.ultimo_acesso)}</span>
-            <span>Registo: {formatarData(aluno.data_registo)}</span>
+            <span>
+              {mapaAtual ? `${mapaAtual.nome} · ` : ""}
+              {aluno.nivel_nome || "Sem nível"}
+            </span>
           </div>
         </div>
 
@@ -497,69 +499,44 @@ function DetalheAluno({ detalhe, salvando, onToggleAtivo }) {
           onClick={() => onToggleAtivo(aluno)}
           disabled={salvando}
         >
-          {salvando
-            ? "A guardar…"
-            : aluno.ativo
-            ? "Desativar conta"
-            : "Reativar conta"}
+          {salvando ? "A guardar…" : aluno.ativo ? "Desativar conta" : "Reativar conta"}
         </button>
       </header>
 
-      <section
-        className="admin-detail-highlights"
-        aria-label="Indicadores do aluno"
-      >
-        <IndicadorAnel
-          titulo="Progresso do jogo"
-          valor={progressoJogo}
-          detalhe={`${resumo.desafiosDistintos} de ${
-            totalDesafios || "—"
-          } desafios`}
-          cor="#22d3ee"
-        />
-
-        <IndicadorAnel
-          titulo="Score médio"
-          valor={resumo.mediaScore}
-          detalhe={`Melhor score: ${resumo.melhorScore ?? 0}%`}
-          cor="#fbbf24"
-        />
-
-        <IndicadorAnel
-          titulo="Aproveitamento"
-          valor={resumo.taxaAcerto}
-          detalhe={`${resumo.respostasCertas ?? 0} certas · ${
-            resumo.respostasErradas ?? 0
-          } erradas`}
-          cor="#4ade80"
-        />
-
-        <div className="admin-ring-extra">
-          <span>
-            <Flame size={14} aria-hidden="true" /> Sequência
-          </span>
-          <strong>
-            {sequencia} {sequencia === 1 ? "dia" : "dias"}
-          </strong>
-        </div>
-      </section>
+      <p className="admin-detail-alert" role="status">
+        {alerta}
+      </p>
 
       <section className="admin-detail-stats" aria-label="Resumo do aluno">
         <div>
-          <span>XP</span>
-          <strong>{aluno.xp}</strong>
+          <span>Progresso</span>
+          <strong>
+            {feitos}/{totalDesafios || "—"} · {progressoJogo}%
+          </strong>
         </div>
         <div>
-          <span>Moedas</span>
-          <strong>{aluno.coins}</strong>
+          <span>Score médio</span>
+          <strong>{mediaScore}%</strong>
         </div>
         <div>
-          <span>Nível atual</span>
-          <strong>{aluno.nivel_nome || "—"}</strong>
+          <span>Aproveitamento</span>
+          <strong>{taxaAcerto}%</strong>
+        </div>
+        <div>
+          <span>Respostas</span>
+          <strong>
+            {resumo.respostasCertas ?? 0} certas · {resumo.respostasErradas ?? 0} erradas
+          </strong>
         </div>
         <div>
           <span>Tempo total</span>
           <strong>{formatarTempo(aluno.tempo_total)}</strong>
+        </div>
+        <div>
+          <span>Sequência</span>
+          <strong>
+            {sequencia} {sequencia === 1 ? "dia" : "dias"}
+          </strong>
         </div>
       </section>
 
@@ -570,8 +547,7 @@ function DetalheAluno({ detalhe, salvando, onToggleAtivo }) {
               <h3>Progresso por mapa</h3>
               {progressoPorMapa.length ? (
                 <span>
-                  {progressoPorMapa.length}{" "}
-                  {progressoPorMapa.length === 1 ? "mapa" : "mapas"}
+                  {progressoPorMapa.length} {progressoPorMapa.length === 1 ? "mapa" : "mapas"}
                 </span>
               ) : null}
             </div>
@@ -580,41 +556,28 @@ function DetalheAluno({ detalhe, salvando, onToggleAtivo }) {
               <div className="admin-maps-grid">
                 {progressoPorMapa.map((mapa) => {
                   const parte = mapa.total_desafios
-                    ? Math.round(
-                        (Number(mapa.concluidos) /
-                          Number(mapa.total_desafios)) *
-                          100
-                      )
+                    ? Math.round((Number(mapa.concluidos) / Number(mapa.total_desafios)) * 100)
                     : 0;
-                  const atual =
-                    Number(mapa.mapa_id) === Number(aluno.mapa_atual);
+                  const atual = Number(mapa.mapa_id) === Number(aluno.mapa_atual);
 
                   return (
-                    <article
-                      className={cx("admin-map-card", atual && "current")}
-                      key={mapa.mapa_id}
-                    >
+                    <article className={cx("admin-map-card", atual && "current")} key={mapa.mapa_id}>
                       <div className="admin-map-top">
                         <span>Mapa {mapa.mapa_id}</span>
                         {atual ? <em>Atual</em> : null}
                       </div>
-
                       <strong className="admin-map-name">{mapa.nome}</strong>
-
                       <div className="admin-map-track">
                         <span style={{ width: `${parte}%` }} />
                       </div>
-
                       <div className="admin-map-foot">
                         <span>
                           {mapa.concluidos}/{mapa.total_desafios} desafios
                         </span>
                         <strong>{parte}%</strong>
                       </div>
-
                       <p>
-                        Score médio {mapa.media_score || 0}% ·{" "}
-                        {formatarTempo(mapa.tempo_total)}
+                        Score médio {mapa.media_score || 0}% · {formatarTempo(mapa.tempo_total)}
                       </p>
                     </article>
                   );
@@ -627,257 +590,45 @@ function DetalheAluno({ detalhe, salvando, onToggleAtivo }) {
 
           <section className="admin-block">
             <div className="admin-block-head">
-              <h3>Tipos de erro</h3>
+              <h3>Erros mais frequentes</h3>
               {totalErros ? (
                 <span>
-                  {totalErros}{" "}
-                  {totalErros === 1 ? "erro registado" : "erros registados"}
+                  {totalErros} {totalErros === 1 ? "erro" : "erros"}
                 </span>
               ) : null}
             </div>
-
             {totalErros ? (
-              <BarList
-                items={errosPorTipo}
-                total={totalErros}
-                tone="danger"
-                emptyLabel="Sem erros registados."
-              />
+              <BarList items={errosPorTipo} total={totalErros} tone="danger" emptyLabel="Sem erros registados." />
             ) : (
               <p className="admin-muted">Sem erros registados.</p>
             )}
-          </section>
-
-          <section className="admin-block">
-            <div className="admin-block-head">
-              <h3>Conquistas e troféus</h3>
-              {conquistas.length ? (
-                <span>
-                  {conquistasConcluidas} de {conquistas.length}{" "}
-                  {conquistas.length === 1 ? "conquista" : "conquistas"}
-                </span>
-              ) : null}
-            </div>
-
-            {trofeus.length ? (
-              <div className="admin-trophies">
-                {trofeus.map((trofeu) => (
-                  <span
-                    key={trofeu.id}
-                    className={cx(
-                      "admin-trophy",
-                      trofeu.desbloqueado && "unlocked"
-                    )}
-                    title={
-                      trofeu.desbloqueado
-                        ? `Desbloqueado${
-                            trofeu.data_desbloqueio
-                              ? ` em ${formatarData(trofeu.data_desbloqueio)}`
-                              : ""
-                          }`
-                        : "Ainda bloqueado"
-                    }
-                  >
-                    <Trophy size={13} aria-hidden="true" />
-                    {trofeu.nome}
-                  </span>
-                ))}
-              </div>
-            ) : null}
-
-            {conquistas.length ? (
-              <div className="admin-achievements">
-                {conquistas.map((conquista) => (
-                  <article
-                    key={conquista.id}
-                    className={cx(
-                      "admin-achievement",
-                      conquista.concluido && "done"
-                    )}
-                    title={conquista.descricao || conquista.titulo}
-                  >
-                    <div className="admin-achievement-top">
-                      <strong>{conquista.titulo}</strong>
-                      <span>
-                        {conquista.progresso}/{conquista.total || "—"}
-                      </span>
-                    </div>
-
-                    <div className="admin-achievement-track">
-                      <span style={{ width: `${conquista.pct || 0}%` }} />
-                    </div>
-                  </article>
-                ))}
-              </div>
-            ) : (
-              <p className="admin-muted">Sem conquistas registadas.</p>
-            )}
-          </section>
-
-          <section className="admin-block">
-            <div className="admin-block-head">
-              <h3>Exercícios realizados</h3>
-              {desempenhos.length ? (
-                <span>
-                  {desempenhos.length < totalRegistos
-                    ? `Últimos ${desempenhos.length} de ${totalRegistos} ${
-                        totalRegistos === 1 ? "registo" : "registos"
-                      }`
-                    : `${desempenhos.length} ${
-                        desempenhos.length === 1 ? "registo" : "registos"
-                      }`}
-                </span>
-              ) : null}
-            </div>
-
-            {desempenhos.length ? (
-              <div className="admin-table-wrap admin-table-compact">
-                <table className="admin-table">
-                  <thead>
-                    <tr>
-                      <th scope="col">Desafio</th>
-                      <th scope="col">Mapa / Nível</th>
-                      <th scope="col">Data / hora</th>
-                      <th scope="col">Tempo</th>
-                      <th scope="col">Tent.</th>
-                      <th scope="col">Certas</th>
-                      <th scope="col">Erradas</th>
-                      <th scope="col">Score</th>
-                      <th scope="col">Erro</th>
-                    </tr>
-                  </thead>
-
-                  <tbody>
-                    {desempenhos.map((item) => (
-                      <tr key={item.id}>
-                        <td>
-                          <div className="admin-desafio-cell">
-                            <strong>
-                              {item.desafio_nome || `Desafio ${item.desafio_id}`}
-                            </strong>
-                            {item.feedback_ia ? (
-                              <span title={item.feedback_ia}>
-                                {item.feedback_ia}
-                              </span>
-                            ) : null}
-                          </div>
-                        </td>
-
-                        <td>
-                          {item.mapa_nome
-                            ? `Mapa ${item.mapa_id} · Nível ${item.nivel_numero}`
-                            : "—"}
-                        </td>
-
-                        <td>{formatarDataHora(item.data_execucao)}</td>
-                        <td>{formatarTempo(item.tempo_desafio)}</td>
-                        <td>{item.tentativas}</td>
-                        <td className="admin-pos">{item.respostas_certas}</td>
-                        <td
-                          className={item.respostas_erradas ? "admin-neg" : undefined}
-                        >
-                          {item.respostas_erradas}
-                        </td>
-                        <td>
-                          <span
-                            className={cx(
-                              "admin-score",
-                              nivelDoScore(item.score)
-                            )}
-                          >
-                            {item.score ?? 0}
-                          </span>
-                        </td>
-                        <td>
-                          {item.tipo_erro_nome ? (
-                            <span
-                              className={cx(
-                                "admin-erro-pill",
-                                item.tipo_erro_codigo
-                              )}
-                            >
-                              {item.tipo_erro_nome}
-                            </span>
-                          ) : (
-                            "—"
-                          )}
-                        </td>
-                      </tr>
-                    ))}
-                  </tbody>
-                </table>
-              </div>
-            ) : (
-              <p className="admin-muted">
-                Este aluno ainda não realizou exercícios.
-              </p>
-            )}
+            <p className="admin-note">Ajudas usadas: {resumo.ajudas ?? 0} · Tentativas: {resumo.tentativas ?? 0}</p>
           </section>
         </div>
 
         <aside className="admin-detail-aside">
           <section className="admin-block">
             <div className="admin-block-head">
-              <h3>Tempo por nível</h3>
-              {tempoPorNivel.length ? (
-                <span>
-                  {tempoPorNivel.length}{" "}
-                  {tempoPorNivel.length === 1 ? "nível" : "níveis"}
-                </span>
-              ) : null}
+              <h3>Atividade</h3>
             </div>
-
-            {tempoPorNivel.length ? (
-              <ul className="admin-list">
-                {tempoPorNivel.map((item) => (
-                  <li key={item.nivel_id}>
-                    <div>
-                      <strong>{item.nivel_nome}</strong>
-                      <span>
-                        {item.mapa_nome} · Nível {item.nivel_numero}
-                      </span>
-                    </div>
-
-                    <div className="admin-list-value">
-                      {formatarTempo(item.tempo_total)}
-                      <span>
-                        {item.tentativas}{" "}
-                        {item.tentativas === 1 ? "tentativa" : "tentativas"}
-                      </span>
-                    </div>
-                  </li>
-                ))}
-              </ul>
-            ) : (
-              <p className="admin-muted">Sem tempos por nível.</p>
-            )}
-          </section>
-
-          <section className="admin-block">
-            <div className="admin-block-head">
-              <h3>Sessões e atividade</h3>
-            </div>
-
             <ul className="admin-facts">
               <li>
                 <span>Sessões</span>
-                <strong>{resumo.sessoes}</strong>
+                <strong>{resumo.sessoes ?? 0}</strong>
               </li>
               <li>
                 <span>Concluídas</span>
-                <strong>{resumo.sessoesConcluidas}</strong>
+                <strong>{resumo.sessoesConcluidas ?? 0}</strong>
               </li>
               <li>
                 <span>Última sessão</span>
                 <strong>{formatarDataHora(resumo.ultimaSessao)}</strong>
               </li>
               <li>
-                <span>Tentativas</span>
-                <strong>{resumo.tentativas}</strong>
-              </li>
-              <li>
-                <span>Ajudas usadas</span>
-                <strong>{resumo.ajudas}</strong>
+                <span>XP / Moedas</span>
+                <strong>
+                  {aluno.xp ?? 0} XP · {aluno.coins ?? 0}
+                </strong>
               </li>
             </ul>
           </section>
