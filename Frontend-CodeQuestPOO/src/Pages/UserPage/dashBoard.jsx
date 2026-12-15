@@ -8,7 +8,8 @@ import { getUserTempo } from "../../Services/users/jogTemService";
 import { obterXPAluno, mapearProgressaoXp } from "../../Services/gameplay/xpProgressService";
 import { getMapas } from "../../Services/maps/mapasService";
 import { getMissoesHoje } from "../../Services/users/missoesService";
-import { useState, useEffect } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
+import { createPortal } from "react-dom";
 import mago from "../../Assets/DashBoard/mago.png";
 import loadingVideo from "../../Assets/Loading/loading.webm";
 import "../../css/DashBoard.css";
@@ -23,6 +24,9 @@ import {
     Swords,
     ShieldCheck,
     ClipboardList,
+    CheckCircle2,
+    ChevronRight,
+    X,
 } from "lucide-react";
 
 const DAYS = ["domingo", "segunda", "terça", "quarta", "quinta", "sexta", "sábado"];
@@ -505,60 +509,87 @@ function ErrorTypesPanel({ resumo }) {
     );
 }
 
-function DailyMissionsPanel({ mission, navigate }) {
-    const pct = mission.total > 0 ? Math.min((mission.current / mission.total) * 100, 100) : 0;
-    const done = mission.total > 0 && mission.current >= mission.total;
+function DailyMissionsPanel({
+    mission,
+    missoes = [],
+    concluidas = 0,
+    totalMissoes = 0,
+    todasConcluidas = false,
+    onOpen,
+}) {
+    const pct = mission?.total > 0 ? Math.min((mission.current / mission.total) * 100, 100) : 0;
+    const done = Boolean(mission?.concluida) || (mission?.total > 0 && mission.current >= mission.total);
+    const total = totalMissoes || missoes.length || 0;
+    const proximas = mission?.proximas ?? [];
 
     return (
         <section className="h-full min-w-0 rounded-4xl border border-gray-800 bg-[#151414] p-3 sm:p-4 flex flex-col gap-2.5 xl:col-start-2">
-            <div className="flex items-center justify-between">
+            <div className="flex items-center justify-between gap-2">
                 <h3 className="flex items-center gap-2 text-sm font-semibold text-white">
                     <Target size={15} className="text-yellow-500" />
                     Missão Diária
                 </h3>
                 <span className="rounded-lg border border-gray-800 px-2 py-0.5 text-[11px] text-gray-400">
-                    {mission.current}/{mission.total}
+                    {total > 0 ? `${concluidas}/${total}` : `${mission?.current ?? 0}/${mission?.total ?? 0}`}
                 </span>
             </div>
 
-            <div className="flex flex-col gap-2.5 rounded-2xl border border-gray-800 bg-[#1a1a1a] p-3">
-                <div className="flex items-start gap-2.5">
-                    <span className="mt-0.5 flex h-5 w-5 shrink-0 items-center justify-center rounded-full border border-yellow-500/30 bg-yellow-500/10 text-[10px] font-bold text-yellow-400">
-                        1
-                    </span>
-                    <span className="text-xs leading-relaxed text-gray-300">{mission.text}</span>
+            {todasConcluidas ? (
+                <div className="flex flex-col items-center gap-2 rounded-2xl border border-emerald-500/30 bg-emerald-500/[0.06] p-4 text-center">
+                    <CheckCircle2 size={28} className="text-emerald-400" />
+                    <p className="text-sm font-semibold text-emerald-300">Missões de hoje concluídas</p>
+                    <p className="text-[11px] leading-relaxed text-gray-400">
+                        Já concluíste as {total} missões diárias. Volta amanhã para novas missões.
+                    </p>
+                    <button
+                        type="button"
+                        onClick={onOpen}
+                        className="mt-1 w-full rounded-xl bg-emerald-500/10 py-1.5 text-xs font-semibold text-emerald-300 transition-colors hover:bg-emerald-500/20"
+                    >
+                        Ver missões concluídas
+                    </button>
                 </div>
-
-                <div className="flex flex-col gap-1.5">
-                    <div className="flex justify-between text-[10px]">
-                        <span className="text-gray-500">Progresso</span>
-                        <span className="font-semibold text-yellow-400">{mission.current} / {mission.total}</span>
+            ) : mission ? (
+                <div className="flex flex-col gap-2.5 rounded-2xl border border-gray-800 bg-[#1a1a1a] p-3">
+                    <div className="flex items-start gap-2.5">
+                        <span className="mt-0.5 flex h-5 w-5 shrink-0 items-center justify-center rounded-full border border-yellow-500/30 bg-yellow-500/10 text-[10px] font-bold text-yellow-400">
+                            {mission.id ?? 1}
+                        </span>
+                        <span className="text-xs leading-relaxed text-gray-300">{mission.text}</span>
                     </div>
-                    <div className="h-1.5 overflow-hidden rounded-full bg-gray-900">
-                        <div
-                            className="h-full rounded-full"
-                            style={{ width: `${pct}%`, background: done ? "#d4a017" : "#3b82f6" }}
-                        />
+
+                    <div className="flex flex-col gap-1.5">
+                        <div className="flex justify-between text-[10px]">
+                            <span className="text-gray-500">Progresso</span>
+                            <span className="font-semibold text-yellow-400">{mission.current} / {mission.total}</span>
+                        </div>
+                        <div className="h-1.5 overflow-hidden rounded-full bg-gray-900">
+                            <div
+                                className="h-full rounded-full"
+                                style={{ width: `${pct}%`, background: done ? "#34d399" : "#3b82f6" }}
+                            />
+                        </div>
                     </div>
-                </div>
 
-                <div className="flex items-center justify-between border-t border-gray-800 pt-2">
-                    <span className="text-[10px] text-gray-500">Recompensa</span>
-                    <span className="flex items-center gap-1 text-xs font-bold text-yellow-400">
-                        <Coins size={13} />
-                        {mission.reward}
-                    </span>
+                    <div className="flex items-center justify-between border-t border-gray-800 pt-2">
+                        <span className="text-[10px] text-gray-500">Recompensa</span>
+                        <span className="flex items-center gap-1 text-xs font-bold text-yellow-400">
+                            <Coins size={13} />
+                            {mission.reward}
+                        </span>
+                    </div>
+                    <button
+                        type="button"
+                        onClick={() => navigate("/Maps")}
+                        disabled={done}
+                        className="w-full rounded-xl bg-cyan-500/10 py-1.5 text-xs font-semibold text-cyan-300 transition-colors hover:bg-cyan-500/20 disabled:cursor-not-allowed disabled:opacity-50"
+                    >
+                        {done ? "Já concluída" : "Começar missão"}
+                    </button>
                 </div>
-                <button
-                    type="button"
-                    onClick={() => navigate("/Maps")}
-                    className="w-full rounded-xl bg-cyan-500/10 py-1.5 text-xs font-semibold text-cyan-300 transition-colors hover:bg-cyan-500/20"
-                >
-                    Começar missão
-                </button>
-            </div>
+            ) : null}
 
-            {mission.streak.active && (
+            {!todasConcluidas && mission?.streak?.active && (
                 <div className="flex items-start gap-2.5 rounded-2xl border border-yellow-500/20 bg-yellow-500/[0.06] p-2.5">
                     <Flame size={17} className="mt-0.5 shrink-0 text-orange-400" />
                     <div className="flex flex-col gap-1">
@@ -571,24 +602,223 @@ function DailyMissionsPanel({ mission, navigate }) {
                 </div>
             )}
 
-            <div className="flex flex-1 flex-col gap-2 rounded-2xl border border-gray-800 bg-[#1a1a1a] p-3">
-                <p className="flex items-center gap-1.5 text-[11px] text-gray-500">
-                    <ClipboardList size={13} />
-                    Próximas missões
-                </p>
-                {mission.proximas.slice(0, 3).map((item, index) => {
-                    const Icone = ICONES_PROXIMAS[index % ICONES_PROXIMAS.length];
+            {!todasConcluidas && (
+                <div className="flex flex-1 flex-col gap-2 rounded-2xl border border-gray-800 bg-[#1a1a1a] p-3">
+                    <p className="flex items-center gap-1.5 text-[11px] text-gray-500">
+                        <ClipboardList size={13} />
+                        Próximas missões
+                    </p>
+                    {proximas.slice(0, 3).map((item, index) => {
+                        const Icone = ICONES_PROXIMAS[index % ICONES_PROXIMAS.length];
 
-                    return (
-                        <div key={index} className="flex items-center gap-2 opacity-60">
-                            <span className="text-gray-500"><Icone size={14} /></span>
-                            <span className="flex-1 text-[11px] text-gray-500">{item.text}</span>
-                            <span className="text-[10px] font-bold text-gray-600">{item.xp}</span>
-                        </div>
-                    );
-                })}
-            </div>
+                        return (
+                            <div key={index} className="flex items-center gap-2 opacity-60">
+                                <span className="text-gray-500"><Icone size={14} /></span>
+                                <span className="flex-1 text-[11px] text-gray-500">{item.text}</span>
+                                <span className="text-[10px] font-bold text-gray-600">{item.xp}</span>
+                            </div>
+                        );
+                    })}
+                </div>
+            )}
+
+            {!todasConcluidas && (
+                <button
+                    type="button"
+                    onClick={onOpen}
+                    className="flex w-full items-center justify-center gap-1 rounded-xl border border-gray-800 py-1.5 text-[11px] font-semibold text-gray-300 transition-colors hover:bg-white/5 hover:text-white"
+                >
+                    Ver todas as missões ({total})
+                    <ChevronRight size={13} />
+                </button>
+            )}
         </section>
+    );
+}
+
+function MissoesModal({
+    aberto,
+    missoes = [],
+    concluidas = 0,
+    totalMissoes = 0,
+    todasConcluidas = false,
+    selecionada,
+    onSelecionar,
+    onFechar,
+    onIrParaMapas,
+}) {
+    const fecharRef = useRef(null);
+
+    useEffect(() => {
+        if (!aberto) return undefined;
+
+        const overflowAnterior = document.body.style.overflow;
+        document.body.style.overflow = "hidden";
+        const timer = window.setTimeout(() => fecharRef.current?.focus(), 0);
+
+        function aoTeclar(evento) {
+            if (evento.key === "Escape") {
+                evento.preventDefault();
+                onFechar();
+            }
+        }
+
+        window.addEventListener("keydown", aoTeclar);
+
+        return () => {
+            window.clearTimeout(timer);
+            window.removeEventListener("keydown", aoTeclar);
+            document.body.style.overflow = overflowAnterior;
+        };
+    }, [aberto, onFechar]);
+
+    if (!aberto) return null;
+
+    return createPortal(
+        <div
+            className="fixed inset-0 z-[100] flex items-center justify-center bg-black/80 p-3 backdrop-blur-sm"
+            onMouseDown={(evento) => {
+                if (evento.target === evento.currentTarget) onFechar();
+            }}
+        >
+            <section
+                role="dialog"
+                aria-modal="true"
+                aria-label="Missões diárias"
+                className="flex max-h-[90dvh] w-full max-w-lg flex-col overflow-hidden rounded-3xl border border-gray-800 bg-[#151414] text-white shadow-2xl"
+            >
+                <header className="flex items-center justify-between gap-3 border-b border-gray-800 px-4 py-3.5">
+                    <div>
+                        <h2 className="flex items-center gap-2 text-base font-semibold">
+                            <Target size={17} className="text-yellow-500" />
+                            Missões diárias
+                        </h2>
+                        <p className="mt-0.5 text-[11px] text-gray-500">
+                            {concluidas} de {totalMissoes} concluídas hoje
+                        </p>
+                    </div>
+                    <button
+                        ref={fecharRef}
+                        type="button"
+                        onClick={onFechar}
+                        aria-label="Fechar missões diárias"
+                        className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl border border-gray-700 text-gray-300 transition-colors hover:bg-white/5 hover:text-white"
+                    >
+                        <X size={17} />
+                    </button>
+                </header>
+
+                <div className="min-h-0 flex-1 overflow-y-auto p-4">
+                    {selecionada ? (
+                        <div className="flex flex-col items-center gap-3 rounded-2xl border border-gray-800 bg-[#1a1a1a] p-5 text-center">
+                            {selecionada.concluida ? (
+                                <CheckCircle2 size={38} className="text-emerald-400" />
+                            ) : (
+                                <Target size={34} className="text-yellow-500" />
+                            )}
+                            <h3 className="text-base font-semibold text-white">
+                                {selecionada.concluida ? "Missão já concluída" : "Missão em progresso"}
+                            </h3>
+                            <p className="text-xs leading-relaxed text-gray-300">{selecionada.text}</p>
+                            <div className="w-full">
+                                <div className="mb-1.5 flex justify-between text-[10px]">
+                                    <span className="text-gray-500">Progresso</span>
+                                    <span className="font-semibold text-yellow-400">{selecionada.current} / {selecionada.total}</span>
+                                </div>
+                                <div className="h-1.5 overflow-hidden rounded-full bg-gray-900">
+                                    <div
+                                        className="h-full rounded-full"
+                                        style={{
+                                            width: `${Math.min(100, (selecionada.current / Math.max(1, selecionada.total)) * 100)}%`,
+                                            background: selecionada.concluida ? "#34d399" : "#3b82f6",
+                                        }}
+                                    />
+                                </div>
+                            </div>
+                            <p className="text-[11px] text-gray-500">
+                                Recompensa <span className="font-bold text-yellow-400">{selecionada.reward}</span>
+                            </p>
+                            {selecionada.concluida ? (
+                                <p className="rounded-xl border border-emerald-500/25 bg-emerald-500/[0.06] px-3 py-2 text-[11px] leading-relaxed text-emerald-200">
+                                    Esta missão já foi concluída hoje. Volta amanhã para uma nova missão.
+                                </p>
+                            ) : (
+                                <button
+                                    type="button"
+                                    onClick={onIrParaMapas}
+                                    className="w-full rounded-xl bg-cyan-500/10 py-2 text-xs font-semibold text-cyan-300 transition-colors hover:bg-cyan-500/20"
+                                >
+                                    Começar missão
+                                </button>
+                            )}
+                            <button
+                                type="button"
+                                onClick={() => onSelecionar(null)}
+                                className="w-full rounded-xl border border-gray-800 py-2 text-xs font-semibold text-gray-300 transition-colors hover:bg-white/5"
+                            >
+                                Voltar às missões
+                            </button>
+                        </div>
+                    ) : (
+                        <>
+                            {todasConcluidas && (
+                                <div className="mb-3 flex flex-col items-center gap-2 rounded-2xl border border-emerald-500/30 bg-emerald-500/[0.06] p-4 text-center">
+                                    <CheckCircle2 size={30} className="text-emerald-400" />
+                                    <p className="text-sm font-semibold text-emerald-300">
+                                        Todas as missões de hoje já foram concluídas
+                                    </p>
+                                    <p className="text-[11px] text-gray-400">Volta amanhã para novas missões diárias.</p>
+                                </div>
+                            )}
+
+                            <ul className="flex flex-col gap-2">
+                                {missoes.map((item) => {
+                                    const pct = item.total > 0 ? Math.min(100, (item.current / item.total) * 100) : 0;
+
+                                    return (
+                                        <li key={item.id}>
+                                            <button
+                                                type="button"
+                                                onClick={() => onSelecionar(item)}
+                                                className="flex w-full items-center gap-3 rounded-xl border border-gray-800 bg-[#1a1a1a] px-3 py-2.5 text-left transition-colors hover:border-gray-700 hover:bg-white/[0.03]"
+                                            >
+                                                {item.concluida ? (
+                                                    <CheckCircle2 size={18} className="shrink-0 text-emerald-400" />
+                                                ) : (
+                                                    <span className="flex h-5 w-5 shrink-0 items-center justify-center rounded-full border border-yellow-500/30 bg-yellow-500/10 text-[10px] font-bold text-yellow-400">
+                                                        {item.id}
+                                                    </span>
+                                                )}
+                                                <span className="min-w-0 flex-1">
+                                                    <span className="block truncate text-xs font-medium text-gray-200">{item.text}</span>
+                                                    <span className="mt-1.5 flex items-center gap-2">
+                                                        <span className="h-1.5 flex-1 overflow-hidden rounded-full bg-gray-900">
+                                                            <span
+                                                                className="block h-full rounded-full"
+                                                                style={{
+                                                                    width: `${pct}%`,
+                                                                    background: item.concluida ? "#34d399" : "#3b82f6",
+                                                                }}
+                                                            />
+                                                        </span>
+                                                        <span className="text-[10px] text-gray-500">{item.current}/{item.total}</span>
+                                                    </span>
+                                                </span>
+                                                <span className={`shrink-0 text-[10px] font-semibold ${item.concluida ? "text-emerald-400" : "text-yellow-400"}`}>
+                                                    {item.concluida ? "Já concluída" : item.reward}
+                                                </span>
+                                                <ChevronRight size={14} className="shrink-0 text-gray-600" />
+                                            </button>
+                                        </li>
+                                    );
+                                })}
+                            </ul>
+                        </>
+                    )}
+                </div>
+            </section>
+        </div>,
+        document.body
     );
 }
 
@@ -670,10 +900,28 @@ export function DashBoard() {
     const [progressaoXp, setProgressaoXp] = useState(null);
     const [resumoErros, setResumoErros] = useState(null);
     const [desempenho, setDesempenho] = useState(null);
-    const [missaoDiaria, setMissaoDiaria] = useState(null);
+    const [missoesHoje, setMissoesHoje] = useState(null);
+    const [missoesAbertas, setMissoesAbertas] = useState(false);
+    const [missaoSelecionada, setMissaoSelecionada] = useState(null);
 
     const navigate = useNavigate();
     const token = localStorage.getItem("cq_token");
+
+    const abrirMissoes = useCallback(() => {
+        setMissaoSelecionada(null);
+        setMissoesAbertas(true);
+    }, []);
+
+    const fecharMissoes = useCallback(() => {
+        setMissoesAbertas(false);
+        setMissaoSelecionada(null);
+    }, []);
+
+    const irParaMapas = useCallback(() => {
+        setMissoesAbertas(false);
+        setMissaoSelecionada(null);
+        navigate("/Maps");
+    }, [navigate]);
 
     useEffect(() => {
         try {
@@ -730,11 +978,7 @@ export function DashBoard() {
                 setProgresso(player);
 
                 if (missoesData?.missao) {
-                    setMissaoDiaria({
-                        ...missoesData.missao,
-                        streak: missoesData.streak,
-                        proximas: missoesData.proximas ?? [],
-                    });
+                    setMissoesHoje(missoesData);
                 }
             })
             .catch(err => {
@@ -803,6 +1047,23 @@ export function DashBoard() {
         }
         fetchDesempenho();
     }, []);
+
+    useEffect(() => {
+        if (!missoesHoje?.todasConcluidas) return;
+
+        const hoje = new Date().toISOString().slice(0, 10);
+        const chave = `cq_missoes_diarias_concluidas_${hoje}`;
+
+        try {
+            if (localStorage.getItem(chave)) return;
+            localStorage.setItem(chave, "1");
+        } catch (err) {
+            console.error("Erro ao guardar estado das missões diárias", err);
+        }
+
+        setMissaoSelecionada(null);
+        setMissoesAbertas(true);
+    }, [missoesHoje]);
 
     if (loading) {
         return (
@@ -876,7 +1137,20 @@ export function DashBoard() {
                             navigate={navigate}
                         />
                     )}
-                    {missaoDiaria && <DailyMissionsPanel mission={missaoDiaria} navigate={navigate} />}
+                    {missoesHoje?.missao && (
+                        <DailyMissionsPanel
+                            mission={{
+                                ...missoesHoje.missao,
+                                streak: missoesHoje.streak,
+                                proximas: missoesHoje.proximas ?? [],
+                            }}
+                            missoes={missoesHoje.missoes ?? []}
+                            concluidas={missoesHoje.concluidas ?? 0}
+                            totalMissoes={missoesHoje.totalMissoes ?? (missoesHoje.missoes?.length ?? 0)}
+                            todasConcluidas={Boolean(missoesHoje.todasConcluidas)}
+                            onOpen={abrirMissoes}
+                        />
+                    )}
                 </div>
 
                 <div className="mt-3 grid min-w-0 grid-cols-1 gap-3 md:mt-4 md:gap-4 xl:mx-auto xl:mb-auto xl:w-full xl:max-w-[1800px] xl:max-h-[440px] xl:grow-[2] xl:grid-cols-2">
@@ -884,6 +1158,18 @@ export function DashBoard() {
                     <ErrorTypesPanel resumo={resumoErros} />
                 </div>
             </main>
+
+            <MissoesModal
+                aberto={missoesAbertas}
+                missoes={missoesHoje?.missoes ?? []}
+                concluidas={missoesHoje?.concluidas ?? 0}
+                totalMissoes={missoesHoje?.totalMissoes ?? 0}
+                todasConcluidas={Boolean(missoesHoje?.todasConcluidas)}
+                selecionada={missaoSelecionada}
+                onSelecionar={setMissaoSelecionada}
+                onFechar={fecharMissoes}
+                onIrParaMapas={irParaMapas}
+            />
         </div>
     );
 }

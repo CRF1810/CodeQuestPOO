@@ -16,4 +16,7 @@ export default class MissaoDiaria extends Model {
 
     @Column({ allowNull: true, type: DataType.INTEGER })
     declare recompensa_xp: number | null;
+
+    @Column({ allowNull: false, type: DataType.STRING(40) })
+    declare metrica: string;
 }

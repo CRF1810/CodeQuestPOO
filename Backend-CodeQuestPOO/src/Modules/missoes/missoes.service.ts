@@ -5,44 +5,106 @@ import ProgressoAluno from '../../Models/ProgressoAluno/progressoAluno.js';
 import { handleError } from '../../Utils/error.js';
 
 type MetricasHoje = {
+    desafios_hoje: number;
     desafios_sem_dicas: number;
-    desafios_codigo: number;
     minutos_hoje: number;
     desafios_perfeitos: number;
-    streak: number;
+    desafios_score_80: number;
+    desafios_score_50: number;
+    desafios_sem_erros: number;
+    desafios_primeira: number;
+    desafios_rapidos: number;
+    tentativas_hoje: number;
+    respostas_certas_hoje: number;
+    niveis_distintos_hoje: number;
+    mapas_distintos_hoje: number;
+    sessoes_hoje: number;
+    streak_dias: number;
 };
+
+type MetricaMissao = keyof MetricasHoje;
 
 const META_STREAK = 10;
 
-// A tabela missoes_diarias só guarda descrição, objetivo e recompensa.
-// A métrica de cada missão é ligada aqui pelo id semeado na migração.
-const REGRAS_MISSOES: Record<number, keyof Omit<MetricasHoje, 'streak'>> = {
-    1: 'desafios_sem_dicas',
-    2: 'desafios_codigo',
-    3: 'minutos_hoje',
-    4: 'desafios_perfeitos',
-};
+const METRICAS_VALIDAS = new Set<MetricaMissao>([
+    'desafios_hoje',
+    'desafios_sem_dicas',
+    'minutos_hoje',
+    'desafios_perfeitos',
+    'desafios_score_80',
+    'desafios_score_50',
+    'desafios_sem_erros',
+    'desafios_primeira',
+    'desafios_rapidos',
+    'tentativas_hoje',
+    'respostas_certas_hoje',
+    'niveis_distintos_hoje',
+    'mapas_distintos_hoje',
+    'sessoes_hoje',
+    'streak_dias',
+]);
 
 const SQL_METRICAS_HOJE = `
     SELECT
-        (SELECT COUNT(*) FROM public.desempenho_desafio
-          WHERE aluno_id = :alunoId
-            AND data_execucao::date = CURRENT_DATE
-            AND ajudas_usadas = 0)::int AS desafios_sem_dicas,
-        (SELECT COUNT(DISTINCT desafio_id) FROM public.research_events
-          WHERE aluno_id = :alunoId
-            AND event_type = 'challenge_complete'
-            AND occurred_at::date = CURRENT_DATE)::int AS desafios_codigo,
-        (SELECT COALESCE(ROUND(SUM(tempo_desafio) / 60.0), 0)
-           FROM public.desempenho_desafio
-          WHERE aluno_id = :alunoId
-            AND data_execucao::date = CURRENT_DATE)::int AS minutos_hoje,
-        (SELECT COUNT(*) FROM public.desempenho_desafio
-          WHERE aluno_id = :alunoId
-            AND data_execucao::date = CURRENT_DATE
-            AND score = 100)::int AS desafios_perfeitos,
-        COALESCE((SELECT streak FROM public.progresso_aluno
-                   WHERE aluno_id = :alunoId), 0)::int AS streak
+        COUNT(*)::int AS desafios_hoje,
+        COUNT(*) FILTER (
+            WHERE COALESCE(ajudas_usadas, 0) = 0
+        )::int AS desafios_sem_dicas,
+        COUNT(*) FILTER (
+            WHERE score = 100
+        )::int AS desafios_perfeitos,
+        COUNT(*) FILTER (
+            WHERE score >= 80
+        )::int AS desafios_score_80,
+        COUNT(*) FILTER (
+            WHERE score >= 50
+        )::int AS desafios_score_50,
+        COUNT(*) FILTER (
+            WHERE COALESCE(respostas_erradas, 0) = 0
+        )::int AS desafios_sem_erros,
+        COUNT(*) FILTER (
+            WHERE tentativas = 1
+        )::int AS desafios_primeira,
+        COUNT(*) FILTER (
+            WHERE tempo_desafio IS NOT NULL
+              AND tempo_desafio > 0
+              AND tempo_desafio <= 180
+        )::int AS desafios_rapidos,
+        COALESCE(SUM(tentativas), 0)::int AS tentativas_hoje,
+        COALESCE(SUM(respostas_certas), 0)::int AS respostas_certas_hoje,
+        COALESCE(
+            ROUND(SUM(COALESCE(tempo_desafio, 0)) / 60.0),
+            0
+        )::int AS minutos_hoje,
+        (
+            SELECT COUNT(DISTINCT d.nivel_id)::int
+              FROM public.desempenho_desafio dd
+              JOIN public.desafios d ON d.id = dd.desafio_id
+             WHERE dd.aluno_id = :alunoId
+               AND dd.data_execucao::date = CURRENT_DATE
+        ) AS niveis_distintos_hoje,
+        (
+            SELECT COUNT(DISTINCT n.mapa_id)::int
+              FROM public.desempenho_desafio dd
+              JOIN public.desafios d ON d.id = dd.desafio_id
+              JOIN public.niveis n ON n.id = d.nivel_id
+             WHERE dd.aluno_id = :alunoId
+               AND dd.data_execucao::date = CURRENT_DATE
+        ) AS mapas_distintos_hoje,
+        (
+            SELECT COUNT(*)::int
+              FROM public.jogador_sessoes s
+             WHERE s.aluno_id = :alunoId
+               AND s.inicio::date = CURRENT_DATE
+        ) AS sessoes_hoje,
+        COALESCE((
+            SELECT streak_dias
+              FROM public.progresso_aluno
+             WHERE aluno_id = :alunoId
+        ), 0)::int AS streak_dias
+      FROM public.desempenho_desafio
+     WHERE aluno_id = :alunoId
+       AND data_execucao::date = CURRENT_DATE
 `;
 
 export class MissoesService {
@@ -81,12 +143,12 @@ export class MissoesService {
                 existentes.map((linha) => [Number(linha.missao_id), linha.concluida === true])
             );
 
-            const streak = Math.max(0, Number(metricas.streak ?? 0));
+            const streak = Math.max(0, Number(metricas.streak_dias ?? 0));
             let xpGanho = 0;
 
             for (const missao of missoes) {
-                const metrica = REGRAS_MISSOES[missao.id];
-                if (!metrica) continue;
+                const metrica = missao.metrica as MetricaMissao;
+                if (!METRICAS_VALIDAS.has(metrica)) continue;
 
                 const objetivo = Math.max(1, Number(missao.objetivo ?? 1));
                 const valor = Math.max(0, Number(metricas[metrica] ?? 0));
@@ -150,7 +212,7 @@ export class MissoesService {
                     `SELECT m.id, m.descricao, m.objetivo, m.recompensa_xp,
                             COALESCE(a.progresso, 0)::int AS progresso,
                             COALESCE(a.concluida, false) AS concluida,
-                            COALESCE((SELECT streak FROM public.progresso_aluno
+                            COALESCE((SELECT streak_dias FROM public.progresso_aluno
                                        WHERE aluno_id = :alunoId), 0)::int AS streak
                        FROM public.missoes_diarias m
                        LEFT JOIN public.aluno_missao_diaria a
@@ -181,23 +243,31 @@ export class MissoesService {
                     };
                 });
 
-                const atual = missoes.find((missao) => !missao.concluida) ?? missoes[0] ?? null;
+                const atual = missoes.find((missao) => !missao.concluida) ?? null;
+                const concluidas = missoes.filter((missao) => missao.concluida).length;
+                const todasConcluidas = missoes.length > 0 && !atual;
+                const missaoAtual =
+                    atual ?? (todasConcluidas ? { ...missoes[0], concluida: true } : null);
                 const streak = Math.max(0, Number(linhas[0]?.streak ?? 0));
 
                 return {
                     xpGanho,
-                    missao: atual
+                    missao: missaoAtual
                         ? {
-                            id: atual.id,
-                            text: atual.text,
-                            current: atual.current,
-                            total: atual.total,
-                            reward: atual.reward,
-                            concluida: atual.concluida,
+                            id: missaoAtual.id,
+                            text: missaoAtual.text,
+                            current: missaoAtual.current,
+                            total: missaoAtual.total,
+                            reward: missaoAtual.reward,
+                            concluida: missaoAtual.concluida,
                         }
                         : null,
+                    todasConcluidas,
+                    concluidas,
+                    totalMissoes: missoes.length,
+                    missoes,
                     proximas: missoes
-                        .filter((missao) => missao.id !== atual?.id)
+                        .filter((missao) => !missao.concluida && missao.id !== atual?.id)
                         .slice(0, 3)
                         .map((missao) => ({ text: missao.text, xp: `+${missao.xp}` })),
                     streak: {
