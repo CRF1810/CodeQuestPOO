@@ -1588,3 +1588,438 @@
     flex-wrap: wrap;
   }
 }
+
+/* ---------- Gráficos e destaque de alunos ---------- */
+
+.admin-kpi.success .admin-kpi-icon {
+  background: rgba(74, 222, 128, 0.12);
+  color: #86efac;
+}
+
+.admin-kpi-track {
+  display: block;
+  height: 4px;
+  margin-top: 8px;
+  overflow: hidden;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.08);
+}
+
+.admin-kpi-track > span {
+  display: block;
+  height: 100%;
+  border-radius: 999px;
+  background: linear-gradient(90deg, #0891b2, #67e8f9);
+}
+
+.admin-kpi.success .admin-kpi-track > span {
+  background: linear-gradient(90deg, #15803d, #4ade80);
+}
+
+.admin-kpi.warning .admin-kpi-track > span {
+  background: linear-gradient(90deg, #b45309, #fbbf24);
+}
+
+.admin-week-chart {
+  display: grid;
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+  gap: 8px;
+  align-items: end;
+  height: 176px;
+  padding-top: 4px;
+}
+
+.admin-week-col {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+  height: 100%;
+  min-width: 0;
+}
+
+.admin-week-value {
+  color: #e5e5e5;
+  font-size: 0.68rem;
+  font-weight: 700;
+}
+
+.admin-week-track {
+  display: flex;
+  flex: 1;
+  align-items: flex-end;
+  width: 100%;
+  max-width: 36px;
+  overflow: hidden;
+  border-radius: 8px;
+  background: rgba(255, 255, 255, 0.04);
+}
+
+.admin-week-track > span {
+  display: block;
+  width: 100%;
+  min-height: 2px;
+  border-radius: 8px 8px 0 0;
+  background: rgba(255, 255, 255, 0.1);
+  transition: height 0.3s ease;
+}
+
+.admin-week-track > span.has {
+  background: linear-gradient(180deg, #67e8f9, #0891b2);
+}
+
+.admin-week-day {
+  color: #8f8f8f;
+  font-size: 0.64rem;
+  text-transform: capitalize;
+  white-space: nowrap;
+}
+
+.admin-donut-wrap {
+  display: flex;
+  align-items: center;
+  gap: 22px;
+  flex-wrap: wrap;
+}
+
+.admin-donut {
+  position: relative;
+  flex: 0 0 auto;
+  width: 150px;
+  height: 150px;
+}
+
+.admin-donut svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+.admin-donut-center {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 2px;
+}
+
+.admin-donut-center strong {
+  color: #fff;
+  font-size: 1.5rem;
+  font-weight: 800;
+  line-height: 1;
+}
+
+.admin-donut-center span {
+  color: #8f8f8f;
+  font-size: 0.62rem;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+.admin-donut-legend {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: 8px;
+  min-width: 150px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.admin-donut-legend li {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  color: #d4d4d4;
+  font-size: 0.76rem;
+}
+
+.admin-dot {
+  flex: 0 0 auto;
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+}
+
+.admin-legend-name {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.admin-donut-legend strong {
+  color: #fff;
+  font-size: 0.76rem;
+}
+
+.admin-donut-legend small {
+  min-width: 32px;
+  color: #8f8f8f;
+  font-size: 0.66rem;
+  text-align: right;
+}
+
+.admin-detail-highlights {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(190px, 1fr));
+  gap: 10px;
+  margin: 16px 0;
+}
+
+.admin-ring-card,
+.admin-ring-extra {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 12px;
+  border: 1px solid rgba(255, 255, 255, 0.07);
+  border-radius: 12px;
+  background: rgba(255, 255, 255, 0.02);
+}
+
+.admin-ring {
+  position: relative;
+  flex: 0 0 auto;
+}
+
+.admin-ring svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+.admin-ring strong {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  color: #fff;
+  font-size: 0.82rem;
+  font-weight: 800;
+}
+
+.admin-ring-card > div:last-child {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  min-width: 0;
+}
+
+.admin-ring-card span {
+  color: #8f8f8f;
+  font-size: 0.6rem;
+  font-weight: 700;
+  letter-spacing: 0.07em;
+  text-transform: uppercase;
+}
+
+.admin-ring-card strong {
+  color: #e5e5e5;
+  font-size: 0.76rem;
+  font-weight: 600;
+  overflow-wrap: anywhere;
+}
+
+.admin-ring-extra {
+  flex-direction: column;
+  align-items: flex-start;
+  justify-content: center;
+  gap: 2px;
+}
+
+.admin-ring-extra span {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  color: #8f8f8f;
+  font-size: 0.6rem;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+
+.admin-ring-extra strong {
+  margin-bottom: 6px;
+  color: #f5f5f5;
+  font-size: 0.82rem;
+}
+
+.admin-ring-extra strong:last-child {
+  margin-bottom: 0;
+}
+
+.admin-trophies {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-bottom: 10px;
+}
+
+.admin-trophy {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 5px 9px;
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.03);
+  color: #737373;
+  font-size: 0.68rem;
+  font-weight: 600;
+}
+
+.admin-trophy.unlocked {
+  border-color: rgba(245, 158, 11, 0.4);
+  background: rgba(245, 158, 11, 0.12);
+  color: #fcd34d;
+}
+
+.admin-achievements {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(190px, 1fr));
+  gap: 8px;
+}
+
+.admin-achievement {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding: 9px 10px;
+  border: 1px solid rgba(255, 255, 255, 0.06);
+  border-radius: 10px;
+  background: rgba(255, 255, 255, 0.02);
+}
+
+.admin-achievement.done {
+  border-color: rgba(34, 197, 94, 0.28);
+  background: rgba(34, 197, 94, 0.05);
+}
+
+.admin-achievement-top {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.admin-achievement-top strong {
+  overflow: hidden;
+  color: #e5e5e5;
+  font-size: 0.72rem;
+  font-weight: 600;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.admin-achievement-top span {
+  flex: 0 0 auto;
+  color: #8f8f8f;
+  font-size: 0.62rem;
+}
+
+.admin-achievement-track {
+  height: 5px;
+  overflow: hidden;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.07);
+}
+
+.admin-achievement-track > span {
+  display: block;
+  height: 100%;
+  border-radius: 999px;
+  background: linear-gradient(90deg, #0e7490, #67e8f9);
+}
+
+.admin-achievement.done .admin-achievement-track > span {
+  background: linear-gradient(90deg, #15803d, #4ade80);
+}
+
+.admin-card-id .admin-card-school {
+  color: #737373;
+  font-size: 0.64rem;
+}
+
+.admin-card-level .admin-card-progress-row {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin-top: 4px;
+  overflow: visible;
+}
+
+.admin-card-level .admin-card-progress-track {
+  display: block;
+  flex: 1;
+  height: 5px;
+  overflow: hidden;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.08);
+}
+
+.admin-card-level .admin-card-progress-track > span {
+  display: block;
+  height: 100%;
+  border-radius: 999px;
+  background: linear-gradient(90deg, #b45309, #fbbf24);
+}
+
+.admin-card-progress-row em {
+  flex: 0 0 auto;
+  color: #fbbf24;
+  font-size: 0.62rem;
+  font-style: normal;
+  font-weight: 700;
+  white-space: nowrap;
+}
+
+.admin-card-activity {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  color: #8f8f8f;
+  font-size: 0.64rem;
+}
+
+.admin-card-activity > span {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.admin-card-activity svg {
+  flex: 0 0 auto;
+  color: #fbbf24;
+}
+
+@media (max-width: 700px) {
+  .admin-week-chart {
+    height: 150px;
+    gap: 5px;
+  }
+
+  .admin-donut-wrap {
+    flex-direction: column;
+    align-items: stretch;
+  }
+
+  .admin-donut {
+    margin: 0 auto;
+  }
+
+  .admin-detail-highlights {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}

@@ -6,12 +6,14 @@ import {
   ChevronLeft,
   ChevronRight,
   Clock3,
+  Flame,
   Gauge,
   MapPin,
   RefreshCw,
   Search,
   ShieldCheck,
   Target,
+  Trophy,
   UserCheck,
   Users,
   X,
@@ -96,6 +98,34 @@ function formatarData(valor) {
   });
 }
 
+function formatarDiaSemana(valor) {
+  if (!valor) return "";
+
+  const data = new Date(valor.length <= 10 ? `${valor}T00:00:00` : valor);
+
+  if (Number.isNaN(data.getTime())) return "";
+
+  return data
+    .toLocaleDateString("pt-PT", { weekday: "short" })
+    .replace(".", "");
+}
+
+function formatarRelativo(valor) {
+  if (!valor) return "Sem acesso";
+
+  const data = new Date(valor);
+
+  if (Number.isNaN(data.getTime())) return "—";
+
+  const dias = Math.floor((Date.now() - data.getTime()) / 86400000);
+
+  if (dias <= 0) return "Hoje";
+  if (dias === 1) return "Ontem";
+  if (dias < 30) return `Há ${dias} dias`;
+
+  return formatarData(valor);
+}
+
 function formatarDataHora(valor) {
   if (!valor) return "—";
 
@@ -146,7 +176,7 @@ function AdminShell({ user, children }) {
   );
 }
 
-function StatCard({ icon: Icon, label, value, hint, tone = "cyan" }) {
+function StatCard({ icon: Icon, label, value, hint, tone = "cyan", progress }) {
   return (
     <article className={cx("admin-kpi", tone)}>
       <span className="admin-kpi-icon">
@@ -157,6 +187,15 @@ function StatCard({ icon: Icon, label, value, hint, tone = "cyan" }) {
         <span className="admin-kpi-label">{label}</span>
         <strong className="admin-kpi-value">{value}</strong>
         {hint ? <span className="admin-kpi-hint">{hint}</span> : null}
+        {typeof progress === "number" ? (
+          <span className="admin-kpi-track" aria-hidden="true">
+            <span
+              style={{
+                width: `${Math.min(100, Math.max(0, progress))}%`,
+              }}
+            />
+          </span>
+        ) : null}
       </div>
     </article>
   );
@@ -204,14 +243,223 @@ function BarList({ items, total, tone = "cyan", emptyLabel }) {
   );
 }
 
+const CORES_GRAFICO = [
+  "#22d3ee",
+  "#fbbf24",
+  "#4ade80",
+  "#a78bfa",
+  "#fb7185",
+  "#60a5fa",
+  "#fb923c",
+];
+
+function ProgressRing({ valor, cor = "#22d3ee", tamanho = 86 }) {
+  const pct = Math.min(100, Math.max(0, Math.round(Number(valor) || 0)));
+  const raio = 40;
+  const circunferencia = 2 * Math.PI * raio;
+
+  return (
+    <div
+      className="admin-ring"
+      style={{ width: tamanho, height: tamanho }}
+      aria-hidden="true"
+    >
+      <svg viewBox="0 0 100 100">
+        <circle
+          cx="50"
+          cy="50"
+          r={raio}
+          fill="none"
+          stroke="rgba(255,255,255,0.08)"
+          strokeWidth="9"
+        />
+        <circle
+          cx="50"
+          cy="50"
+          r={raio}
+          fill="none"
+          stroke={cor}
+          strokeWidth="9"
+          strokeLinecap="round"
+          strokeDasharray={circunferencia}
+          strokeDashoffset={circunferencia - (pct / 100) * circunferencia}
+          transform="rotate(-90 50 50)"
+        />
+      </svg>
+
+      <strong>{pct}%</strong>
+    </div>
+  );
+}
+
+function IndicadorAnel({ titulo, valor, detalhe, cor }) {
+  return (
+    <article className="admin-ring-card">
+      <ProgressRing valor={valor} cor={cor} />
+
+      <div>
+        <span>{titulo}</span>
+        <strong>{detalhe}</strong>
+      </div>
+    </article>
+  );
+}
+
+function DonutChart({ items }) {
+  const lista = (Array.isArray(items) ? items : []).filter(
+    (item) => Number(item.total || 0) > 0
+  );
+  const soma = lista.reduce((total, item) => total + Number(item.total || 0), 0);
+
+  if (!lista.length || soma <= 0) {
+    return <p className="admin-muted">Sem progresso registado.</p>;
+  }
+
+  const raio = 54;
+  const circunferencia = 2 * Math.PI * raio;
+  let acumulado = 0;
+
+  return (
+    <div className="admin-donut-wrap">
+      <div className="admin-donut">
+        <svg viewBox="0 0 140 140" aria-hidden="true">
+          <circle
+            cx="70"
+            cy="70"
+            r={raio}
+            fill="none"
+            stroke="rgba(255,255,255,0.06)"
+            strokeWidth="18"
+          />
+
+          {lista.map((item, indice) => {
+            const valor = Number(item.total || 0);
+            const arco = (valor / soma) * circunferencia;
+            const desvio = -acumulado;
+            acumulado += arco;
+
+            return (
+              <circle
+                key={item.mapa_id ?? item.id ?? item.nome}
+                cx="70"
+                cy="70"
+                r={raio}
+                fill="none"
+                stroke={CORES_GRAFICO[indice % CORES_GRAFICO.length]}
+                strokeWidth="18"
+                strokeDasharray={`${arco} ${circunferencia - arco}`}
+                strokeDashoffset={desvio}
+                transform="rotate(-90 70 70)"
+              >
+                <title>{`${item.nome}: ${valor}`}</title>
+              </circle>
+            );
+          })}
+        </svg>
+
+        <div className="admin-donut-center">
+          <strong>{soma}</strong>
+          <span>{soma === 1 ? "aluno" : "alunos"}</span>
+        </div>
+      </div>
+
+      <ul className="admin-donut-legend">
+        {lista.map((item, indice) => {
+          const valor = Number(item.total || 0);
+          const pct = Math.round((valor / soma) * 100);
+
+          return (
+            <li key={item.mapa_id ?? item.id ?? item.nome}>
+              <span
+                className="admin-dot"
+                style={{
+                  background: CORES_GRAFICO[indice % CORES_GRAFICO.length],
+                }}
+              />
+              <span className="admin-legend-name">{item.nome}</span>
+              <strong>{valor}</strong>
+              <small>{pct}%</small>
+            </li>
+          );
+        })}
+      </ul>
+    </div>
+  );
+}
+
+function AtividadeSemana({ dias }) {
+  const lista = Array.isArray(dias) ? dias : [];
+
+  if (!lista.length) {
+    return <p className="admin-muted">Sem atividade registada.</p>;
+  }
+
+  const maximo = Math.max(...lista.map((dia) => Number(dia.total || 0)), 1);
+
+  return (
+    <div className="admin-week-chart">
+      {lista.map((dia) => {
+        const total = Number(dia.total || 0);
+        const altura =
+          total > 0 ? Math.max(8, Math.round((total / maximo) * 100)) : 2;
+
+        return (
+          <div
+            className="admin-week-col"
+            key={dia.dia}
+            title={`${formatarData(dia.dia)}: ${total} ${
+              total === 1 ? "exercício" : "exercícios"
+            }`}
+          >
+            <span className="admin-week-value">{total}</span>
+
+            <div className="admin-week-track">
+              <span
+                className={total > 0 ? "has" : undefined}
+                style={{ height: `${altura}%` }}
+              />
+            </div>
+
+            <span className="admin-week-day">
+              {formatarDiaSemana(dia.dia)}
+            </span>
+          </div>
+        );
+      })}
+    </div>
+  );
+}
+
 function DetalheAluno({ detalhe, salvando, onToggleAtivo }) {
-  const { aluno, resumo, errosPorTipo, progressoPorMapa, desempenhos, tempoPorNivel } =
-    detalhe;
+  const {
+    aluno,
+    resumo,
+    errosPorTipo = [],
+    progressoPorMapa = [],
+    desempenhos = [],
+    tempoPorNivel = [],
+    conquistas = [],
+    trofeus = [],
+  } = detalhe;
 
   const totalErros = errosPorTipo.reduce(
     (soma, item) => soma + Number(item.quantidade || 0),
     0
   );
+
+  const totalDesafios = Number(resumo.totalDesafios || 0);
+  const progressoJogo =
+    totalDesafios > 0
+      ? Math.min(
+          100,
+          Math.round(
+            (Number(resumo.desafiosDistintos || 0) / totalDesafios) * 100
+          )
+        )
+      : 0;
+  const conquistasConcluidas = conquistas.filter(
+    (item) => item.concluido
+  ).length;
 
   return (
     <div className="admin-detail">
@@ -239,6 +487,8 @@ function DetalheAluno({ detalhe, salvando, onToggleAtivo }) {
             <span>Turma {aluno.turma || "—"}</span>
             <span>Ano {aluno.ano || "—"}</span>
             <span>{aluno.escola || "Sem escola"}</span>
+            <span>Último acesso: {formatarRelativo(aluno.ultimo_acesso)}</span>
+            <span>Registo: {formatarData(aluno.data_registo)}</span>
           </div>
         </div>
 
@@ -255,6 +505,48 @@ function DetalheAluno({ detalhe, salvando, onToggleAtivo }) {
             : "Ativar conta"}
         </button>
       </header>
+
+      <section
+        className="admin-detail-highlights"
+        aria-label="Indicadores do aluno"
+      >
+        <IndicadorAnel
+          titulo="Progresso do jogo"
+          valor={progressoJogo}
+          detalhe={`${resumo.desafiosDistintos} de ${
+            totalDesafios || "—"
+          } desafios`}
+          cor="#22d3ee"
+        />
+
+        <IndicadorAnel
+          titulo="Score médio"
+          valor={resumo.mediaScore}
+          detalhe={`Melhor score: ${resumo.melhorScore ?? 0}%`}
+          cor="#fbbf24"
+        />
+
+        <IndicadorAnel
+          titulo="Aproveitamento"
+          valor={resumo.taxaAcerto}
+          detalhe={`${resumo.respostasCertas ?? 0} certas · ${
+            resumo.respostasErradas ?? 0
+          } erradas`}
+          cor="#4ade80"
+        />
+
+        <div className="admin-ring-extra">
+          <span>
+            <Flame size={14} /> Sequência
+          </span>
+          <strong>{aluno.streak_dias ?? aluno.streak ?? 0} dias</strong>
+
+          <span>
+            <Clock3 size={14} /> Último acesso
+          </span>
+          <strong>{formatarRelativo(aluno.ultimo_acesso)}</strong>
+        </div>
+      </section>
 
       <section className="admin-detail-stats" aria-label="Resumo do aluno">
         <div>
@@ -278,16 +570,8 @@ function DetalheAluno({ detalhe, salvando, onToggleAtivo }) {
           <strong>{formatarTempo(aluno.tempo_total)}</strong>
         </div>
         <div>
-          <span>Desafios</span>
-          <strong>{resumo.desafiosDistintos}</strong>
-        </div>
-        <div>
           <span>Erros</span>
           <strong>{resumo.totalErros}</strong>
-        </div>
-        <div>
-          <span>Score médio</span>
-          <strong>{resumo.mediaScore}%</strong>
         </div>
       </section>
 
@@ -359,6 +643,69 @@ function DetalheAluno({ detalhe, salvando, onToggleAtivo }) {
 
           <section className="admin-block">
             <div className="admin-block-head">
+              <h3>Conquistas e troféus</h3>
+              <span>
+                {conquistasConcluidas} de {conquistas.length} conquistas
+              </span>
+            </div>
+
+            {trofeus.length ? (
+              <div className="admin-trophies">
+                {trofeus.map((trofeu) => (
+                  <span
+                    key={trofeu.id}
+                    className={cx(
+                      "admin-trophy",
+                      trofeu.desbloqueado && "unlocked"
+                    )}
+                    title={
+                      trofeu.desbloqueado
+                        ? `Desbloqueado${
+                            trofeu.data_desbloqueio
+                              ? ` em ${formatarData(trofeu.data_desbloqueio)}`
+                              : ""
+                          }`
+                        : "Ainda bloqueado"
+                    }
+                  >
+                    <Trophy size={13} />
+                    {trofeu.nome}
+                  </span>
+                ))}
+              </div>
+            ) : null}
+
+            {conquistas.length ? (
+              <div className="admin-achievements">
+                {conquistas.map((conquista) => (
+                  <article
+                    key={conquista.id}
+                    className={cx(
+                      "admin-achievement",
+                      conquista.concluido && "done"
+                    )}
+                    title={conquista.descricao || conquista.titulo}
+                  >
+                    <div className="admin-achievement-top">
+                      <strong>{conquista.titulo}</strong>
+                      <span>
+                        {conquista.progresso}/{conquista.total || "—"}
+                      </span>
+                    </div>
+
+                    <div className="admin-achievement-track">
+                      <span style={{ width: `${conquista.pct || 0}%` }} />
+                    </div>
+                  </article>
+                ))}
+              </div>
+            ) : (
+              <p className="admin-muted">Sem conquistas registadas.</p>
+            )}
+          </section>
+
+          <section className="admin-block">
+            <div className="admin-block-head">
               <h3>Exercícios realizados</h3>
               <span>{desempenhos.length} registos</span>
             </div>
@@ -370,7 +717,7 @@ function DetalheAluno({ detalhe, salvando, onToggleAtivo }) {
                     <tr>
                       <th>Desafio</th>
                       <th>Mapa / Nível</th>
-                      <th>Data</th>
+                      <th>Data / hora</th>
                       <th>Tempo</th>
                       <th>Tent.</th>
                       <th>Certas</th>
@@ -402,7 +749,7 @@ function DetalheAluno({ detalhe, salvando, onToggleAtivo }) {
                             : "—"}
                         </td>
 
-                        <td>{formatarData(item.data_execucao)}</td>
+                        <td>{formatarDataHora(item.data_execucao)}</td>
                         <td>{formatarTempo(item.tempo_desafio)}</td>
                         <td>{item.tentativas}</td>
                         <td className="admin-pos">{item.respostas_certas}</td>
@@ -634,6 +981,16 @@ export default function AdminDashboard() {
             Number(b.nivel_atual || 0) - Number(a.nivel_atual || 0)
         );
 
+      case "score":
+        return lista.sort(
+          (a, b) => Number(b.media_score || 0) - Number(a.media_score || 0)
+        );
+
+      case "conquistas":
+        return lista.sort(
+          (a, b) => Number(b.conquistas || 0) - Number(a.conquistas || 0)
+        );
+
       default:
         return lista.sort((a, b) =>
           String(a.nome || "").localeCompare(String(b.nome || ""), "pt", {
@@ -668,6 +1025,12 @@ export default function AdminDashboard() {
 
   const alunosComMapa = (painel?.alunosPorMapa || []).reduce(
     (soma, item) => soma + Number(item.total || 0),
+    0
+  );
+
+  const atividadeSemana = painel?.atividadeSemana || [];
+  const totalAtividadeSemana = atividadeSemana.reduce(
+    (soma, dia) => soma + Number(dia.total || 0),
     0
   );
 
@@ -900,6 +1263,14 @@ export default function AdminDashboard() {
                   label="Alunos"
                   value={resumo.totalAlunos}
                   hint={`${resumo.alunosAtivos} ativos · ${resumo.alunosInativos} inativos`}
+                  tone="success"
+                  progress={
+                    resumo.totalAlunos
+                      ? (Number(resumo.alunosAtivos || 0) /
+                          Number(resumo.totalAlunos)) *
+                        100
+                      : 0
+                  }
                 />
 
                 <StatCard
@@ -937,8 +1308,51 @@ export default function AdminDashboard() {
                   value={`${resumo.mediaScore}%`}
                   hint={`${resumo.semAtividade} sem acesso há 14 dias`}
                   tone="warning"
+                  progress={Number(resumo.mediaScore || 0)}
                 />
               </section>
+
+              <div className="admin-grid-2">
+                <section className="admin-panel">
+                  <div className="admin-panel-head">
+                    <div>
+                      <h2>Atividade da turma</h2>
+                      <p>Exercícios realizados nos últimos 7 dias.</p>
+                    </div>
+
+                    <span className="admin-panel-badge">
+                      {totalAtividadeSemana}{" "}
+                      {totalAtividadeSemana === 1
+                        ? "exercício"
+                        : "exercícios"}
+                    </span>
+                  </div>
+
+                  <AtividadeSemana dias={atividadeSemana} />
+                </section>
+
+                <section className="admin-panel">
+                  <div className="admin-panel-head">
+                    <div>
+                      <h2>Alunos por mapa</h2>
+                      <p>Em que mapa cada aluno está agora.</p>
+                    </div>
+
+                    <span className="admin-panel-badge">
+                      {resumo.totalAlunos} alunos
+                    </span>
+                  </div>
+
+                  <DonutChart items={painel.alunosPorMapa} />
+
+                  {resumo.totalAlunos - alunosComMapa > 0 ? (
+                    <p className="admin-note">
+                      {resumo.totalAlunos - alunosComMapa} aluno(s) ainda sem
+                      progresso registado.
+                    </p>
+                  ) : null}
+                </section>
+              </div>
 
               <div className="admin-grid-2">
                 <section className="admin-panel">
@@ -964,28 +1378,38 @@ export default function AdminDashboard() {
                 <section className="admin-panel">
                   <div className="admin-panel-head">
                     <div>
-                      <h2>Alunos por mapa</h2>
-                      <p>Em que mapa cada aluno está agora.</p>
+                      <h2>Top da turma</h2>
+                      <p>Quem está mais avançado em XP.</p>
                     </div>
 
-                    <span className="admin-panel-badge">
-                      {resumo.totalAlunos} alunos
-                    </span>
+                    <Activity size={18} className="admin-panel-icon" />
                   </div>
 
-                  <BarList
-                    items={painel.alunosPorMapa}
-                    total={resumo.totalAlunos}
-                    tone="cyan"
-                    emptyLabel="Sem progresso registado."
-                  />
+                  {painel.topAlunos?.length ? (
+                    <ol className="admin-ranking">
+                      {painel.topAlunos.map((aluno, index) => (
+                        <li key={aluno.id}>
+                          <span className="admin-rank">#{index + 1}</span>
 
-                  {resumo.totalAlunos - alunosComMapa > 0 ? (
-                    <p className="admin-note">
-                      {resumo.totalAlunos - alunosComMapa} aluno(s) ainda sem
-                      progresso registado.
-                    </p>
-                  ) : null}
+                          <button
+                            type="button"
+                            className="admin-rank-name"
+                            onClick={() => abrirAluno(aluno.id)}
+                          >
+                            {aluno.nome}
+                          </button>
+
+                          <span className="admin-rank-level">
+                            {aluno.nivel_nome || "—"}
+                          </span>
+
+                          <strong>{aluno.xp} XP</strong>
+                        </li>
+                      ))}
+                    </ol>
+                  ) : (
+                    <p className="admin-muted">Sem alunos em vista.</p>
+                  )}
                 </section>
               </div>
 
@@ -1012,6 +1436,8 @@ export default function AdminDashboard() {
                     >
                       <option value="nome">Nome (A–Z)</option>
                       <option value="xp">XP (mais alto)</option>
+                      <option value="score">Score médio (mais alto)</option>
+                      <option value="conquistas">Conquistas (mais)</option>
                       <option value="erros">Erros (mais altos)</option>
                       <option value="nivel">Nível (mais avançado)</option>
                     </select>
@@ -1021,109 +1447,161 @@ export default function AdminDashboard() {
                 {alunosOrdenados.length ? (
                   <>
                     <div className="admin-card-grid">
-                      {alunosPagina.map((aluno) => (
-                        <article
-                          key={aluno.id}
-                          className={cx(
-                            "admin-student-card",
-                            aluno.is_admin && "is-admin"
-                          )}
-                        >
-                          <button
-                            type="button"
-                            className="admin-card-main"
-                            onClick={() => abrirAluno(aluno.id)}
-                            aria-label={`Abrir ficha de ${aluno.nome}`}
-                          >
-                            <span className="admin-card-top">
-                              <span
-                                className={cx(
-                                  "admin-avatar",
-                                  "large",
-                                  aluno.is_admin && "admin"
-                                )}
-                              >
-                                {iniciais(aluno.nome)}
-                              </span>
+                      {alunosPagina.map((aluno) => {
+                        const totalDesafios = Number(aluno.total_desafios || 0);
+                        const desafiosConcluidos = Number(
+                          aluno.desafios_concluidos || 0
+                        );
+                        const progressoDesafios = totalDesafios
+                          ? Math.min(
+                              100,
+                              Math.round(
+                                (desafiosConcluidos / totalDesafios) * 100
+                              )
+                            )
+                          : 0;
 
-                              <span className="admin-card-id">
-                                <strong>
-                                  {aluno.nome || "Aluno sem nome"}
-                                  {aluno.is_admin ? (
-                                    <span className="admin-tag">
-                                      <ShieldCheck size={11} /> Admin
+                        return (
+                          <article
+                            key={aluno.id}
+                            className={cx(
+                              "admin-student-card",
+                              aluno.is_admin && "is-admin"
+                            )}
+                          >
+                            <button
+                              type="button"
+                              className="admin-card-main"
+                              onClick={() => abrirAluno(aluno.id)}
+                              aria-label={`Abrir ficha de ${aluno.nome}`}
+                            >
+                              <span className="admin-card-top">
+                                <span
+                                  className={cx(
+                                    "admin-avatar",
+                                    "large",
+                                    aluno.is_admin && "admin"
+                                  )}
+                                >
+                                  {iniciais(aluno.nome)}
+                                </span>
+
+                                <span className="admin-card-id">
+                                  <strong>
+                                    {aluno.nome || "Aluno sem nome"}
+                                    {aluno.is_admin ? (
+                                      <span className="admin-tag">
+                                        <ShieldCheck size={11} /> Admin
+                                      </span>
+                                    ) : null}
+                                  </strong>
+
+                                  <span>{aluno.email || "Sem email"}</span>
+                                  {aluno.escola ? (
+                                    <span className="admin-card-school">
+                                      {aluno.escola}
                                     </span>
                                   ) : null}
-                                </strong>
+                                </span>
+                              </span>
 
-                                <span>{aluno.email || "Sem email"}</span>
-                              </span>
-                            </span>
-
-                            <span className="admin-card-meta">
-                              <span className="admin-pill">
-                                Turma {aluno.turma || "—"}
-                              </span>
-                              <span className="admin-pill">
-                                {aluno.ano || "—"}º ano
-                              </span>
-                              <span
-                                className={cx(
-                                  "admin-status",
-                                  aluno.ativo ? "on" : "off"
-                                )}
-                              >
-                                {aluno.ativo ? "Ativo" : "Inativo"}
-                              </span>
-                            </span>
-
-                            <span className="admin-card-level">
-                              <span>{aluno.mapa_nome || "Sem mapa"}</span>
-                              <strong>
-                                {aluno.nivel_nome || "Sem nível"}
-                              </strong>
-                            </span>
-
-                            <span className="admin-card-stats">
-                              <span>
-                                <span>XP</span>
-                                <strong>{aluno.xp}</strong>
-                              </span>
-                              <span>
-                                <span>Desafios</span>
-                                <strong>{aluno.desafios_concluidos}</strong>
-                              </span>
-                              <span>
-                                <span>Erros</span>
-                                <strong
-                                  className={
-                                    aluno[CHAVE_ERROS]
-                                      ? "admin-neg"
-                                      : undefined
-                                  }
+                              <span className="admin-card-meta">
+                                <span className="admin-pill">
+                                  Turma {aluno.turma || "—"}
+                                </span>
+                                <span className="admin-pill">
+                                  {aluno.ano || "—"}º ano
+                                </span>
+                                <span
+                                  className={cx(
+                                    "admin-status",
+                                    aluno.ativo ? "on" : "off"
+                                  )}
                                 >
-                                  {aluno[CHAVE_ERROS]}
-                                </strong>
+                                  {aluno.ativo ? "Ativo" : "Inativo"}
+                                </span>
                               </span>
-                              <span>
-                                <span>Tempo</span>
-                                <strong>
-                                  {formatarTempo(aluno.tempo_total)}
-                                </strong>
-                              </span>
-                            </span>
-                          </button>
 
-                          <button
-                            type="button"
-                            className="admin-card-action"
-                            onClick={() => abrirAluno(aluno.id)}
-                          >
-                            Abrir ficha
-                            <ChevronRight size={14} />
-                          </button>
-                        </article>
-                      ))}
+                              <span className="admin-card-level">
+                                <span>{aluno.mapa_nome || "Sem mapa"}</span>
+                                <strong>
+                                  {aluno.nivel_nome || "Sem nível"}
+                                </strong>
+
+                                <span className="admin-card-progress-row">
+                                  <span className="admin-card-progress-track">
+                                    <span
+                                      style={{ width: `${progressoDesafios}%` }}
+                                    />
+                                  </span>
+                                  <em>
+                                    {desafiosConcluidos}/
+                                    {totalDesafios || "—"}
+                                  </em>
+                                </span>
+                              </span>
+
+                              <span className="admin-card-stats">
+                                <span>
+                                  <span>XP</span>
+                                  <strong>{aluno.xp}</strong>
+                                </span>
+                                <span>
+                                  <span>Score médio</span>
+                                  <strong>{aluno.media_score ?? 0}%</strong>
+                                </span>
+                                <span>
+                                  <span>Moedas</span>
+                                  <strong>{aluno.coins ?? 0}</strong>
+                                </span>
+                                <span>
+                                  <span>Tempo</span>
+                                  <strong>
+                                    {formatarTempo(aluno.tempo_total)}
+                                  </strong>
+                                </span>
+                                <span>
+                                  <span>Erros</span>
+                                  <strong
+                                    className={
+                                      aluno[CHAVE_ERROS]
+                                        ? "admin-neg"
+                                        : undefined
+                                    }
+                                  >
+                                    {aluno[CHAVE_ERROS]}
+                                  </strong>
+                                </span>
+                                <span>
+                                  <span>Conquistas</span>
+                                  <strong>{aluno.conquistas ?? 0}</strong>
+                                </span>
+                              </span>
+
+                              <span className="admin-card-activity">
+                                <span>
+                                  <Flame size={12} />
+                                  {aluno.streak ?? 0}{" "}
+                                  {(aluno.streak ?? 0) === 1 ? "dia" : "dias"}
+                                </span>
+                                <span>
+                                  <Clock3 size={12} />
+                                  {formatarRelativo(aluno.ultimo_acesso)}
+                                </span>
+                              </span>
+                            </button>
+
+                            <button
+                              type="button"
+                              className="admin-card-action"
+                              onClick={() => abrirAluno(aluno.id)}
+                            >
+                              Abrir ficha
+                              <ChevronRight size={14} />
+                            </button>
+                          </article>
+                        );
+                      })}
                     </div>
 
                     <div className="admin-pagination">
@@ -1189,40 +1667,6 @@ export default function AdminDashboard() {
                 )}
               </section>
 
-              {painel.topAlunos?.length ? (
-                <section className="admin-panel">
-                  <div className="admin-panel-head">
-                    <div>
-                      <h2>Top da turma</h2>
-                      <p>Quem está mais avançado em XP.</p>
-                    </div>
-
-                    <Activity size={18} className="admin-panel-icon" />
-                  </div>
-
-                  <ol className="admin-ranking">
-                    {painel.topAlunos.map((aluno, index) => (
-                      <li key={aluno.id}>
-                        <span className="admin-rank">#{index + 1}</span>
-
-                        <button
-                          type="button"
-                          className="admin-rank-name"
-                          onClick={() => abrirAluno(aluno.id)}
-                        >
-                          {aluno.nome}
-                        </button>
-
-                        <span className="admin-rank-level">
-                          {aluno.nivel_nome || "—"}
-                        </span>
-
-                        <strong>{aluno.xp} XP</strong>
-                      </li>
-                    ))}
-                  </ol>
-                </section>
-              ) : null}
             </>
           ) : null}
         </div>

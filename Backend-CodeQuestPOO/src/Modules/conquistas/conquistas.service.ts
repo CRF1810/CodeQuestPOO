@@ -22,7 +22,7 @@ type Metrica = {
 
 // A tabela achievements guarda a métrica em categoria e não tem coluna de
 // objetivo. O alvo de cada conquista fica aqui, pelo id semeado.
-const OBJETIVOS: Record<number, number> = {
+export const OBJETIVOS_CONQUISTAS: Record<number, number> = {
     1: 1,
     2: 10,
     3: 3,
@@ -163,7 +163,7 @@ export class ConquistasService {
 
             for (const achievement of achievements) {
                 const metrica = achievement.categoria as keyof Metrica | null;
-                const objetivo = OBJETIVOS[achievement.id];
+                const objetivo = OBJETIVOS_CONQUISTAS[achievement.id];
                 if (!metrica || !(metrica in metricas) || !objetivo) continue;
 
                 const valor = Math.max(0, Number(metricas[metrica] ?? 0));

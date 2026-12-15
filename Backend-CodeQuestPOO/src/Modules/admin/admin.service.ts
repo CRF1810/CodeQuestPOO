@@ -1,6 +1,7 @@
 import { QueryTypes } from "sequelize";
 
 import sequelize from "../../Config/sequelize.js";
+import { OBJETIVOS_CONQUISTAS } from "../conquistas/conquistas.service.js";
 import {
   Achievement,
   Aluno,
@@ -170,6 +171,24 @@ export async function getDashboard(turmaParam?: unknown) {
     filtro
   );
 
+  const atividadeSemana = await select<{ dia: string; total: number }>(
+    `SELECT d.dia::date::text AS dia, COUNT(dd.id)::int AS total
+       FROM generate_series(
+         CURRENT_DATE - INTERVAL '6 days',
+         CURRENT_DATE,
+         INTERVAL '1 day'
+       ) AS d(dia)
+       LEFT JOIN (
+         SELECT dd.id, dd.data_execucao
+           FROM desempenho_desafio dd
+           JOIN alunos a ON a.id = dd.aluno_id
+          WHERE ($1::text IS NULL OR a.turma = $1)
+       ) dd ON dd.data_execucao::date = d.dia::date
+      GROUP BY d.dia
+      ORDER BY d.dia ASC`,
+    filtro
+  );
+
   const certas = Number(desempenho?.respostas_certas || 0);
   const erradas = Number(desempenho?.respostas_erradas || 0);
   const totalRespostas = certas + erradas;
@@ -211,6 +230,10 @@ export async function getDashboard(turmaParam?: unknown) {
       ...item,
       total: Number(item.total || 0),
     })),
+    atividadeSemana: atividadeSemana.map((item) => ({
+      dia: item.dia,
+      total: Number(item.total || 0),
+    })),
     topAlunos,
   };
 }
@@ -233,6 +256,9 @@ export async function getAlunos(turmaParam?: unknown, pesquisaParam?: unknown) {
             COALESCE(NULLIF(p.tempo_total_jogo, 0), jt.tempo_total * 60, 0)::int AS tempo_total,
             COALESCE(dd.desafios, 0)::int AS desafios_concluidos,
             COALESCE(dd.media_score, 0)::int AS media_score,
+            COALESCE(cn.concluidas, 0)::int AS conquistas,
+            COALESCE(tf.desbloqueados, 0)::int AS trofeus,
+            (SELECT COUNT(*)::int FROM desafios) AS total_desafios,
             COALESCE(er.total, 0)::int AS erros_registrados
        FROM alunos a
        LEFT JOIN progresso_aluno p ON p.aluno_id = a.id
@@ -247,6 +273,18 @@ export async function getAlunos(turmaParam?: unknown, pesquisaParam?: unknown) {
           WHERE tempo_desafio IS NOT NULL
           GROUP BY aluno_id
        ) dd ON dd.aluno_id = a.id
+       LEFT JOIN (
+         SELECT aluno_id, COUNT(*)::int AS concluidas
+           FROM aluno_achievements
+          WHERE concluido
+          GROUP BY aluno_id
+       ) cn ON cn.aluno_id = a.id
+       LEFT JOIN (
+         SELECT aluno_id, COUNT(*)::int AS desbloqueados
+           FROM aluno_trofeus
+          WHERE desbloqueado
+          GROUP BY aluno_id
+       ) tf ON tf.aluno_id = a.id
        LEFT JOIN (
          SELECT aluno_id, SUM(quantidade)::int AS total
            FROM erros_jogador
@@ -420,11 +458,65 @@ export async function getAlunoDetalhes(id: number) {
     [id]
   );
 
+  const [totais] = await select<{ total_desafios: number }>(
+    `SELECT COUNT(*)::int AS total_desafios FROM desafios`
+  );
+
+  const conquistas = (
+    await select(
+      `SELECT a.id, a.titulo, a.descricao, a.icone, a.cor, a.xp_recompensa,
+              COALESCE(aa.progresso, 0)::int AS progresso,
+              aa.total,
+              COALESCE(aa.concluido, false) AS concluido,
+              aa.data_conclusao
+         FROM achievements a
+         LEFT JOIN aluno_achievements aa
+                ON aa.achievement_id = a.id AND aa.aluno_id = $1
+        ORDER BY a.id ASC`,
+      [id]
+    )
+  ).map((item) => {
+    const total = Number(
+      item.total ?? OBJETIVOS_CONQUISTAS[Number(item.id)] ?? 0
+    );
+    const progresso = Math.min(
+      Math.max(Number(item.progresso || 0), 0),
+      total || Number(item.progresso || 0)
+    );
+
+    return {
+      ...item,
+      progresso,
+      total,
+      concluido: item.concluido === true,
+      pct: total > 0 ? Math.min(100, Math.round((progresso / total) * 100)) : 0,
+    };
+  });
+
+  const trofeus = await select(
+    `SELECT t.id, t.nome, t.icone,
+            COALESCE(at.desbloqueado, false) AS desbloqueado,
+            at.data_desbloqueio
+       FROM trofeus t
+       LEFT JOIN aluno_trofeus at
+              ON at.trofeu_id = t.id AND at.aluno_id = $1
+      ORDER BY t.id ASC`,
+    [id]
+  );
+
+  const certas = Number(resumoDesempenho?.certas || 0);
+  const erradas = Number(resumoDesempenho?.erradas || 0);
+
   return {
     aluno,
     resumo: {
       desafios: Number(resumoDesempenho?.desafios || 0),
       desafiosDistintos: Number(resumoDesempenho?.desafios_distintos || 0),
+      totalDesafios: Number(totais?.total_desafios || 0),
+      taxaAcerto:
+        certas + erradas > 0
+          ? Math.round((certas / (certas + erradas)) * 100)
+          : 0,
       mediaScore: Number(resumoDesempenho?.media_score || 0),
       melhorScore: Number(resumoDesempenho?.melhor_score || 0),
       respostasCertas: Number(resumoDesempenho?.certas || 0),
@@ -441,6 +533,8 @@ export async function getAlunoDetalhes(id: number) {
     progressoPorMapa,
     desempenhos,
     tempoPorNivel,
+    conquistas,
+    trofeus,
   };
 }
 
@@ -477,6 +571,8 @@ export async function getAlunoEstatisticas(id: number) {
     errosPorTipo: detalhes.errosPorTipo,
     progressoPorMapa: detalhes.progressoPorMapa,
     tempoPorNivel: detalhes.tempoPorNivel,
+    conquistas: detalhes.conquistas,
+    trofeus: detalhes.trofeus,
   };
 }
 
